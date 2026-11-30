@@ -14,6 +14,7 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var current = null;      //開いている作品の名前。閉じている時は null
+  var openedAs = null;     //一覧から開いた時の作品の名前（前後へ移っても変わらない）
   var page = null;         //動いている WorkPage
   var moves = 0;           //何回目の動きか（終わった時、まだ次が動いていれば印を外さない）
   var ticket = 0;          //読んでいる間に別の作品が押されたら、古い方は捨てる
@@ -195,6 +196,7 @@
 
   function appear(slug, doc, instant){
     current = slug;
+    openedAs = slug;
     var row = rowOf(slug);
     nameOnly(row);
     move(function(){
@@ -211,6 +213,7 @@
   }
   function disappear(instant){
     var row = rowOf(current);
+    var moved = current !== openedAs;
     var next = afterClose;
     var shot = sheet.querySelector('.wp-shot img');
     //節へ飛ぶ時と、ジャケットがもう画面の外にある時は、シートだけ下げる
@@ -230,7 +233,7 @@
       if (!row) return;
       //別の作品へ移ってから閉じた時は、その行が見える所まで
       var frame = {top: 64, bottom: window.innerHeight};
-      if (!inView(row, frame)) row.scrollIntoView({block: 'center', behavior: 'instant'});
+      if (moved && !inView(row, frame)) row.scrollIntoView({block: 'center', behavior: 'instant'});
       if (withJacket) nameOnly(row);
       focusing = true;
       row.focus({preventScroll: true});
