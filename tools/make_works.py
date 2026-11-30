@@ -74,7 +74,7 @@ def list_block():
                '    </li>') % (w['color'], w['slug'], i, i + 1, img_tag(w, '', 'wl', alt=''), ''.join(tags), w['title'], t(w.get('kodawari')))
         rows.append(dev_wrap(w, row, w['title']))
     return ('<!-- WORKS:BEGIN（tools/make_works.py が tools/works.json から作る。ここは手で直さない） -->\n'
-            '  <!-- 03 作品：トラックリストの形の一覧。押すと作品ごとのページ（works/〇〇.html）へ -->\n'
+            '  <!-- 03 作品：トラックリストの形の一覧。押すと作品の詳細（works/〇〇.html の中身）をこのページに重ねて開く -->\n'
             '  <section class="panel dark p-works" id="works" aria-labelledby="h-works">\n'
             '    <div class="bg wl-bg" aria-hidden="true"><i></i><i></i></div>\n'
             '    <div class="wrap">\n'
@@ -149,6 +149,7 @@ def page(w):
 %(devpage)s<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600&family=Shippori+Mincho+B1:wght@600;800&display=swap">
+<link rel="stylesheet" href="page.css?v=%(v)s">
 <link rel="stylesheet" href="work.css?v=%(v)s">
 </head>
 <!-- tools/make_works.py が tools/works.json から作ったページ。ここは手で直さない -->
@@ -231,7 +232,7 @@ def page(w):
         'facts': facts(w), 'pdf': pdf,
         'pv': pv['slug'], 'pv_t': '%02d %s' % (WORKS.index(pv) + 1, pv['title']),
         'nx': nx['slug'], 'nx_t': '%02d %s' % (WORKS.index(nx) + 1, nx['title']),
-        'strip': strip_items(w), 'v': '10',
+        'strip': strip_items(w), 'v': '11',
     }
     return s
 

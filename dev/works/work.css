@@ -1,71 +1,20 @@
-/* 作品ごとのページ（ライナーノーツの見立て）。上は暗い所に題とジャケット、下は紙の 1 枚に概要・こだわり・制作情報。
-   いちばん上のバーの下の細い波形は、ページのどこまで読んだか（再生位置の見立て）。下に前後の作品とほかの作品の帯 */
-:root{
-  --bar-bg:#FFFFFF; --bar-ink:#1E2328; --bar-line:#2A86B5;
-  --night:#0D1620; --slate:#121C25; --black:#0A0D10;
-  --night-ink:#E3E9EE; --night-muted:#93A1AB; --night-line:#26333D;
+/* 作品の詳細の中身（ライナーノーツの見立て）。上は暗い所に題とジャケット、下は紙の 1 枚に概要・こだわり・制作情報。
+   細い波形は、どこまで読んだか（再生位置の見立て）。下に前後の作品とほかの作品の帯。
+   単独の作品ページ（body.wpage）と、トップに重ねて開くシート（.wv-sheet.wpage）の両方で使うので、.wpage の外には効かせない */
+.wpage{
   --paper:#ECE6DA; --paper-ink:#2B2620; --paper-line:rgba(43,38,32,.22);
-  --accent:#1D5C78; --accent-hi:#7DB8D1;
-  --f-display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
-  --f-body:"IBM Plex Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,"Consolas","Menlo",monospace;
-  --bar:64px; --prog:22px;
-  --z:1;
-  color-scheme:dark;
+  background:var(--night); color:var(--night-ink); font-family:var(--f-body); font-size:15.5px; line-height:1.85; color-scheme:dark;
 }
-/* 広い PC は全体を拡大（トップと同じ段階） */
-@supports (zoom:1){
-  @media (min-width:1600px) and (min-height:860px){ :root{--z:1.15} }
-  @media (min-width:1900px) and (min-height:980px){ :root{--z:1.25} }
-  @media (min-width:2300px) and (min-height:1200px){ :root{--z:1.5} }
-  html{zoom:var(--z)}
-}
-/* ページを移る時、一覧のジャケットがこのページの画像へ形を変えながら移る（対応しているブラウザだけ） */
-@view-transition{navigation:auto}
-::view-transition-old(root), ::view-transition-new(root){animation-duration:.26s}
-::view-transition-group(*){animation-duration:.42s; animation-timing-function:cubic-bezier(.22,1,.36,1)}
-@media (prefers-reduced-motion:reduce){ @view-transition{navigation:none} }
-
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{scroll-padding-top:calc(var(--bar) + var(--prog) + 16px)}
-body{margin:0; background:var(--night); color:var(--night-ink); font-family:var(--f-body); font-size:15.5px; line-height:1.85; -webkit-font-smoothing:antialiased}
-h1,h2,h3{margin:0; text-wrap:balance}
-p{margin:0}
-a{color:inherit}
-button{font:inherit}
-img{max-width:100%; display:block}
-:focus-visible{outline:2px solid var(--accent-hi); outline-offset:3px}
+:where(.wpage) img{display:block}
+.wpage :focus-visible{outline:2px solid var(--accent-hi); outline-offset:3px}
 .todo{display:inline-block; font-family:var(--f-mono); font-size:.86em; letter-spacing:.04em; border-bottom:1px dashed currentColor; opacity:.75; line-height:1.4}
 .wp-in{width:100%; max-width:1160px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
 
-/* ---------- 上のバー（トップと同じ白いバー）と、読んだ所までの波形 ---------- */
-.wb{position:fixed; top:0; left:0; right:0; z-index:40; padding-top:env(safe-area-inset-top, 0px)}
-.wb-in{height:var(--bar); display:flex; align-items:center; gap:16px; padding:0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); background:var(--bar-bg); color:var(--bar-ink); border-bottom:2px solid var(--bar-line)}
-.logo{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--bar-ink); line-height:1.2; min-width:0}
-.logo-disc{position:relative; flex:none; width:30px; height:30px; border-radius:50%; background:radial-gradient(circle closest-side, #FFFFFF 0 11%, var(--bar-line) 13% 40%, #15191C 42% 100%); box-shadow:inset 0 0 0 1px rgba(0,0,0,.25); transition:transform .6s cubic-bezier(.22,1,.36,1)}
-.logo:hover .logo-disc{transform:rotate(180deg)}
-.logo-t{display:flex; flex-direction:column; min-width:0}
-.logo .who{font-family:var(--f-body); font-weight:600; font-size:16px; letter-spacing:.1em; white-space:nowrap}
-.logo .mark{font-size:11px; letter-spacing:.06em; color:#5C6770}
-.wb-back{margin-left:auto; display:flex; align-items:center; gap:10px; padding:6px 14px 6px 10px; border-radius:999px; text-decoration:none; color:var(--bar-ink); transition:background .2s}
-.wb-back:hover{background:rgba(42,134,181,.1)}
-.wb-back-ic{width:22px; height:22px; border-radius:50%; border:1.5px solid currentColor; position:relative; flex:none}
-.wb-back-ic::before{content:""; position:absolute; left:50%; top:50%; width:6px; height:6px; border:solid currentColor; border-width:0 0 1.5px 1.5px; transform:translate(-25%, -50%) rotate(45deg)}
-.wb-back-t{white-space:nowrap; font-size:13px; font-weight:600; letter-spacing:.06em}
 .wb-prog{height:var(--prog); background:rgba(10,13,16,.86); border-bottom:1px solid var(--night-line); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); cursor:pointer}
 .wb-prog canvas{display:block; width:100%; height:100%}
 
-/* 操作の音のスイッチ（トップと同じ） */
-.sfx{display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px 0 9px; border:1.5px solid currentColor; border-radius:999px; background:none; color:#5C6770; cursor:pointer; font-family:var(--f-mono); font-size:11.5px; letter-spacing:.1em; white-space:nowrap; transition:color .2s, background .2s}
-.sfx-ic{width:18px; height:18px; flex:none}
-.sfx .sfx-w{display:none}
-.sfx[aria-pressed="true"]{color:var(--bar-line); background:rgba(42,134,181,.08)}
-.sfx[aria-pressed="true"] .sfx-w{display:inline}
-.sfx[aria-pressed="true"] .sfx-x{display:none}
-
 /* ---------- 上：題とジャケット ---------- */
-.wp-hero{overflow:hidden; padding-top:calc(env(safe-area-inset-top, 0px) + var(--bar) + var(--prog) + 48px); padding-bottom:56px; background:var(--night)}
+.wp-hero{overflow:hidden; padding-top:calc(var(--sat, 0px) + var(--bar) + var(--prog) + 48px); padding-bottom:56px; background:var(--night)}
 .wp-hero-in{display:grid; gap:28px}
 .wp-eb{display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; font-family:var(--f-mono); font-size:13px; letter-spacing:.14em; color:var(--wa)}
 .wp-track b{font-weight:500; font-size:1.15em}
@@ -92,11 +41,11 @@ img{max-width:100%; display:block}
     repeating-radial-gradient(circle closest-side, #121518 0 1.3px, #1D2125 1.3px 2.6px);
   animation:spin 1.8s linear infinite; animation-play-state:paused}
 .wp-disc::after{content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none; background:conic-gradient(from 200deg, transparent 0 6%, rgba(255,255,255,.14) 11%, transparent 17% 50%, rgba(255,255,255,.1) 61%, transparent 67%)}
-body.is-playing .wp-disc-in{animation-play-state:running}  /* 再生している間だけ回る（33 回転で 1 周 1.8 秒） */
+.wpage.is-playing .wp-disc-in{animation-play-state:running}  /* 再生している間だけ回る（33 回転で 1 周 1.8 秒） */
 /* トーンアーム：盤の右上の支点から。再生すると針が盤へ下り、止めると上がる */
 .wp-arm{position:absolute; z-index:2; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
 .wp-arm g{transform-box:view-box; transform-origin:108px 10px; transform:rotate(-30deg); transition:transform .7s cubic-bezier(.45,0,.2,1)}
-body.is-playing .wp-arm g{transform:rotate(0deg)}
+.wpage.is-playing .wp-arm g{transform:rotate(0deg)}
 @keyframes disc-out{from{transform:translateX(0)} to{transform:translateX(34%)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .wp-player{display:flex; align-items:center; gap:12px; margin-top:14px; height:46px; padding:0 12px 0 6px; border:1px solid var(--night-line); border-radius:6px; background:rgba(255,255,255,.03)}
@@ -110,7 +59,7 @@ body.is-playing .wp-arm g{transform:rotate(0deg)}
 .wp-play-t b{font-weight:600; font-size:12.5px}
 .wp-wave{flex:1; min-width:0; height:30px; display:block; cursor:pointer}
 @media (min-width:1024px){
-  .wp-hero{padding-top:calc(env(safe-area-inset-top, 0px) + var(--bar) + var(--prog) + 64px); padding-bottom:72px}
+  .wp-hero{padding-top:calc(var(--sat, 0px) + var(--bar) + var(--prog) + 64px); padding-bottom:72px}
   .wp-hero-in{grid-template-columns:minmax(0, .82fr) minmax(0, 1.45fr); gap:56px; align-items:center}
   .wp-media{padding-right:12%}
 }
@@ -200,9 +149,6 @@ body.is-playing .wp-arm g{transform:rotate(0deg)}
 .ws-arr:hover{border-color:var(--night-muted)}
 @media (max-width:640px){ .ws-arr{display:none} .ws{padding:0} .ws-list{padding-left:16px; padding-right:16px} }
 
-.wf{border-top:1px solid var(--night-line); padding:20px 0 calc(20px + env(safe-area-inset-bottom, 0px)); font-size:12px; color:var(--night-muted)}
-.wf-in{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
-
 /* 作品資料（PDF）の窓 */
 .wp-dlg{width:min(1200px, calc(100% - 32px)); height:calc(100vh / var(--z) - 48px); padding:0; border:1px solid var(--night-line); border-radius:6px; background:#0F171F; color:var(--night-ink); overflow:hidden}
 .wp-dlg::backdrop{background:rgba(5,8,11,.75)}
@@ -212,14 +158,7 @@ body.is-playing .wp-arm g{transform:rotate(0deg)}
 
 /* スマホ */
 @media (max-width:640px){
-  .logo .mark{display:none}
-  .logo .who{font-size:13px; letter-spacing:.06em}
-  .wb-in{gap:10px}
-  .wb-back{padding:6px 8px}
-  .wb-back-t small, .wb-pc{display:none}
   .wp-media{padding-right:20%}
-  .sfx{padding:0 8px; gap:0}
-  .sfx-l{display:none}
   .wp-sheet{padding:40px 0 48px}
   .wp-h{font-size:21px}
 }

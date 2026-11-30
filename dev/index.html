@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600&family=Shippori+Mincho+B1:wght@600;800&display=swap">
 <link rel="stylesheet" href="assets/works-list.css?v=12">
+<link rel="stylesheet" href="works/work.css?v=11">
+<link rel="stylesheet" href="assets/work-view.css?v=1">
 <style>
 /* 上に固定のバー。下は全画面の節が 6 枚、節ごとに背景が 1 つ。スクロールは節の頭に吸い付く。
    スマホ（860px 以下）はバーの代わりに左上のボタン → 左から出るサイドバー。
@@ -823,7 +825,7 @@ button{font:inherit}
   <!-- /DEV-ONLY -->
 
   <!-- WORKS:BEGIN（tools/make_works.py が tools/works.json から作る。ここは手で直さない） -->
-  <!-- 03 作品：トラックリストの形の一覧。押すと作品ごとのページ（works/〇〇.html）へ -->
+  <!-- 03 作品：トラックリストの形の一覧。押すと作品の詳細（works/〇〇.html の中身）をこのページに重ねて開く -->
   <section class="panel dark p-works" id="works" aria-labelledby="h-works">
     <div class="bg wl-bg" aria-hidden="true"><i></i><i></i></div>
     <div class="wrap">
@@ -961,9 +963,12 @@ button{font:inherit}
   function docY(el){ return el.getBoundingClientRect().top + window.scrollY; }
   function maxY(){ return document.documentElement.scrollHeight - window.innerHeight; }
   function easeInOut(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  // 窓や作品のシートが開いている間は、後ろのページを動かさない
+  function locked(){ var c = document.documentElement.classList; return c.contains('dlg-open') || c.contains('wv-open'); }
   function stopAll(){ anim = null; sp.on = false; clearTimeout(wheelTimer); wheelTimer = 0; }
   function spStep(now){
     if (!sp.on) return;
+    if (locked()){ stopAll(); return; }
     var dt = Math.min(0.034, Math.max(0.001, (now - sp.last) / 1000)), h = dt / 4, i, acc;
     sp.last = now;
     for (i = 0; i < 4; i++){ acc = -sp.w * sp.w * (sp.x - sp.tgt) - 2 * sp.w * sp.v; sp.v += acc * h; sp.x += sp.v * h; }
@@ -1024,7 +1029,7 @@ button{font:inherit}
   }
   // ブラウザ自身のスクロール（指・キー・スクロールバー）が止まった後に吸い付く
   function settle(){
-    if (anim || sp.on || touching || reduce) return;
+    if (anim || sp.on || touching || reduce || locked()) return;
     var y = window.scrollY, dir = y - lastRest;
     if (Math.abs(dir) < 1) return;
     var t = snapTarget(y, dir);
@@ -1034,6 +1039,7 @@ button{font:inherit}
   // ホイールが止まったら、滑り終わる位置で吸い付きを決める（滑っている途中のまま行き先を曲げる）
   function decideWheel(){
     wheelTimer = 0;
+    if (locked()) return;
     var y = sp.on ? sp.tgt : window.scrollY, t = snapTarget(y, y - wheelFrom);
     if (t !== null) springTo(t, W_SNAP);
   }
@@ -1046,7 +1052,7 @@ button{font:inherit}
     // 拡大縮小・横のスクロール・サイドバーの中・動きを減らす設定 はブラウザに任せる
     if (reduce || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     if (e.target.closest && e.target.closest('#drawer, dialog')) return;
-    if (document.documentElement.classList.contains('dlg-open')) return;
+    if (locked()) return;
     var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
     e.preventDefault();
     if (!wheelTimer) wheelFrom = sp.on ? sp.x : window.scrollY;
@@ -1076,8 +1082,15 @@ button{font:inherit}
     a.addEventListener('click', function(e){
       e.preventDefault();
       var id = a.getAttribute('data-go');
-      if (drawer.classList.contains('open')){ closeDrawer(false); setTimeout(function(){ go(id); }, 60); }
-      else go(id);
+      var wait = 0;
+      if (drawer.classList.contains('open')){ closeDrawer(false); wait = 60; }
+      // 作品のシートが開いていたら、閉じてから（「作品」を押した時は閉じるだけ。一覧の同じ位置に戻る）
+      if (window.WorkView && window.WorkView.isOpen()){
+        if (id === 'works') window.WorkView.close();
+        else window.WorkView.close(function(){ go(id); });
+        return;
+      }
+      setTimeout(function(){ go(id); }, wait);
     });
   });
 
@@ -2203,18 +2216,29 @@ button{font:inherit}
 </script>
 <!-- /DEV-ONLY -->
 <script src="assets/sfx.js?v=2"></script>
-<script src="assets/progress.js?v=1"></script>
+<script src="assets/progress.js?v=2"></script>
 <script src="assets/shotbg.js?v=1"></script>
+<script src="works/work.js?v=11"></script>
+<script src="assets/work-view.js?v=1"></script>
 <script>
-// 作品一覧：なぞると行ごとの音（上から順にメロディ）、押すと決定の音を鳴らしてから作品のページへ（音が OFF なら鳴らさずすぐ）
+// 作品一覧：なぞると行ごとの音（上から順にメロディ）、押すと針を落とす音を鳴らして、作品の詳細をこのページに重ねて開く
+// （重ねられない古いブラウザでは、作品のページへ移る。音が OFF なら鳴らさずすぐ）
 (function(){
   var S = window.SFX;
   document.querySelectorAll('.wl-a').forEach(function(a){
     var i = +a.getAttribute('data-i');
     a.addEventListener('pointerenter', function(e){ if (S && e.pointerType === 'mouse') S.note(i); });
-    a.addEventListener('focus', function(){ if (S) S.note(i); });
+    a.addEventListener('focus', function(){ if (S && !(window.WorkView && window.WorkView.isFocusing())) S.note(i); });
     a.addEventListener('click', function(e){
-      if (!S || !S.isOn() || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      if (window.WorkView){
+        e.preventDefault();
+        a.classList.add('is-go');
+        if (S && S.drop) S.drop();
+        window.WorkView.open(a);
+        return;
+      }
+      if (!S || !S.isOn()) return;
       e.preventDefault();
       a.classList.add('is-go');
       if (S.drop) S.drop(); else S.confirm();

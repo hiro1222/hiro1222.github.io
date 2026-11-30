@@ -1,31 +1,67 @@
-/* 作品ごとのページの動き
+/* 作品の詳細の動き。window.WorkPage(箱, 設定) で動き出し、返ってきた物の destroy() で止まる
+ * 単独の作品ページ（箱＝body）と、トップに重ねて開くシート（assets/work-view.js）の両方で同じ物を使う
+ * 設定：scroller＝スクロールする箱（無ければページ全体）、go＝ほかの作品へ移る時に呼ぶ、back＝一覧へ戻る時に呼ぶ（どちらも無ければページを移る）
  * ・バーの下の波形＝ページのどこまで読んだか（再生位置）。節の頭に印、押すとそこへ。節をまたぐとカチッと鳴る（音が ON の時）
  * ・下の帯（ほかの作品）は、なぞると作品ごとの音・押すと決定の音で移る。← → キーでも前後の作品へ（7 の次は 1）
  * ・画像の下の ▶ は動画（dev/video/<slug>.mp4 を置くと押せる）。作品資料の PDF も置くと押せる */
-(function(){
+window.WorkPage = function(root, opt){
   var reduce = false;
   try{ reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
-  var body = document.body, slug = body.getAttribute('data-slug') || '';
+  var slug = root.getAttribute('data-slug') || '';
+  var dead = false;      //止めた後は、残っているアニメーションも次を呼ばない
+  var listening = [];    //window やスクロールの箱に付けた物。止める時に外す
+  function listen(target, type, fn, o){
+    target.addEventListener(type, fn, o);
+    listening.push([target, type, fn, o]);
+  }
+
+  // ---------- スクロールする箱（単独のページはページ全体、重ねた時はシートの中） ----------
+  var box = opt.scroller || null;
+  var scrollTarget = box || window;
+  function viewHeight(){
+    if (box) return box.clientHeight;
+    return window.innerHeight;
+  }
+  function scrollPos(){
+    if (box) return box.scrollTop;
+    return window.scrollY;
+  }
+  function maxScroll(){
+    var whole = document.documentElement.scrollHeight;
+    if (box) whole = box.scrollHeight;
+    return Math.max(1, whole - viewHeight());
+  }
+  //要素の頭が、スクロールの始まりから何 px の所にあるか
+  function topInScroll(el){
+    var r = el.getBoundingClientRect();
+    if (!box) return r.top + window.scrollY;
+    //ページ全体を拡大している時は、見た目の px を箱の px に直す
+    var b = box.getBoundingClientRect();
+    var scale = b.height / box.clientHeight || 1;
+    return (r.top - b.top) / scale + box.scrollTop;
+  }
   var S = window.SFX || {isOn: function(){ return false; }, note: function(){}, confirm: function(){}, back: function(){}, tick: function(){}};
   function zoom(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; }
-  function col(){ return getComputedStyle(body).getPropertyValue('--wa').trim() || '#7DB8D1'; }
+  function col(){ return getComputedStyle(root).getPropertyValue('--wa').trim() || '#7DB8D1'; }
 
   //音を鳴らしてから移る（鳴っている途中で切れないよう、ON の時だけ少し待つ）
   function go(href, kind){
+    if (kind === 'back' && opt.back){ opt.back(); return; }   //戻る音は閉じる時に鳴らす
     if (kind === 'back') S.back(); else if (S.drop) S.drop(); else S.confirm();
+    if (opt.go){ opt.go(href); return; }
     if (S.isOn()) setTimeout(function(){ location.href = href; }, 150); else location.href = href;
   }
 
 
   // ---------- ほかの作品の帯・前後の作品 ----------
-  var items = [].slice.call(document.querySelectorAll('.ws-i a')), list = document.querySelector('.ws-list'), cur = -1;
+  var items = [].slice.call(root.querySelectorAll('.ws-i a')), list = root.querySelector('.ws-list'), cur = -1;
   items.forEach(function(a, k){ if (a.getAttribute('aria-current') === 'page') cur = k; });
   var N = items.length;
-  var tot = document.querySelector('.wp-total');
+  var tot = root.querySelector('.wp-total');
   if (tot) tot.textContent = ' / ' + String(N).padStart(2, '0');
   //前後は帯の並びで決める（確認用だけの作品も入る。公開用ではそこが無い並びになる）
   function setNav(sel, k){
-    var el = document.querySelector(sel), a = items[k];
+    var el = root.querySelector(sel), a = items[k];
     if (!el || !a) return;
     el.href = a.getAttribute('href');
     var no = a.querySelector('.ws-no');
@@ -68,9 +104,9 @@
   if (loop){
     var endT = 0;
     list.addEventListener('scroll', function(){ clearTimeout(endT); endT = setTimeout(wrap, 140); }, {passive: true});
-    window.addEventListener('resize', wrap);
+    listen(window, 'resize', wrap);
   }
-  [].slice.call(document.querySelectorAll('.ws-i a')).forEach(function(a){
+  [].slice.call(root.querySelectorAll('.ws-i a')).forEach(function(a){
     a.addEventListener('pointerenter', function(e){ if (e.pointerType === 'mouse') S.note(+a.getAttribute('data-i')); });
     a.addEventListener('focus', function(){ S.note(+a.getAttribute('data-i')); });
     a.addEventListener('click', function(e){
@@ -81,7 +117,7 @@
     });
   });
   //帯の真ん中の作品（なぞっている時はその作品）の画像を、ぼかして帯の後ろに
-  var showBg = window.ShotBg ? window.ShotBg(document.querySelector('.wo-bg')) : null, bgHov = null, bgTk = false;
+  var showBg = window.ShotBg ? window.ShotBg(root.querySelector('.wo-bg')) : null, bgHov = null, bgTk = false;
   function bgPaint(li){
     if (!showBg || !li) return;
     var img = li.querySelector('.ws-th img');
@@ -104,7 +140,7 @@
     bgUpdate();
   }
   //矢印は 1 作品ずつ。押す前に端の周に寄っていたら戻しておく
-  document.querySelectorAll('.ws-arr').forEach(function(b){
+  root.querySelectorAll('.ws-arr').forEach(function(b){
     b.addEventListener('click', function(){
       if (!list) return;
       S.tick();
@@ -113,24 +149,24 @@
       list.scrollBy({left: (b.classList.contains('next') ? 1 : -1) * step, behavior: reduce ? 'auto' : 'smooth'});
     });
   });
-  document.querySelectorAll('.wp-prev, .wp-next').forEach(function(a){
+  root.querySelectorAll('.wp-prev, .wp-next').forEach(function(a){
     a.addEventListener('click', function(e){ if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(a.href); });
   });
-  document.querySelectorAll('[data-back]').forEach(function(a){
+  root.querySelectorAll('[data-back]').forEach(function(a){
     a.addEventListener('click', function(e){ if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(a.href, 'back'); });
   });
-  window.addEventListener('keydown', function(e){
+  listen(window, 'keydown', function(e){
     if (e.ctrlKey || e.metaKey || e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     var t = e.target;
-    if (t && t.closest && t.closest('input, textarea, select, [contenteditable], video, dialog')) return;
-    var el = document.querySelector(e.key === 'ArrowRight' ? '.wp-next' : '.wp-prev');
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable], video, dialog, .drawer')) return;
+    var el = root.querySelector(e.key === 'ArrowRight' ? '.wp-next' : '.wp-prev');
     if (!el) return;
     e.preventDefault();
     go(el.href);
   });
 
   // ---------- 読んだ所までの波形（バーの下） ----------
-  var pcv = document.querySelector('.wb-prog canvas'), marks = [], lastSec = -1;
+  var pcv = root.querySelector('.wb-prog canvas'), marks = [], lastSec = -1;
   //形は作品の名前から決まる（開くたびに同じ。ときどき大きく立ち上がって、だんだん減る）
   function shape(seedStr, n){
     var seed = 7, i, env = .3, out = [];
@@ -144,10 +180,9 @@
     return out;
   }
   var pbase = shape(slug + ':page', 220);
-  function maxScroll(){ return Math.max(1, document.documentElement.scrollHeight - window.innerHeight); }
   function measureMarks(){
-    marks = [].slice.call(document.querySelectorAll('[data-mark]')).map(function(el){
-      var y = el.getBoundingClientRect().top + window.scrollY - window.innerHeight * .35;
+    marks = [].slice.call(root.querySelectorAll('[data-mark]')).map(function(el){
+      var y = topInScroll(el) - viewHeight() * .35;
       return {y: Math.max(0, y), r: Math.min(1, Math.max(0, y / maxScroll())), label: el.getAttribute('data-mark')};
     });
   }
@@ -156,7 +191,7 @@
     var w = pcv.clientWidth, h = pcv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1) * zoom();
     if (!w || !h) return;
     if (pcv.width !== Math.round(w * dpr) || pcv.height !== Math.round(h * dpr)){ pcv.width = Math.round(w * dpr); pcv.height = Math.round(h * dpr); }
-    var g = pcv.getContext('2d'), r = Math.min(1, window.scrollY / maxScroll()), bw = 2, gap = 2, n = Math.floor((w + gap) / (bw + gap)), k, f, a, v, x, bh, c = col();
+    var g = pcv.getContext('2d'), r = Math.min(1, scrollPos() / maxScroll()), bw = 2, gap = 2, n = Math.floor((w + gap) / (bw + gap)), k, f, a, v, x, bh, c = col();
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     for (k = 0; k < n; k++){
@@ -176,25 +211,25 @@
   }
   function onScroll(){
     drawProg();
-    var y = window.scrollY + 2, s = -1;
+    var y = scrollPos() + 2, s = -1;
     marks.forEach(function(m, k){ if (y >= m.y) s = k; });
     if (s !== lastSec){ if (lastSec !== -2) S.tick(); lastSec = s; }
   }
   if (pcv){
     pcv.parentNode.addEventListener('click', function(e){
       var rect = pcv.getBoundingClientRect(), r = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      window.scrollTo({top: r * maxScroll(), behavior: reduce ? 'auto' : 'smooth'});
+      scrollTarget.scrollTo({top: r * maxScroll(), behavior: reduce ? 'auto' : 'smooth'});
     });
   }
   var ticking = false;
-  window.addEventListener('scroll', function(){ if (ticking) return; ticking = true; requestAnimationFrame(function(){ ticking = false; onScroll(); }); }, {passive: true});
-  window.addEventListener('resize', function(){ measureMarks(); drawProg(); drawWave(); });
-  window.addEventListener('load', function(){ measureMarks(); drawProg(); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ measureMarks(); drawProg(); });
+  listen(scrollTarget, 'scroll', function(){ if (ticking) return; ticking = true; requestAnimationFrame(function(){ ticking = false; if (!dead) onScroll(); }); }, {passive: true});
+  listen(window, 'resize', function(){ measureMarks(); drawProg(); drawWave(); });
+  listen(window, 'load', function(){ measureMarks(); drawProg(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if (dead) return; measureMarks(); drawProg(); });
   lastSec = -2; measureMarks(); onScroll();
 
   // ---------- 画像の下の波形と動画 ----------
-  var wcv = document.querySelector('.wp-wave'), wbase = shape(slug, 96), play = reduce ? 1 : 0, hover = -1, run = 0;
+  var wcv = root.querySelector('.wp-wave'), wbase = shape(slug, 96), play = reduce ? 1 : 0, hover = -1, run = 0;
   function drawWave(){
     if (!wcv) return;
     var w = wcv.clientWidth, h = wcv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1) * zoom();
@@ -220,7 +255,7 @@
   if (!reduce){
     var t0 = performance.now(), my = ++run;
     (function f(now){
-      if (run !== my) return;
+      if (dead || run !== my) return;
       var q = Math.min(1, Math.max(0, (now - t0 - 500) / 2600));
       play = 1 - Math.pow(1 - q, 3);
       drawWave();
@@ -228,8 +263,8 @@
     })(t0);
   }
   //再生：dev/video/<slug>.mp4 があれば動画、無い間は静止画を 5 秒「再生」する（盤が回り、針が下り、波形が進む）
-  var btn = document.querySelector('.wp-play'), shot = document.querySelector('.wp-shot'), video = null, raf = 0, url = body.getAttribute('data-video') || '';
-  var title = (document.querySelector('h1') || {}).textContent || '';
+  var btn = root.querySelector('.wp-play'), shot = root.querySelector('.wp-shot'), video = null, raf = 0, url = root.getAttribute('data-video') || '';
+  var title = (root.querySelector('h1') || {}).textContent || '';
   var STILL = 5, mode = 'still', st = 0, stOn = false, stLast = 0, simg = shot ? shot.querySelector('img') : null;
   function fmt(x){ x = Math.max(0, Math.round(x)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); }
   function dur(){ return mode === 'video' ? (video && video.duration) || 0 : STILL; }
@@ -237,6 +272,7 @@
   function isOn(){ return mode === 'video' ? !!video && !video.paused && !video.ended : stOn; }
   function progress(){
     cancelAnimationFrame(raf);
+    if (dead) return;
     var d = dur();
     if (d){ run++; play = Math.min(1, now() / d); drawWave(); }
     if (btn) btn.querySelector('small').textContent = fmt(now()) + ' / ' + fmt(d || STILL);
@@ -247,13 +283,13 @@
   function state(){
     var on = isOn();
     btn.classList.toggle('is-playing', on);
-    body.classList.toggle('is-playing', on);
+    root.classList.toggle('is-playing', on);
     btn.querySelector('b').textContent = on ? '停止' : '再生';
     btn.setAttribute('aria-label', title + (on ? ' の動画を止める' : ' の動画を再生'));
   }
   //静止画の 5 秒：時計を進めるだけ
   function stTick(t){
-    if (!stOn) return;
+    if (dead || !stOn) return;
     st += (t - stLast) / 1000; stLast = t;
     if (st >= STILL){ st = STILL; stOn = false; state(); }
     progress();
@@ -304,7 +340,7 @@
     btn.addEventListener('click', toggle);
     //動画のファイルがあれば、静止画の 5 秒から動画に切り替える
     if (url && window.fetch) fetch(url, {method: 'HEAD', cache: 'no-store'}).then(function(r){
-      if (!r.ok) return;
+      if (dead || !r.ok) return;
       if (stOn) stPause();
       mode = 'video';
       if (simg) simg.style.transform = '';
@@ -316,17 +352,36 @@
   drawWave();
 
   // ---------- 作品資料（PDF） ----------
-  var doc = document.querySelector('.wp-doc[data-pdf]'), dlg = document.getElementById('pdf-dlg'), frame = document.getElementById('pdf-frame');
+  var doc = root.querySelector('.wp-doc[data-pdf]'), dlg = root.querySelector('#pdf-dlg'), frame = root.querySelector('#pdf-frame');
   if (doc && dlg){
     var purl = doc.getAttribute('data-pdf'), phone = window.matchMedia ? window.matchMedia('(max-width: 860px), (pointer: coarse)') : null;
     doc.addEventListener('click', function(){
       if (navigator.pdfViewerEnabled === false || (phone && phone.matches) || !dlg.showModal){ window.open(purl, '_blank', 'noopener'); return; }
-      document.getElementById('pdf-open').href = purl;
+      root.querySelector('#pdf-open').href = purl;
       frame.src = purl;
       dlg.showModal();
     });
     dlg.addEventListener('close', function(){ frame.removeAttribute('src'); });
     dlg.addEventListener('click', function(e){ if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
-    if (window.fetch) fetch(purl, {method: 'HEAD', cache: 'no-store'}).then(function(r){ if (r.ok){ doc.disabled = false; doc.querySelector('small').textContent = 'OPEN'; } }, function(){});
+    if (window.fetch) fetch(purl, {method: 'HEAD', cache: 'no-store'}).then(function(r){ if (!dead && r.ok){ doc.disabled = false; doc.querySelector('small').textContent = 'OPEN'; } }, function(){});
   }
-})();
+
+  // ---------- 止める（シートを閉じた時・別の作品に替えた時） ----------
+  function destroy(){
+    dead = true;
+    cancelAnimationFrame(raf);
+    stOn = false;
+    if (video){
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+    if (dlg && dlg.open) dlg.close();
+    root.classList.remove('is-playing');
+    listening.forEach(function(l){ l[0].removeEventListener(l[1], l[2], l[3]); });
+  }
+  return {destroy: destroy};
+};
+
+//単独の作品ページは、読み込んだらすぐ動かす
+if (document.body.classList.contains('wpage')) window.WorkPage(document.body, {});
