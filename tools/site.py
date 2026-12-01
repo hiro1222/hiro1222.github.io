@@ -16,7 +16,7 @@ ASSETS = ['img', 'audio', 'video', 'docs', 'assets']
 # <meta name="pf-dev-only"> のあるページ（確認用だけの作品）は写さない
 PAGES = ['works']
 # 確認用だけに置くファイル（公開用へは写さない。公開用にあれば消す）
-HOLD = ['docs/idreal.pdf']
+HOLD = []
 TITLE_DEV = '【確認用】'
 # 確認用だけに足す帯（2026-11-20 本人「確認用の下のタブ消して」で無しに。確認用だと分かるのはタイトルの【確認用】だけ）
 DEV_BLOCK = ''
