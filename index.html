@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600&family=Shippori+Mincho+B1:wght@600;800&display=swap">
-<link rel="stylesheet" href="assets/works-list.css?v=12">
+<link rel="stylesheet" href="assets/works-list.css?v=13">
 <link rel="stylesheet" href="works/work.css?v=13">
 <link rel="stylesheet" href="assets/work-view.css?v=1">
 <style>
@@ -535,13 +535,15 @@ button{font:inherit}
           <h2 id="h-works">作品</h2>
         </div>
       </div>
-      <ol class="wl">
+      <section class="wl-g" aria-labelledby="h-wl-solo">
+        <h3 class="wl-gh" id="h-wl-solo">個人制作</h3>
+      <ol class="wl" start="1">
     <li class="wl-i" style="--wa:#7DB8D1">
       <a class="wl-a" href="works/idreal.html" data-i="0">
         <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>01</span>
         <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><img src="img/works/idreal.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" style="view-transition-name:jk-idreal"></span>
         <span class="wl-body">
-          <span class="wl-tags"><span>3年次 個人制作</span><span>音響エンジン</span><span class="wl-wip">制作中</span></span>
+          <span class="wl-tags"><span>3年次</span><span>音響エンジン</span><span class="wl-wip">制作中</span></span>
           <span class="wl-t">IdReal</span>
           <span class="wl-k">音でのプレイヤーのフィードバックを向上させる為に遮蔽や空間、での表現などの実装を１から行い作るゲームに沿ったサウンド表現を目指して作成</span>
         </span>
@@ -553,19 +555,35 @@ button{font:inherit}
         <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>02</span>
         <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><img src="img/works/horror.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" style="view-transition-name:jk-horror"></span>
         <span class="wl-body">
-          <span class="wl-tags"><span>3年次 個人制作</span><span>探索型ホラー</span><span class="wl-wip">制作中</span></span>
+          <span class="wl-tags"><span>3年次</span><span>探索型ホラー</span><span class="wl-wip">制作中</span></span>
           <span class="wl-t">探索型ホラーゲーム</span>
           <span class="wl-k">自作のサウンドシステムを用いてジャンプスケアではなく音で少しでも空気感を味わえるようにEnemyの動作やUnreal環境でのライティングの見せ方を調整、また動線と作品意図がわかりやすいような見せ方に挑戦</span>
         </span>
         <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
       </a>
     </li>
-    <li class="wl-i" style="--wa:#A595E0">
-      <a class="wl-a" href="works/osumitsuki.html" data-i="2">
+    <li class="wl-i" style="--wa:#E3C26B">
+      <a class="wl-a" href="works/soundmarker.html" data-i="2">
         <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>03</span>
+        <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><img src="img/works/soundmarker.jpg?v=4" width="1400" height="789" alt="" loading="lazy" decoding="async" style="view-transition-name:jk-soundmarker"></span>
+        <span class="wl-body">
+          <span class="wl-tags"><span>3年次</span><span>アニメーション・サウンド検証ツール</span></span>
+          <span class="wl-t">SoundMarker</span>
+        </span>
+        <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
+      </a>
+    </li>
+      </ol>
+      </section>
+      <section class="wl-g" aria-labelledby="h-wl-team">
+        <h3 class="wl-gh" id="h-wl-team">チーム制作</h3>
+      <ol class="wl" start="4">
+    <li class="wl-i" style="--wa:#A595E0">
+      <a class="wl-a" href="works/osumitsuki.html" data-i="3">
+        <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>04</span>
         <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><img src="img/works/osumitsuki.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" style="view-transition-name:jk-osumitsuki"></span>
         <span class="wl-body">
-          <span class="wl-tags"><span>3年次 チーム制作</span><span>3Dアクションゲーム</span></span>
+          <span class="wl-tags"><span>3年次</span><span>3Dアクションゲーム</span></span>
           <span class="wl-t">御墨付</span>
           <span class="wl-k">プレイヤー制御ということでフィールドやエネミー等他の担当箇所からでも扱いやすいデータ構造と設計<br>またチームでの話し合いやサウンドデザイナーさんへの仕様書制作時にリファレンスやメモを通じた全体での方向性の共有</span>
         </span>
@@ -573,29 +591,19 @@ button{font:inherit}
       </a>
     </li>
     <li class="wl-i" style="--wa:#8FC7A0">
-      <a class="wl-a" href="works/ribbond.html" data-i="3">
-        <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>04</span>
+      <a class="wl-a" href="works/ribbond.html" data-i="4">
+        <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>05</span>
         <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><img src="img/works/ribbond.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" style="view-transition-name:jk-ribbond"></span>
         <span class="wl-body">
-          <span class="wl-tags"><span>2年次 チーム制作</span><span>2D横スクロールワイヤーアクション</span></span>
+          <span class="wl-tags"><span>2年次</span><span>2D横スクロールワイヤーアクション</span></span>
           <span class="wl-t">RibBond</span>
           <span class="wl-k">全体フレームワークの作成でみんなが触りやすい、あとから機能の修正、追加のしやすい設計を勉強、実装。<br>デザイナーさんの成果物を高画質のまま取り込むために分割ロードなどの制御に挑戦</span>
         </span>
         <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
       </a>
     </li>
-    <li class="wl-i" style="--wa:#E3C26B">
-      <a class="wl-a" href="works/soundmarker.html" data-i="4">
-        <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>05</span>
-        <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><img src="img/works/soundmarker.jpg?v=4" width="1400" height="789" alt="" loading="lazy" decoding="async" style="view-transition-name:jk-soundmarker"></span>
-        <span class="wl-body">
-          <span class="wl-tags"><span>3年次 個人制作</span><span>アニメーション・サウンド検証ツール</span></span>
-          <span class="wl-t">SoundMarker</span>
-        </span>
-        <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
-      </a>
-    </li>
       </ol>
+      </section>
     </div>
   </section>
   <!-- WORKS:END -->
@@ -612,7 +620,7 @@ button{font:inherit}
         <div class="c-row"><dt>メールアドレス</dt><dd id="c-mail">hiroto.takeuchi1222@gmail.com</dd><button type="button" class="copy" data-copy="c-mail" disabled>コピー</button></div>
         <div class="c-row"><dt>GitHub</dt><dd id="c-github">github.com/hiro1222</dd><button type="button" class="copy" data-copy="c-github" data-text="https://github.com/hiro1222" disabled>コピー</button></div>
       </dl>
-      <div class="foot"><span>竹内寛登</span><span>最終更新 <time datetime="2026-12-01">2026.12.01</time></span></div>
+      <div class="foot"><span>竹内寛登</span><span>最終更新 <time datetime="2026-12-02">2026.12.02</time></span></div>
     </div>
   </section>
 </main>
