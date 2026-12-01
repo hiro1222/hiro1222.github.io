@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="竹内寛登のポートフォリオ。ゲームのサウンドプログラマーを目指し、音で空間を伝える音響エンジンを C++ で作っています。">
+<meta name="description" content="竹内寛登のポートフォリオ。ゲームエンジニア・サウンドプログラマを目指し、音で空間を伝える音響エンジンを C++ で作っています。">
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
 <title>【確認用】ポートフォリオ 竹内寛登</title>
@@ -148,6 +148,8 @@ button{font:inherit}
 .hero-name .jp{font-family:var(--f-display); font-weight:800; font-size:clamp(22px, calc(2.3vw / var(--z,1)), 30px); letter-spacing:.14em; line-height:1.4}
 .hero-name .en{font-family:var(--f-label); font-weight:500; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--night-muted)}
 .hero-name .role{margin-top:4px; font-size:14px; color:#C9D3DA}
+.hero-name .role .nb{white-space:nowrap}
+@media (max-width:1100px){ .hero-name .role .sep{display:block; height:0; overflow:hidden} }  /* 1 行に入らない幅では、／ の所で折る */
 .hero .lead{margin-top:18px; max-width:29em; font-size:14.5px; color:#AEBAC3}
 /* DEV-ONLY: 音の聞き比べ（動画と音が仮の間は確認用だけ） */
 .top-grid{display:grid; grid-template-columns:minmax(0,1fr); row-gap:32px; align-items:center}
@@ -402,7 +404,7 @@ button{font:inherit}
         <h1><span class="ln">ゲームに沿った</span><span class="ln">アプローチを</span><span class="ln">形作る。</span></h1>
         <div class="hero-name">
           <p class="nm"><span class="jp">竹内 寛登</span><span class="en">Hiroto Takeuchi</span></p>
-          <p class="role">サウンドプログラマー志望 ／ 2028年3月卒業予定</p>
+          <p class="role">ゲームエンジニア・サウンドプログラマ志望<span class="sep"> ／ </span><span class="nb">2028年3月卒業予定</span></p>
         </div>
       </div>
       <!-- DEV-ONLY: 音の聞き比べ（動画と音が仮の間は確認用だけ） -->
@@ -448,7 +450,7 @@ button{font:inherit}
           <p class="name"><ruby>竹内<rt>たけうち</rt></ruby><ruby>寛登<rt>ひろと</rt></ruby></p>
           <dl class="facts">
             <dt>所属</dt><dd>HAL大阪 ゲーム4年制学科・<wbr>ゲーム制作コース</dd>
-            <dt>志望</dt><dd>サウンドプログラマー</dd>
+            <dt>志望</dt><dd>ゲームエンジニア・<wbr>サウンドプログラマ</dd>
             <dt>卒業予定</dt><dd>2028年3月 卒業予定</dd>
             <dt>趣味</dt><dd>楽器、運動、音楽鑑賞</dd>
           </dl>
