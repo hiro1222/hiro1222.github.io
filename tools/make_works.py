@@ -15,6 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEV = os.path.join(ROOT, 'dev')
 WORKS = json.load(io.open(os.path.join(ROOT, 'tools', 'works.json'), encoding='utf-8'))
 TODO = '<span class="todo">準備中</span>'
+# 作品のページの「こだわり」の見出しのすぐ下に、こだわりの一文も出すか（出さない時は ■01・02 だけ。トップの一覧には出る）
+SHOW_LEAD = False
 IMG_V = '4'
 SPEAKER = ('<svg class="sfx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>'
            '<path class="sfx-w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
@@ -94,6 +96,12 @@ def facts(w):
     items = [('ゲームジャンル', w.get('genre')), ('制作規模', w.get('scale')), ('担当範囲', w.get('role')),
              ('制作期間', w.get('period')), ('制作環境', w.get('env'))]
     return ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (k, t(v)) for k, v in items)
+
+
+def lead(w):
+    if not SHOW_LEAD:
+        return ''
+    return '          <p class="wp-txt wp-lead">%s</p>\n' % t(w.get('kodawari'))
 
 
 def points(w):
@@ -189,8 +197,7 @@ def page(w):
         </section>
         <section class="wp-sec" data-mark="こだわり">
           <h2 class="wp-h">こだわり</h2>
-          <p class="wp-txt wp-lead">%(kodawari)s</p>
-          %(points)s
+%(lead)s          %(points)s
         </section>
       </article>
       <aside class="wp-credits" data-mark="制作情報">
@@ -232,7 +239,7 @@ def page(w):
         'devpage': '<meta name="pf-dev-only" content="1">\n' if w.get('devOnly') else '',  # 公開用へは写さない（tools/site.py が見る）
         'sfx': SFX_BTN, 'eb': ''.join(eb), 'genre': ('<p class="wp-genre">%s</p>' % g) if g else '',
         'img': img_tag(w, '../', 'wp', lazy=False), 'cap': cap,
-        'summary': t(w.get('summary')), 'kodawari': t(w.get('kodawari')), 'points': points(w),
+        'summary': t(w.get('summary')), 'lead': lead(w), 'points': points(w),
         'facts': facts(w), 'pdf': pdf,
         'pv': pv['slug'], 'pv_t': '%02d %s' % (WORKS.index(pv) + 1, pv['title']),
         'nx': nx['slug'], 'nx_t': '%02d %s' % (WORKS.index(nx) + 1, nx['title']),
