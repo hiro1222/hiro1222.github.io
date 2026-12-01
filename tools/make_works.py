@@ -53,6 +53,14 @@ def img_tag(w, prefix, cls, lazy=True, alt=None):
 
 
 # ---------- 1) トップの作品一覧 ----------
+# 一覧のこだわりの一文。まだ無い作品は、公開用では「準備中」も出さない
+def list_line(w):
+    s = '<span class="wl-k">%s</span>' % t(w.get('kodawari'))
+    if w.get('kodawari') or w.get('devOnly'):
+        return s
+    return '<!-- DEV-ONLY: まだ無い一文 -->' + s + '<!-- /DEV-ONLY -->'
+
+
 def list_block():
     rows = []
     for i, w in enumerate(WORKS):
@@ -69,11 +77,11 @@ def list_block():
                '        <span class="wl-body">\n'
                '          <span class="wl-tags">%s</span>\n'
                '          <span class="wl-t">%s</span>\n'
-               '          <span class="wl-k">%s</span>\n'
+               '          %s\n'
                '        </span>\n'
                '        <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>\n'
                '      </a>\n'
-               '    </li>') % (w['color'], w['slug'], i, i + 1, img_tag(w, '', 'wl', alt=''), ''.join(tags), w['title'], t(w.get('kodawari')))
+               '    </li>') % (w['color'], w['slug'], i, i + 1, img_tag(w, '', 'wl', alt=''), ''.join(tags), w['title'], list_line(w))
         rows.append(dev_wrap(w, row, w['title']))
     return ('<!-- WORKS:BEGIN（tools/make_works.py が tools/works.json から作る。ここは手で直さない） -->\n'
             '  <!-- 03 作品：トラックリストの形の一覧。押すと作品の詳細（works/〇〇.html の中身）をこのページに重ねて開く -->\n'
@@ -184,7 +192,7 @@ def page(w):
       </div>
       <figure class="wp-media">
         <div class="wp-jk"><span class="wp-disc" aria-hidden="true"><span class="wp-disc-in"></span><svg class="wp-arm" viewBox="0 0 100 100"><g><path d="M108 10 L115 2" stroke="#7F8890" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="116" cy="1" r="4" fill="#3A4249" stroke="#7F8890" stroke-width=".8"/><circle cx="108" cy="10" r="5.4" fill="#252B31" stroke="#9AA3AB" stroke-width="1"/><circle cx="108" cy="10" r="1.6" fill="#9AA3AB"/><path d="M108 10 L88 49" stroke="#C9D0D6" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M88 49 L83 56" stroke="#DDE3E8" stroke-width="3.4" stroke-linecap="round" fill="none"/></g></svg></span><div class="wp-shot">%(img)s</div></div>
-        <div class="wp-player"><button type="button" class="wp-play" aria-label="%(title_a)s の動画を再生"><i class="wp-play-ic" aria-hidden="true"></i><span class="wp-play-t"><small>0:00 / 0:05</small><b>再生</b></span></button><canvas class="wp-wave"></canvas></div>
+        <div class="wp-player"><button type="button" class="wp-play" aria-label="%(title_a)s の動画（準備中）" disabled><i class="wp-play-ic" aria-hidden="true"></i><span class="wp-play-t"><small>動画</small><b>準備中</b></span></button><canvas class="wp-wave"></canvas></div>
       </figure>
     </div>
   </section>
@@ -243,7 +251,7 @@ def page(w):
         'facts': facts(w), 'pdf': pdf,
         'pv': pv['slug'], 'pv_t': '%02d %s' % (WORKS.index(pv) + 1, pv['title']),
         'nx': nx['slug'], 'nx_t': '%02d %s' % (WORKS.index(nx) + 1, nx['title']),
-        'strip': strip_items(w), 'v': '12',
+        'strip': strip_items(w), 'v': '13',
     }
     return s
 

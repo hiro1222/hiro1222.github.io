@@ -51,6 +51,7 @@
 .wp-player{display:flex; align-items:center; gap:12px; margin-top:14px; height:46px; padding:0 12px 0 6px; border:1px solid var(--night-line); border-radius:6px; background:rgba(255,255,255,.03)}
 .wp-play{flex:none; display:flex; align-items:center; gap:9px; height:34px; padding:0 12px 0 4px; border:0; background:none; color:var(--wa); cursor:pointer}
 .wp-play:disabled{cursor:default; opacity:.55}
+.wp-player.is-off .wp-wave{cursor:default; opacity:.55}  /* 動画がまだ無い間 */
 .wp-play-ic{width:28px; height:28px; border-radius:50%; border:1.5px solid currentColor; position:relative}
 .wp-play-ic::before{content:""; position:absolute; left:55%; top:50%; transform:translate(-50%, -50%); border-style:solid; border-width:6px 0 6px 10px; border-color:transparent transparent transparent currentColor}
 .wp-play.is-playing .wp-play-ic::before{width:10px; height:11px; border:0; left:50%; background:linear-gradient(90deg, currentColor 0 3px, transparent 3px 7px, currentColor 7px 10px)}

@@ -3,7 +3,7 @@
  * 設定：scroller＝スクロールする箱（無ければページ全体）、go＝ほかの作品へ移る時に呼ぶ、back＝一覧へ戻る時に呼ぶ（どちらも無ければページを移る）
  * ・バーの下の波形＝ページのどこまで読んだか（再生位置）。節の頭に印、押すとそこへ。節をまたぐとカチッと鳴る（音が ON の時）
  * ・下の帯（ほかの作品）は、なぞると作品ごとの音・押すと決定の音で移る。← → キーでも前後の作品へ（7 の次は 1）
- * ・画像の下の ▶ は動画（dev/video/<slug>.mp4 を置くと押せる）。作品資料の PDF も置くと押せる */
+ * ・画像の下の ▶ は動画（dev/video/<slug>.mp4 を置くと押せる。無い間は「準備中」）。作品資料の PDF も置くと押せる */
 window.WorkPage = function(root, opt){
   var reduce = false;
   try{ reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
@@ -229,7 +229,8 @@ window.WorkPage = function(root, opt){
   lastSec = -2; measureMarks(); onScroll();
 
   // ---------- 画像の下の波形と動画 ----------
-  var wcv = root.querySelector('.wp-wave'), wbase = shape(slug, 96), play = reduce ? 1 : 0, hover = -1, run = 0;
+  var STILL_PLAY = false;   //動画が無い間、静止画を 5 秒「再生」するか（しない時は「準備中」と出して、押せない）
+  var wcv = root.querySelector('.wp-wave'), wbase = shape(slug, 96), play = reduce && STILL_PLAY ? 1 : 0, hover = -1, run = 0;
   function drawWave(){
     if (!wcv) return;
     var w = wcv.clientWidth, h = wcv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1) * zoom();
@@ -252,7 +253,7 @@ window.WorkPage = function(root, opt){
     if (hover >= 0){ g.fillStyle = '#E3E9EE'; g.fillRect(Math.round(hover), 0, 1, h); }
   }
   //開いた時に左から右へ色が付く（再生の見立て）
-  if (!reduce){
+  if (!reduce && STILL_PLAY){
     var t0 = performance.now(), my = ++run;
     (function f(now){
       if (dead || run !== my) return;
@@ -269,10 +270,20 @@ window.WorkPage = function(root, opt){
   function fmt(x){ x = Math.max(0, Math.round(x)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); }
   function dur(){ return mode === 'video' ? (video && video.duration) || 0 : STILL; }
   function now(){ return mode === 'video' ? (video ? video.currentTime : 0) : st; }
+  //動画がまだ無いか（「準備中」の間）
+  function notReady(){ return mode === 'still' && !STILL_PLAY; }
+  function showNotReady(){
+    btn.disabled = true;
+    btn.querySelector('small').textContent = '動画';
+    btn.querySelector('b').textContent = '準備中';
+    btn.setAttribute('aria-label', title + ' の動画（準備中）');
+    btn.parentNode.classList.add('is-off');
+  }
   function isOn(){ return mode === 'video' ? !!video && !video.paused && !video.ended : stOn; }
   function progress(){
     cancelAnimationFrame(raf);
     if (dead) return;
+    if (btn && notReady()){ showNotReady(); return; }
     var d = dur();
     if (d){ run++; play = Math.min(1, now() / d); drawWave(); }
     if (btn) btn.querySelector('small').textContent = fmt(now()) + ' / ' + fmt(d || STILL);
@@ -313,7 +324,7 @@ window.WorkPage = function(root, opt){
     return video;
   }
   function toggle(){
-    if (!btn) return;
+    if (!btn || notReady()) return;
     if (mode === 'still'){ if (stOn) stPause(); else stPlay(); return; }
     var v = ensure();
     if (v.paused || v.ended){ if (v.ended) v.currentTime = 0; var pr = v.play(); if (pr && pr['catch']) pr['catch'](function(){}); }
@@ -321,7 +332,7 @@ window.WorkPage = function(root, opt){
   }
   if (shot) shot.addEventListener('click', function(e){ if (mode === 'still' && e.target.tagName !== 'VIDEO') toggle(); });
   if (wcv){
-    var at = function(e){ var r = wcv.getBoundingClientRect(); hover = r.width ? Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * wcv.clientWidth : 0; drawWave(); };
+    var at = function(e){ if (notReady()) return; var r = wcv.getBoundingClientRect(); hover = r.width ? Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * wcv.clientWidth : 0; drawWave(); };
     var off = function(){ hover = -1; drawWave(); };
     wcv.addEventListener('pointermove', at);
     wcv.addEventListener('pointerdown', at);
@@ -329,7 +340,7 @@ window.WorkPage = function(root, opt){
     wcv.addEventListener('pointercancel', off);
     wcv.addEventListener('pointerup', function(e){ if (e.pointerType !== 'mouse') off(); });
     wcv.addEventListener('click', function(e){
-      if (!btn) return;
+      if (!btn || notReady()) return;
       var r = wcv.getBoundingClientRect(), q = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
       if (mode === 'still'){ st = q * STILL; if (!stOn) stPlay(); else progress(); return; }
       var v = ensure(), seek = function(){ v.currentTime = q * v.duration; if (v.paused){ var pr = v.play(); if (pr && pr['catch']) pr['catch'](function(){}); } progress(); };
@@ -343,8 +354,11 @@ window.WorkPage = function(root, opt){
       if (dead || !r.ok) return;
       if (stOn) stPause();
       mode = 'video';
+      btn.disabled = false;
+      btn.parentNode.classList.remove('is-off');
       if (simg) simg.style.transform = '';
       ensure();
+      state();
       progress();
     }, function(){});
     progress();

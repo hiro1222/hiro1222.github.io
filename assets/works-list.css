@@ -1,0 +1,99 @@
+/* トップの作品一覧：トラックリスト × ゲームの選択画面。
+   1 作品 1 トラック。なぞると左にカーソル（▶）、ジャケットの後ろから盤がすべり出て回り、右のイコライザーが動く。
+   音を ON にしていると、行ごとに違う音が鳴る（上から順になぞるとメロディ）。押すと作品ごとのページへ */
+@view-transition{navigation:auto}
+::view-transition-old(root), ::view-transition-new(root){animation-duration:.26s}
+::view-transition-group(*){animation-duration:.42s; animation-timing-function:cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){ @view-transition{navigation:none} }
+
+/* 操作の音のスイッチ（上のバーと、一覧の見出しの横） */
+.sfx{display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px 0 9px; border:1.5px solid currentColor; border-radius:999px; background:none; color:#5C6770; cursor:pointer; font-family:var(--f-mono); font-size:11.5px; letter-spacing:.1em; white-space:nowrap; transition:color .2s, background .2s}
+.sfx-ic{width:18px; height:18px; flex:none}
+.sfx .sfx-w{display:none}
+.sfx[aria-pressed="true"]{color:var(--bar-line); background:rgba(42,134,181,.08)}
+.sfx[aria-pressed="true"] .sfx-w{display:inline}
+.sfx[aria-pressed="true"] .sfx-x{display:none}
+.bar .sfx{flex:none; margin-left:20px}
+@media (max-width:860px){ .bar .sfx{margin-left:auto; padding:0 8px; gap:0} .bar .sfx .sfx-l{display:none} }
+
+.p-works{background:var(--night); display:block}
+/* 選んでいる作品の画像をぼかして後ろに（画面に固定、この節の範囲だけ見える）。文字が読めるよう暗く */
+.wl-bg{background:var(--night)}
+.wl-bg i{position:absolute; inset:-60px; background:center / cover no-repeat; filter:blur(28px) saturate(1.2) brightness(.8); opacity:0; transition:opacity .6s ease; will-change:opacity}
+.wl-bg i.on{opacity:1}
+.wl-bg::after{content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(8,12,16,.6) 0%, rgba(8,12,16,.36) 45%, rgba(8,12,16,.6) 100%)}
+@media (prefers-reduced-motion:reduce){ .wl-bg i{transition:none} }
+.p-works > .wrap{position:relative}
+.wl-head{display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:end; gap:8px 28px}
+.wl-head .head{grid-row:1 / 3}
+.wl-sfx{justify-self:end}
+.wl-sfx{display:flex; align-items:center; gap:10px; font-size:12px; color:var(--night-muted)}
+.wl-sfx .sfx{color:var(--night-muted)}
+.wl-sfx .sfx[aria-pressed="true"]{color:var(--accent-hi); background:rgba(125,184,209,.08)}
+.wl{list-style:none; margin:30px 0 0; padding:0; border-top:1px solid var(--night-line)}
+.wl-i{border-bottom:1px solid var(--night-line)}
+.wl-a{position:relative; isolation:isolate; display:grid; grid-template-columns:64px minmax(260px, 380px) minmax(0, 1fr) 40px; align-items:center; gap:28px; padding:22px 14px 22px 8px; text-decoration:none; color:inherit; outline-offset:-2px}
+/* なぞった行の帯（左から作品の色が差す） */
+.wl-a::before{content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg, color-mix(in srgb, var(--wa) 16%, transparent), transparent 75%); opacity:0; transform:scaleX(.6); transform-origin:left; transition:opacity .25s, transform .35s cubic-bezier(.22,1,.36,1)}
+.wl-no{position:relative; font-family:var(--f-mono); font-size:26px; letter-spacing:.04em; color:#C9D3DA; padding-left:22px; transition:color .2s}
+/* ゲームのカーソル（▶）。選んでいる行で点滅 */
+.wl-cur{position:absolute; left:0; top:50%; width:0; height:0; border-style:solid; border-width:7px 0 7px 11px; border-color:transparent transparent transparent var(--wa); transform:translate(-6px, -50%); opacity:0; transition:opacity .15s, transform .2s}
+.wl-jk{position:relative; display:block; aspect-ratio:16 / 9; isolation:isolate; margin-right:24%}  /* 右は盤が出てくる分あける */
+.wl-jk img, .wl-noimg{position:relative; z-index:1; display:block; width:100%; height:100%; object-fit:cover; border-radius:6px; box-shadow:0 12px 28px rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.08); transition:transform .3s cubic-bezier(.22,1,.36,1), filter .3s; filter:saturate(.85) brightness(.88)}
+.wl-noimg{display:grid; place-items:center; text-align:center; font-family:var(--f-mono); font-size:11.5px; letter-spacing:.14em; line-height:1.6; color:var(--night-muted); background:repeating-linear-gradient(135deg, #111A22 0 12px, #0E161D 12px 24px)}
+/* ジャケットの後ろのレコード盤：いつも少しのぞいていて、なぞるともっと出て回る。
+   盤は溝（細かい輪）・作品の色のラベル・真ん中の穴。回ると光の筋が流れる。照り返し（::after）は回らない */
+.wl-disc{position:absolute; z-index:0; top:9%; right:4%; height:82%; aspect-ratio:1 / 1; border-radius:50%; box-shadow:0 10px 24px rgba(0,0,0,.45), inset 0 0 0 1.5px #08090B;
+  transform:translateX(26%); transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.wl-disc-in{position:absolute; inset:0; border-radius:50%;
+  background:conic-gradient(from 0deg, rgba(255,255,255,.1) 0 2deg, transparent 2deg 178deg, rgba(255,255,255,.07) 178deg 180deg, transparent 180deg),
+    radial-gradient(circle closest-side, #07080A 0 3%, var(--wa) 3.6% 29%, color-mix(in srgb, var(--wa) 65%, #000) 29% 30.5%, #0C0E10 31% 33%, transparent 33.5%),
+    repeating-radial-gradient(circle closest-side, #121518 0 1.1px, #1D2125 1.1px 2.2px);
+  animation:wl-spin 3.2s linear infinite; animation-play-state:paused}
+.wl-disc::after{content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none; background:conic-gradient(from 200deg, transparent 0 6%, rgba(255,255,255,.14) 11%, transparent 17% 50%, rgba(255,255,255,.1) 61%, transparent 67%)}
+.wl-body{display:flex; flex-direction:column; gap:6px; min-width:0}
+.wl-tags{display:flex; flex-wrap:wrap; gap:6px}
+.wl-tags > span{padding:1px 9px; border:1px solid rgba(227,233,238,.28); border-radius:999px; font-size:11.5px; letter-spacing:.06em; color:#D5DCE1; background:rgba(8,12,16,.35); white-space:nowrap}
+.wl-tags > .wl-wip{border-color:var(--wa); color:var(--wa)}
+.wl-t{font-family:var(--f-display); font-weight:800; font-size:clamp(22px, 2.2vw, 28px); line-height:1.3; letter-spacing:.04em; color:#FFFFFF; text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.wl-k{font-size:13.5px; line-height:1.75; color:#D5DCE1; text-shadow:0 1px 2px rgba(0,0,0,.55); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden}
+.wl-k br{display:none}
+.wl-side{display:flex; flex-direction:column; align-items:flex-end; gap:10px}
+.wl-eq{display:flex; align-items:flex-end; gap:3px; height:22px}
+.wl-eq i{width:4px; height:100%; background:var(--night-line); border-radius:1px; transform-origin:bottom; transform:scaleY(.25); transition:background .2s}
+.wl-eq i:nth-child(2){transform:scaleY(.45)} .wl-eq i:nth-child(3){transform:scaleY(.3)} .wl-eq i:nth-child(4){transform:scaleY(.55)} .wl-eq i:nth-child(5){transform:scaleY(.2)}
+/* なぞった行・Tab で選んだ行 */
+.wl-a:hover::before, .wl-a:focus-visible::before{opacity:1; transform:none}
+.wl-a:hover .wl-no, .wl-a:focus-visible .wl-no{color:var(--wa)}
+.wl-a:hover .wl-cur, .wl-a:focus-visible .wl-cur{opacity:1; transform:translate(0, -50%); animation:wl-blink .9s steps(2, jump-none) infinite}
+.wl-a:hover .wl-jk img, .wl-a:focus-visible .wl-jk img, .wl-a:hover .wl-noimg{filter:none}
+.wl-a:hover .wl-disc, .wl-a:focus-visible .wl-disc{transform:translateX(52%)}
+.wl-a:hover .wl-disc-in, .wl-a:focus-visible .wl-disc-in{animation-play-state:running}
+.wl-a:hover .wl-eq i, .wl-a:focus-visible .wl-eq i{background:var(--wa); animation:wl-eq .8s ease-in-out infinite alternate}
+.wl-a:hover .wl-eq i:nth-child(2), .wl-a:focus-visible .wl-eq i:nth-child(2){animation-duration:.55s; animation-delay:-.2s}
+.wl-a:hover .wl-eq i:nth-child(3), .wl-a:focus-visible .wl-eq i:nth-child(3){animation-duration:.7s; animation-delay:-.4s}
+.wl-a:hover .wl-eq i:nth-child(4), .wl-a:focus-visible .wl-eq i:nth-child(4){animation-duration:.5s; animation-delay:-.1s}
+.wl-a:hover .wl-eq i:nth-child(5), .wl-a:focus-visible .wl-eq i:nth-child(5){animation-duration:.65s; animation-delay:-.3s}
+/* 押した瞬間（決定）：行が白く光る */
+.wl-a.is-go::before{opacity:1; transform:none; background:linear-gradient(90deg, color-mix(in srgb, var(--wa) 40%, transparent), transparent 85%)}
+@keyframes wl-spin{to{transform:rotate(360deg)}}
+@keyframes wl-blink{50%{opacity:0}}
+@keyframes wl-eq{from{transform:scaleY(.15)} to{transform:scaleY(1)}}
+@media (max-width:1023px){
+  .wl-a{grid-template-columns:44px minmax(200px, 300px) minmax(0, 1fr); gap:18px}
+  .wl-side{display:none}
+  .wl-no{font-size:20px; padding-left:16px}
+}
+@media (max-width:640px){
+  .wl-a{grid-template-columns:minmax(0, 1fr); gap:12px; padding:18px 0 20px}
+  .wl-no{position:absolute; z-index:3; left:10px; top:28px; padding:2px 8px; border-radius:3px; background:rgba(8,12,16,.75); font-size:13px; color:var(--wa)}
+  .wl-cur{display:none}
+  .wl-disc{display:none}
+  .wl-jk{margin-right:0}
+  .wl-head{grid-template-columns:minmax(0, 1fr)}
+  .wl-head .head{grid-row:auto}
+  .wl-sfx{justify-self:start}
+}
+@media (prefers-reduced-motion:reduce){
+  .wl-a *, .wl-a::before{animation:none!important; transition:none!important}
+}
