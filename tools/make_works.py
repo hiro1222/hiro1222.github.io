@@ -60,10 +60,11 @@ def img_tag(w, prefix, cls, lazy=True, alt=None):
 
 
 # ---------- 1) トップの作品一覧 ----------
-# 一覧のこだわりの一文。まだ無い作品は、公開用では「準備中」も出さない
+# 一覧の一文。こだわりの一文がまだ無い作品は、概要を出す。概要も無い作品は「準備中」（公開用では「準備中」も出さない）
 def list_line(w):
-    s = '<span class="wl-k">%s</span>' % t(w.get('kodawari'))
-    if w.get('kodawari') or w.get('devOnly'):
+    line = w.get('kodawari') or w.get('summary')
+    s = '<span class="wl-k">%s</span>' % t(line)
+    if line or w.get('devOnly'):
         return s
     return '<!-- DEV-ONLY: まだ無い一文 -->' + s + '<!-- /DEV-ONLY -->'
 
