@@ -23,7 +23,9 @@
 .wp-wip{display:inline-flex; align-items:center; gap:7px; padding:1px 12px 1px 10px; border:1px solid var(--wa); border-radius:999px; font-family:var(--f-body); font-weight:700; font-size:12.5px; letter-spacing:.12em}
 .wp-wip::before{content:""; width:7px; height:7px; border-radius:50%; background:currentColor; animation:wip 1.8s ease-in-out infinite}
 @keyframes wip{50%{opacity:.25}}
-.wp-ttl h1{margin-top:14px; font-family:var(--f-display); font-weight:800; font-size:clamp(36px, 6vw, 64px); line-height:1.2; letter-spacing:.04em; word-break:keep-all; overflow-wrap:anywhere}
+.wp-ttl{container-type:inline-size}
+/* 題は単語の途中で折らない。長い題（--ttl ＝ 文字の大きさの何倍の幅か）は、列に入る大きさまで小さくする */
+.wp-ttl h1{--fs:clamp(36px, 6vw, 64px); margin-top:14px; font-family:var(--f-display); font-weight:800; font-size:var(--fs); font-size:min(var(--fs), calc(100cqi / var(--ttl, 1))); line-height:1.2; letter-spacing:.04em; word-break:keep-all; overflow-wrap:anywhere}
 .wp-genre{margin-top:10px; color:var(--night-muted); font-size:14.5px; letter-spacing:.06em}
 .wp-media{margin:0; position:relative}
 .wp-jk{position:relative; isolation:isolate}
