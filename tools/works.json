@@ -195,9 +195,9 @@
     "video": "video/ribbond.mp4"
   },
   {
-    "slug": "friend-a",
+    "slug": "friend-1",
     "group": "coop",
-    "title": "友人作品A",
+    "title": "友人作品#1",
     "color": "#E08AA8",
     "wip": true,
     "year": "3年次 作品協力",
@@ -221,12 +221,12 @@
       }
     ],
     "pdf": null,
-    "video": "video/friend-a.mp4"
+    "video": "video/friend-1.mp4"
   },
   {
-    "slug": "friend-b",
+    "slug": "friend-2",
     "group": "coop",
-    "title": "友人作品B",
+    "title": "友人作品#2",
     "color": "#6CC4C0",
     "wip": true,
     "year": "3年次 作品協力",
@@ -250,6 +250,6 @@
       }
     ],
     "pdf": null,
-    "video": "video/friend-b.mp4"
+    "video": "video/friend-2.mp4"
   }
 ]
