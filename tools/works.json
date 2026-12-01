@@ -1,6 +1,7 @@
 [
   {
     "slug": "idreal",
+    "group": "solo",
     "title": "IdReal",
     "color": "#7DB8D1",
     "wip": true,
@@ -48,6 +49,7 @@
   },
   {
     "slug": "horror",
+    "group": "solo",
     "title": "探索型ホラーゲーム",
     "color": "#E58A5E",
     "wip": true,
@@ -83,7 +85,41 @@
     "video": "video/horror.mp4"
   },
   {
+    "slug": "soundmarker",
+    "group": "solo",
+    "title": "SoundMarker",
+    "color": "#E3C26B",
+    "wip": false,
+    "year": "3年次 個人制作",
+    "devOnly": false,
+    "image": {
+      "src": "img/works/soundmarker.jpg",
+      "w": 1400,
+      "h": 789,
+      "alt": "SoundMarker の画面（アニメーションのタイムラインに音を置く）"
+    },
+    "genre": "—（アニメーション・サウンド検証ツール）",
+    "scale": "個人制作",
+    "role": "すべて",
+    "period": "2週間",
+    "env": "DirectX 11／C++17",
+    "kodawari": null,
+    "summary": "サウンドデザイナーさんとのチーム制作で経験した、実装して検証するまでの時間や、実装後の手戻りを減らすために、サウンドデザイナーさんと話し合って制作した検証ツール。",
+    "points": [
+      {
+        "h": "制作のきっかけ",
+        "p": [
+          "当初は、サウンドデザイナーさんにアニメーションの動画を送り、それに合わせて音を試してもらっていました。しかし、アニメーションの調整があると、動画を撮り直してまた確認する、といった手間が何度か発生していました。また、音を制作していただいた後も、再生するのがアニメーションのどのあたりなのか、何度も試しては少し違う、といった実装時の確認作業が増える結果となっていました。",
+          "そこで、アニメーションを確認しやすく、再生タイミングも把握しやすいものが欲しいということをサウンドデザイナーさんと相談し、お互いの作業をつなぐ橋渡しとして、授業で学んでいた ImGui を用いた確認ツールを制作しました。"
+        ]
+      }
+    ],
+    "pdf": null,
+    "video": "video/soundmarker.mp4"
+  },
+  {
     "slug": "osumitsuki",
+    "group": "team",
     "title": "御墨付",
     "color": "#A595E0",
     "wip": false,
@@ -120,6 +156,7 @@
   },
   {
     "slug": "ribbond",
+    "group": "team",
     "title": "RibBond",
     "color": "#8FC7A0",
     "wip": false,
@@ -158,39 +195,8 @@
     "video": "video/ribbond.mp4"
   },
   {
-    "slug": "soundmarker",
-    "title": "SoundMarker",
-    "color": "#E3C26B",
-    "wip": false,
-    "year": "3年次 個人制作",
-    "devOnly": false,
-    "image": {
-      "src": "img/works/soundmarker.jpg",
-      "w": 1400,
-      "h": 789,
-      "alt": "SoundMarker の画面（アニメーションのタイムラインに音を置く）"
-    },
-    "genre": "—（アニメーション・サウンド検証ツール）",
-    "scale": "個人制作",
-    "role": "すべて",
-    "period": "2週間",
-    "env": "DirectX 11／C++17",
-    "kodawari": null,
-    "summary": "サウンドデザイナーさんとのチーム制作で経験した、実装して検証するまでの時間や、実装後の手戻りを減らすために、サウンドデザイナーさんと話し合って制作した検証ツール。",
-    "points": [
-      {
-        "h": "制作のきっかけ",
-        "p": [
-          "当初は、サウンドデザイナーさんにアニメーションの動画を送り、それに合わせて音を試してもらっていました。しかし、アニメーションの調整があると、動画を撮り直してまた確認する、といった手間が何度か発生していました。また、音を制作していただいた後も、再生するのがアニメーションのどのあたりなのか、何度も試しては少し違う、といった実装時の確認作業が増える結果となっていました。",
-          "そこで、アニメーションを確認しやすく、再生タイミングも把握しやすいものが欲しいということをサウンドデザイナーさんと相談し、お互いの作業をつなぐ橋渡しとして、授業で学んでいた ImGui を用いた確認ツールを制作しました。"
-        ]
-      }
-    ],
-    "pdf": null,
-    "video": "video/soundmarker.mp4"
-  },
-  {
     "slug": "friend-a",
+    "group": "friend",
     "title": "友人作品A",
     "color": "#E08AA8",
     "wip": true,
@@ -219,6 +225,7 @@
   },
   {
     "slug": "friend-b",
+    "group": "friend",
     "title": "友人作品B",
     "color": "#6CC4C0",
     "wip": true,

@@ -18,6 +18,13 @@ TODO = '<span class="todo">準備中</span>'
 # 作品のページの「こだわり」の見出しのすぐ下に、こだわりの一文も出すか（出さない時は ■01・02 だけ。トップの一覧には出る）
 SHOW_LEAD = False
 IMG_V = '4'
+# トップの一覧の分け方（works.json の group と、その見出し）。上から順に出る。
+# works.json の作品も、この順に並べておく（番号・前後の作品・ほかの作品の帯は works.json の並びのまま）
+GROUPS = [
+    ('solo', '個人制作'),
+    ('team', 'チーム制作'),
+    ('friend', '<span class="todo">友人作品（置き場所は未定）</span>'),
+]
 SPEAKER = ('<svg class="sfx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>'
            '<path class="sfx-w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
            '<path class="sfx-x" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>')
@@ -61,10 +68,20 @@ def list_line(w):
     return '<!-- DEV-ONLY: まだ無い一文 -->' + s + '<!-- /DEV-ONLY -->'
 
 
-def list_block():
+# 一覧の札の「3年次 個人制作」のうち、見出しと同じ「個人制作」の所は出さない
+def year_tag(w, heading):
+    words = [x for x in (w.get('year') or '').split(' ') if x and x != heading]
+    return ' '.join(words)
+
+
+# 一覧のうち、1 つの見出しの分（見出しと、その作品の行）
+def group_block(group, heading):
     rows = []
     for i, w in enumerate(WORKS):
-        tags = ['<span>%s</span>' % w['year']] if w.get('year') else []
+        if w['group'] != group:
+            continue
+        year = year_tag(w, heading)
+        tags = ['<span>%s</span>' % year] if year else []
         g = genre_tag(w.get('genre'))
         if g:
             tags.append('<span>%s</span>' % g)
@@ -82,7 +99,25 @@ def list_block():
                '        <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>\n'
                '      </a>\n'
                '    </li>') % (w['color'], w['slug'], i, i + 1, img_tag(w, '', 'wl', alt=''), ''.join(tags), w['title'], list_line(w))
-        rows.append(dev_wrap(w, row, w['title']))
+        rows.append((i, w, row))
+    if not rows:
+        return ''
+    only_dev = all(w.get('devOnly') for i, w, row in rows)   # 確認用だけの作品しか無い時は、見出しごと確認用だけ
+    lines = [row if only_dev else dev_wrap(w, row, w['title']) for i, w, row in rows]
+    block = ('      <section class="wl-g" aria-labelledby="h-wl-%s">\n'
+             '        <h3 class="wl-gh" id="h-wl-%s">%s</h3>\n'
+             '      <ol class="wl" start="%d">\n' % (group, group, heading, rows[0][0] + 1)
+             + '\n'.join(lines) + '\n      </ol>\n'
+             '      </section>')
+    if only_dev:
+        block = '<!-- DEV-ONLY: ' + group + '（確認用だけ） -->\n' + block + '\n<!-- /DEV-ONLY -->'
+    return block + '\n'
+
+
+def list_block():
+    order = [key for key, heading in GROUPS]
+    places = [order.index(w['group']) for w in WORKS]
+    assert places == sorted(places), 'works.json の作品が、個人制作 → チーム制作 → 友人作品の順に並んでいない'
     return ('<!-- WORKS:BEGIN（tools/make_works.py が tools/works.json から作る。ここは手で直さない） -->\n'
             '  <!-- 03 作品：トラックリストの形の一覧。押すと作品の詳細（works/〇〇.html の中身）をこのページに重ねて開く -->\n'
             '  <section class="panel dark p-works" id="works" aria-labelledby="h-works">\n'
@@ -93,7 +128,7 @@ def list_block():
             '          <h2 id="h-works">作品</h2>\n'
             '        </div>\n'
             '      </div>\n'
-            '      <ol class="wl">\n' + '\n'.join(rows) + '\n      </ol>\n'
+            + ''.join(group_block(key, heading) for key, heading in GROUPS) +
             '    </div>\n'
             '  </section>\n'
             '  <!-- WORKS:END -->')
