@@ -99,8 +99,12 @@ def facts(w):
 def points(w):
     out = []
     for k, p in enumerate(w.get('points') or [], 1):
-        out.append('<li class="wp-pt"><h3><span class="wp-pt-no">%02d</span>%s</h3><p>%s</p></li>'
-                   % (k, p.get('h') or '<span class="todo">こだわり（準備中）</span>', t(p.get('p'))))
+        body = p.get('p')
+        if not isinstance(body, list):
+            body = [body]          # 段落が 1 つの時は文のまま、2 つ以上の時は並びで書く
+        paragraphs = ''.join('<p>%s</p>' % t(one) for one in body)
+        out.append('<li class="wp-pt"><h3><span class="wp-pt-no">%02d</span><span class="wp-pt-h">%s</span></h3>%s</li>'
+                   % (k, p.get('h') or '<span class="todo">こだわり（準備中）</span>', paragraphs))
     return '<ol class="wp-pts">' + ''.join(out) + '</ol>' if out else ''
 
 
@@ -232,7 +236,7 @@ def page(w):
         'facts': facts(w), 'pdf': pdf,
         'pv': pv['slug'], 'pv_t': '%02d %s' % (WORKS.index(pv) + 1, pv['title']),
         'nx': nx['slug'], 'nx_t': '%02d %s' % (WORKS.index(nx) + 1, nx['title']),
-        'strip': strip_items(w), 'v': '11',
+        'strip': strip_items(w), 'v': '12',
     }
     return s
 

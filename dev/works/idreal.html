@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600&family=Shippori+Mincho+B1:wght@600;800&display=swap">
-<link rel="stylesheet" href="page.css?v=11">
-<link rel="stylesheet" href="work.css?v=11">
+<link rel="stylesheet" href="page.css?v=12">
+<link rel="stylesheet" href="work.css?v=12">
 </head>
 <!-- tools/make_works.py が tools/works.json から作ったページ。ここは手で直さない -->
 <body class="wpage" style="--wa:#7DB8D1" data-slug="idreal" data-video="../video/idreal.mp4">
@@ -47,7 +47,7 @@
         <section class="wp-sec" data-mark="こだわり">
           <h2 class="wp-h">こだわり</h2>
           <p class="wp-txt wp-lead">音でのプレイヤーのフィードバックを向上させる為に遮蔽や空間、での表現などの実装を１から行い作るゲームに沿ったサウンド表現を目指して作成</p>
-          <ol class="wp-pts"><li class="wp-pt"><h3><span class="wp-pt-no">01</span><span class="todo">こだわり（準備中）</span></h3><p><span class="todo">準備中</span></p></li><li class="wp-pt"><h3><span class="wp-pt-no">02</span><span class="todo">こだわり（準備中）</span></h3><p><span class="todo">準備中</span></p></li></ol>
+          <ol class="wp-pts"><li class="wp-pt"><h3><span class="wp-pt-no">01</span><span class="wp-pt-h">見えるようになった瞬間を、<wbr>はっきり伝える</span></h3><p>行動によって音が変化する体験が昔から好きで、とても印象に残っています。参考にしたのは Visage のドアを開く演出です。<span class="todo">〔自分で遊んだ時に、何が良いと思ったか〕</span></p><p>ラウドネスを少しずつ変えるだけでは伝わりにくいため、音源が影から外れた瞬間に「そこまで開けた」ことが伝わるようにしました。</p><p>初期は、こもりも音量もドアからの相対角度で決めていました。しかしドアでしか使えず、バケツをかぶせる、シャッターが閉じるといった遮蔽では、こもりを扱えませんでした。そこで、こもりと音量を別の仕組みに分けました。</p></li><li class="wp-pt"><h3><span class="wp-pt-no">02</span><span class="wp-pt-h">残響音の作り方</span></h3><p><span class="todo">〔授業に無いサウンドを、何から調べ始めたか。グラフィックスから応用した物は何か〕</span></p><p>聞こえ方のための技術選定では、連続性・即時性・方向性の 3 つを優先する要件に決めました。制作初期は、空間の広さや障害物の有無を扱うために IR を使っていました。しかし、計算速度や扱える音源数の面で、事前に決めた即時性を満たすのは難しいと考えました。そこで遮蔽と広さの責務を分け、残響音は FDN で、部屋ごとの響き方を耳で調整しながら決め、狙った体験を作れるようにしました。</p></li><li class="wp-pt"><h3><span class="wp-pt-no">03</span><span class="wp-pt-h">耳で決める値は<wbr>ゲームと Wwise</span></h3><p>エンジンは世界に触らず、聞こえ方を決めるだけにしました。材質・響き・曲線・こもりの強さは、ゲームと Wwise が持ちます。ドアなどの音量も、物ごとにゲーム側の曲線で決めます。<span class="todo">〔そうすると、誰が、何を調整しやすくなるのか〕</span></p></li></ol>
         </section>
       </article>
       <aside class="wp-credits" data-mark="制作情報">
@@ -88,9 +88,9 @@
 </main>
 <footer class="wf"><div class="wp-in wf-in"><span>© Hiroto Takeuchi</span><a href="../">ポートフォリオのトップへ</a></div></footer>
 <dialog class="wp-dlg" id="pdf-dlg" aria-label="作品資料"><div class="wp-dlg-bar"><a id="pdf-open" href="#" target="_blank" rel="noopener">新しいタブで開く</a><button type="button" data-close>閉じる ×</button></div><iframe id="pdf-frame" title="作品資料（PDF）"></iframe></dialog>
-<script src="../assets/sfx.js?v=11"></script>
-<script src="../assets/progress.js?v=11"></script>
-<script src="../assets/shotbg.js?v=11"></script>
-<script src="work.js?v=11"></script>
+<script src="../assets/sfx.js?v=12"></script>
+<script src="../assets/progress.js?v=12"></script>
+<script src="../assets/shotbg.js?v=12"></script>
+<script src="work.js?v=12"></script>
 </body>
 </html>
