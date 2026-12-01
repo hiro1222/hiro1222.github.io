@@ -13,7 +13,6 @@
 <link rel="stylesheet" href="assets/works-list.css?v=12">
 <link rel="stylesheet" href="works/work.css?v=11">
 <link rel="stylesheet" href="assets/work-view.css?v=1">
-<link rel="stylesheet" href="assets/listen.css?v=1">
 <style>
 /* 上に固定のバー。下は全画面の節が 6 枚、節ごとに背景が 1 つ。スクロールは節の頭に吸い付く。
    スマホ（860px 以下）はバーの代わりに左上のボタン → 左から出るサイドバー。
@@ -149,18 +148,8 @@ button{font:inherit}
 .hero-name .en{font-family:var(--f-label); font-weight:500; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--night-muted)}
 .hero-name .role{margin-top:4px; font-size:14px; color:#C9D3DA}
 .hero-name .role .nb{white-space:nowrap}
-@media (max-width:1100px){ .hero-name .role .sep{display:block; height:0; overflow:hidden} }  /* 1 行に入らない幅では、／ の所で折る */
+@media (max-width:520px){ .hero-name .role .sep{display:block; height:0; overflow:hidden} }  /* 1 行に入らない幅では、／ の所で折る */
 .hero .lead{margin-top:18px; max-width:29em; font-size:14.5px; color:#AEBAC3}
-/* DEV-ONLY: 音の聞き比べ（動画と音が仮の間は確認用だけ） */
-.top-grid{display:grid; grid-template-columns:minmax(0,1fr); row-gap:32px; align-items:center}
-@media (min-width:861px){
-  .top-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); column-gap:48px}
-  .hero h1{font-size:clamp(28px, min(calc(8.2vh / var(--z,1)), calc((calc(100vw / var(--z,1)) - 96px) / 15.6)), 68px)}  /* 左の列に 7 文字が入る大きさまで */
-}
-@media (max-width:860px){
-  .p-top .cue{display:none}  /* スマホは SCROLL を出さない（下の文と重なるので） */
-}
-/* /DEV-ONLY */
 .cue{
   position:absolute; left:50%; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
   display:flex; flex-direction:column; align-items:center; gap:8px; text-decoration:none;
@@ -396,10 +385,10 @@ button{font:inherit}
 </aside>
 
 <main>
-  <!-- 01 ホーム：左に見出しと名前、右に音の聞き比べ -->
+  <!-- 01 ホーム：見出しと名前 -->
   <section class="panel p-top" id="top" aria-label="ホーム">
     <div class="bg"></div>
-    <div class="wrap top-grid">
+    <div class="wrap">
       <div class="hero">
         <h1><span class="ln">ゲームに沿った</span><span class="ln">アプローチを</span><span class="ln">形作る。</span></h1>
         <div class="hero-name">
@@ -407,29 +396,6 @@ button{font:inherit}
           <p class="role">ゲームエンジニア・サウンドプログラマ志望<span class="sep"> ／ </span><span class="nb">2028年3月卒業予定</span></p>
         </div>
       </div>
-      <!-- DEV-ONLY: 音の聞き比べ（動画と音が仮の間は確認用だけ） -->
-      <!-- 差し替える物：video/top.mp4（音なし）・video/top.jpg（止まっている時の絵）・audio/top-before.mp3・audio/top-after.mp3（2 つとも動画と同じ長さ）。
-           文は <li data-from="何秒から" data-to="何秒まで"> に書く -->
-      <div class="lv" role="group" aria-label="音の聞き比べ" data-before="audio/top-before.mp3?v=1" data-after="audio/top-after.mp3?v=1">
-        <div class="lv-screen">
-          <video class="lv-video" src="video/top.mp4?v=1" poster="video/top.jpg?v=1" muted playsinline preload="metadata"></video>
-          <button type="button" class="lv-big" aria-label="再生"></button>
-        </div>
-        <div class="lv-ctl">
-          <button type="button" class="lv-play" aria-label="再生"></button>
-          <canvas class="lv-wave" aria-hidden="true"></canvas>
-          <div class="lv-sw" role="group" aria-label="音">
-            <button type="button" data-mode="before" aria-pressed="false">調整前</button>
-            <button type="button" data-mode="after" aria-pressed="true">調整後</button>
-          </div>
-        </div>
-        <ol class="lv-notes">
-          <li data-from="0" data-to="4"><span class="todo">扉が閉じている時の文（準備中）</span></li>
-          <li data-from="4" data-to="8"><span class="todo">扉が開く時の文（準備中）</span></li>
-          <li data-from="8" data-to="16"><span class="todo">部屋に入った時の文（準備中）</span></li>
-        </ol>
-      </div>
-      <!-- /DEV-ONLY -->
     </div>
     <a class="cue" href="#profile" data-go="profile">SCROLL</a>
   </section>
@@ -1221,7 +1187,6 @@ button{font:inherit}
 <script src="assets/shotbg.js?v=1"></script>
 <script src="works/work.js?v=11"></script>
 <script src="assets/work-view.js?v=2"></script>
-<script src="assets/listen.js?v=1"></script>
 <script>
 // 作品一覧：なぞると行ごとの音（上から順にメロディ）、押すと針を落とす音を鳴らして、作品の詳細をこのページに重ねて開く
 // （重ねられない古いブラウザでは、作品のページへ移る。音が OFF なら鳴らさずすぐ）
