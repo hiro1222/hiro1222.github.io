@@ -23,7 +23,7 @@ IMG_V = '4'
 GROUPS = [
     ('solo', '個人制作'),
     ('team', 'チーム制作'),
-    ('friend', '<span class="todo">友人作品（置き場所は未定）</span>'),
+    ('coop', '作品協力'),
 ]
 SPEAKER = ('<svg class="sfx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>'
            '<path class="sfx-w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
@@ -117,7 +117,7 @@ def group_block(group, heading):
 def list_block():
     order = [key for key, heading in GROUPS]
     places = [order.index(w['group']) for w in WORKS]
-    assert places == sorted(places), 'works.json の作品が、個人制作 → チーム制作 → 友人作品の順に並んでいない'
+    assert places == sorted(places), 'works.json の作品が、個人制作 → チーム制作 → 作品協力の順に並んでいない'
     return ('<!-- WORKS:BEGIN（tools/make_works.py が tools/works.json から作る。ここは手で直さない） -->\n'
             '  <!-- 03 作品：トラックリストの形の一覧。押すと作品の詳細（works/〇〇.html の中身）をこのページに重ねて開く -->\n'
             '  <section class="panel dark p-works" id="works" aria-labelledby="h-works">\n'
