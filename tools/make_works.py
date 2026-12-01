@@ -180,6 +180,14 @@ def neighbors(w):
     return pub[(k - 1) % len(pub)], pub[(k + 1) % len(pub)]
 
 
+# 詳細の題。長い題は works.json に
+#   titleBreak … 折ってよい所に <wbr> を入れた題（無ければ title のまま）
+#   titleEm    … 折らない一番長いひとまとまりの幅（文字の大きさの何倍か）。列に入らない時は、この分だけ文字を小さくする
+def title_h1(w):
+    style = ' style="--ttl:%s"' % w['titleEm'] if w.get('titleEm') else ''
+    return '<h1%s>%s</h1>' % (style, w.get('titleBreak') or w['title'])
+
+
 def page(w):
     i = WORKS.index(w)
     pv, nx = neighbors(w)
@@ -222,7 +230,7 @@ def page(w):
     <div class="wp-in wp-hero-in">
       <div class="wp-ttl">
         <p class="wp-eb">%(eb)s</p>
-        <h1>%(title)s</h1>
+        %(h1)s
         %(genre)s
       </div>
       <figure class="wp-media">
@@ -278,7 +286,7 @@ def page(w):
 </body>
 </html>
 ''' % {
-        'title': w['title'], 'title_a': a(w['title']), 'color': w['color'], 'slug': w['slug'], 'video': w.get('video', ''),
+        'h1': title_h1(w), 'title_a': a(w['title']), 'color': w['color'], 'slug': w['slug'], 'video': w.get('video', ''),
         'devpage': '<meta name="pf-dev-only" content="1">\n' if w.get('devOnly') else '',  # 公開用へは写さない（tools/site.py が見る）
         'sfx': SFX_BTN, 'eb': ''.join(eb), 'genre': ('<p class="wp-genre">%s</p>' % g) if g else '',
         'img': img_tag(w, '../', 'wp', lazy=False), 'cap': cap,
@@ -286,7 +294,7 @@ def page(w):
         'facts': facts(w), 'pdf': pdf,
         'pv': pv['slug'], 'pv_t': '%02d %s' % (WORKS.index(pv) + 1, pv['title']),
         'nx': nx['slug'], 'nx_t': '%02d %s' % (WORKS.index(nx) + 1, nx['title']),
-        'strip': strip_items(w), 'v': '13',
+        'strip': strip_items(w), 'v': '14',
     }
     return s
 
