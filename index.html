@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="竹内寛登のポートフォリオ。ゲームエンジニア・サウンドプログラマを目指し、音で空間を伝える音響エンジンを C++ で作っています。">
+<meta name="description" content="竹内寛登のポートフォリオ。ゲームエンジニア・サウンドプログラマーを目指し、音で空間を伝える音響エンジンを C++ で作っています。">
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
 <title>ポートフォリオ 竹内寛登</title>
@@ -238,6 +238,22 @@ button{font:inherit}
   .about-box .pr-catch{font-size:24px}
   .about-box .pr-catch + p{margin-top:0; max-width:none; padding-left:32px; border-left:1px solid var(--night-line)}
 }
+/* なぜサウンドプログラマー？ の枠 */
+/* PC：なぜサウンドプログラマー？｜どんなものが作りたい？ を左右に（下の 資格｜受賞記録 と同じ 2 列）。箱の高さは揃える */
+@media (min-width:1024px){
+  .pf-why{grid-column:1}
+  .pf-why + .pf-about{grid-column:2}
+  .pf-why, .pf-why + .pf-about{align-self:stretch; display:flex; flex-direction:column}
+  .pf-why .block, .pf-why + .pf-about .block{flex:1; display:flex; flex-direction:column}
+  .pf-why .pr-box, .pf-why + .pf-about .pr-box{flex:1}
+  /* 半分の幅だと一言が細く折れるので、並べた時は一言と本文を上下に（自己PR のカードと同じ） */
+  .pf-why + .pf-about .about-box{display:block; padding:24px 28px 26px}
+  .pf-why + .pf-about .about-box .pr-catch + p{margin-top:12px; padding-left:0; border-left:0}
+  /* なぜ の箱も 隣と同じ一言の大きさ・余白に */
+  .why-box{padding:24px 28px 26px}
+  .why-box .pr-catch{font-size:24px}
+  .why-box .pr-catch + p{margin-top:12px}
+}
 /* 自己PR：強み｜考え方 の 2 枚（スマホは縦）。左に色の線、右上の角を斜めに落とす */
 .pr-cards{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; margin-top:14px}
 .pr-card{min-width:0; background:rgba(255,255,255,.04); border:1px solid var(--night-line); border-left:3px solid var(--accent-hi); padding:20px 24px 22px; clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)}
@@ -393,7 +409,7 @@ button{font:inherit}
         <h1><span class="ln">ゲームに沿った</span><span class="ln">アプローチを</span><span class="ln">形作る。</span></h1>
         <div class="hero-name">
           <p class="nm"><span class="jp">竹内 寛登</span><span class="en">Hiroto Takeuchi</span></p>
-          <p class="role">ゲームエンジニア・サウンドプログラマ志望<span class="sep"> ／ </span><span class="nb">2028年3月卒業予定</span></p>
+          <p class="role">ゲームエンジニア・サウンドプログラマー志望<span class="sep"> ／ </span><span class="nb">2028年3月卒業予定</span></p>
         </div>
       </div>
     </div>
@@ -416,7 +432,7 @@ button{font:inherit}
           <p class="name"><ruby>竹内<rt>たけうち</rt></ruby><ruby>寛登<rt>ひろと</rt></ruby></p>
           <dl class="facts">
             <dt>所属</dt><dd>HAL大阪 ゲーム4年制学科・<wbr>ゲーム制作コース</dd>
-            <dt>志望</dt><dd>ゲームエンジニア・<wbr>サウンドプログラマ</dd>
+            <dt>志望</dt><dd>ゲームエンジニア・<wbr>サウンドプログラマー</dd>
             <dt>卒業予定</dt><dd>2028年3月 卒業予定</dd>
             <dt>趣味</dt><dd>楽器、運動、音楽鑑賞</dd>
           </dl>
@@ -439,6 +455,16 @@ button{font:inherit}
                 <p>これまでのチーム制作や、就職作品のサウンド表現でも、まず「どんな体験を作りたいか」を、自身の過去の体験や、どういった聞こえ方にしたいかをリファレンスとして具体的にし、チーム間でメンバーと共有したり作品のコンセプトとして置いたりすることで、どういった体験が作りたいのかの方向性をぶれずに作っていけるように考えていました。</p>
                 <p>そこから、どうすればその体験を作れるのか、どうすれば<mark>自分が好き・面白いと思う体験を、みんなにも感じてもらえるのか</mark>を考え、仕組みに落として実装しています。</p>
               </article>
+            </div>
+          </div>
+        </div>
+        <!-- なぜサウンドプログラマー？（本人の文）。PC は隣の「どんなものが作りたい？」と左右に -->
+        <div class="pf-why">
+          <div class="block" id="pr-why">
+            <h3 class="bh">なぜサウンドプログラマー？</h3>
+            <div class="pr-box why-box">
+              <p class="pr-catch">好きな音と<wbr>ゲームをつなぐ</p>
+              <p>昔からゲームが好きで、楽器や音楽、周りの環境音など、音に関するものも好きでした。ゲーム制作を学ぶ中や、普段ゲームを遊ぶ中で、面白いゲームや体験を作るサウンドでのアプローチに興味を持つようになりました。そこで、学んだゲーム制作の経験を活かし、デザイナーさんの表現したいものを最大限に引き出す、サウンドプログラマーという職にあこがれを持ちました。</p>
             </div>
           </div>
         </div>
@@ -537,7 +563,7 @@ button{font:inherit}
       </div>
       <section class="wl-g" aria-labelledby="h-wl-solo">
         <h3 class="wl-gh" id="h-wl-solo">個人制作</h3>
-      <ol class="wl" start="1">
+      <ol class="wl">
     <li class="wl-i" style="--wa:#7DB8D1">
       <a class="wl-a" href="works/idreal.html" data-i="0">
         <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>01</span>
@@ -578,9 +604,9 @@ button{font:inherit}
       </section>
       <section class="wl-g" aria-labelledby="h-wl-team">
         <h3 class="wl-gh" id="h-wl-team">チーム制作</h3>
-      <ol class="wl" start="4">
+      <ol class="wl">
     <li class="wl-i" style="--wa:#A595E0">
-      <a class="wl-a" href="works/osumitsuki.html" data-i="3">
+      <a class="wl-a" href="works/osumitsuki.html" data-i="4">
         <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>04</span>
         <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><img src="img/works/osumitsuki.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" style="view-transition-name:jk-osumitsuki"></span>
         <span class="wl-body">
@@ -592,7 +618,7 @@ button{font:inherit}
       </a>
     </li>
     <li class="wl-i" style="--wa:#8FC7A0">
-      <a class="wl-a" href="works/ribbond.html" data-i="4">
+      <a class="wl-a" href="works/ribbond.html" data-i="5">
         <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>05</span>
         <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><img src="img/works/ribbond.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" style="view-transition-name:jk-ribbond"></span>
         <span class="wl-body">
@@ -621,7 +647,7 @@ button{font:inherit}
         <div class="c-row"><dt>メールアドレス</dt><dd id="c-mail">hiroto.takeuchi1222@gmail.com</dd><button type="button" class="copy" data-copy="c-mail" disabled>コピー</button></div>
         <div class="c-row"><dt>GitHub</dt><dd id="c-github">github.com/hiro1222</dd><button type="button" class="copy" data-copy="c-github" data-text="https://github.com/hiro1222" disabled>コピー</button></div>
       </dl>
-      <div class="foot"><span>竹内寛登</span><span>最終更新 <time datetime="2026-12-02">2026.12.02</time></span></div>
+      <div class="foot"><span>竹内寛登</span><span>最終更新 <time datetime="2026-12-04">2026.12.04</time></span></div>
     </div>
   </section>
 </main>
