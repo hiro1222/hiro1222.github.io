@@ -59,6 +59,19 @@ def img_tag(w, prefix, cls, lazy=True, alt=None):
             % (prefix, im['src'], IMG_V, im['w'], im['h'], a(im['alt'] if alt is None else alt), ' loading="lazy"' if lazy else '', w['slug']))
 
 
+# 作品の番号（01・02…）。確認用はすべての作品の通し番号、公開用は確認用だけの作品を飛ばした通し番号。
+# 2 つが違う作品は、確認用の番号を DEV-ONLY で、公開用の番号を <!-- PUB: … --> で書く（tools/site.py が公開用へ写す時に入れ替える）
+def number(w):
+    dev_no = WORKS.index(w) + 1
+    if w.get('devOnly'):
+        return '%02d' % dev_no
+    public = [x for x in WORKS if not x.get('devOnly')]
+    pub_no = public.index(w) + 1
+    if pub_no == dev_no:
+        return '%02d' % dev_no
+    return '<!-- DEV-ONLY: 確認用の番号 -->%02d<!-- /DEV-ONLY --><!-- PUB: %02d -->' % (dev_no, pub_no)
+
+
 # ---------- 1) トップの作品一覧 ----------
 # 一覧の一文。こだわりの一文がまだ無い作品は、概要を出す。概要も無い作品は「準備中」（公開用では「準備中」も出さない）
 def list_line(w):
@@ -90,7 +103,7 @@ def group_block(group, heading):
             tags.append('<span class="wl-wip">制作中</span>')
         row = ('    <li class="wl-i" style="--wa:%s">\n'
                '      <a class="wl-a" href="works/%s.html" data-i="%d">\n'
-               '        <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>%02d</span>\n'
+               '        <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>%s</span>\n'
                '        <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span>%s</span>\n'
                '        <span class="wl-body">\n'
                '          <span class="wl-tags">%s</span>\n'
@@ -99,7 +112,7 @@ def group_block(group, heading):
                '        </span>\n'
                '        <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>\n'
                '      </a>\n'
-               '    </li>') % (w['color'], w['slug'], i, i + 1, img_tag(w, '', 'wl', alt=''), ''.join(tags), w['title'], list_line(w))
+               '    </li>') % (w['color'], w['slug'], i, number(w), img_tag(w, '', 'wl', alt=''), ''.join(tags), w['title'], list_line(w))
         rows.append((i, w, row))
     if not rows:
         return ''
@@ -107,7 +120,7 @@ def group_block(group, heading):
     lines = [row if only_dev else dev_wrap(w, row, w['title']) for i, w, row in rows]
     block = ('      <section class="wl-g" aria-labelledby="h-wl-%s">\n'
              '        <h3 class="wl-gh" id="h-wl-%s">%s</h3>\n'
-             '      <ol class="wl" start="%d">\n' % (group, group, heading, rows[0][0] + 1)
+             '      <ol class="wl">\n' % (group, group, heading)
              + '\n'.join(lines) + '\n      </ol>\n'
              '      </section>')
     if only_dev:
@@ -167,9 +180,9 @@ def strip_items(cur):
         th = ('<img src="../%s?v=%s" width="%d" height="%d" alt="" loading="lazy" decoding="async">' % (im['src'], IMG_V, im['w'], im['h'])
               if im else '<span class="ws-noimg">IMAGE 準備中</span>')
         li = ('<li class="ws-i%s" style="--wa:%s"><a href="%s.html" data-i="%d" data-t="%s"%s><span class="ws-th">%s</span>'
-              '<span class="ws-cap"><span class="ws-no">%02d</span>%s</span>%s</a></li>'
+              '<span class="ws-cap"><span class="ws-no">%s</span>%s</span>%s</a></li>'
               % (' is-cur' if w is cur else '', w['color'], w['slug'], i, a(w['title']), ' aria-current="page"' if w is cur else '',
-                 th, i + 1, w['title'], ''))
+                 th, number(w), w['title'], ''))
         out.append(dev_wrap(w, li, w['title']))
     return '\n'.join(out)
 
@@ -196,7 +209,7 @@ def page(w):
     im = w.get('image')
     pdf = ('<button type="button" class="wp-doc" data-pdf="../%s" disabled><span class="wp-doc-t">作品資料（PDF）</span><small>準備中</small></button>' % w['pdf']) if w.get('pdf') else ''
     cap = ('<figcaption>%s</figcaption>' % html.escape(im['alt'])) if im else ''
-    eb = ['<span class="wp-track">TRACK <b>%02d</b><span class="wp-total"></span></span>' % (i + 1)]
+    eb = ['<span class="wp-track">TRACK <b>%s</b><span class="wp-total"></span></span>' % number(w)]
     if w.get('year'):
         eb.append('<span class="wp-year">%s</span>' % w['year'])
     if w.get('wip'):
@@ -293,8 +306,8 @@ def page(w):
         'img': img_tag(w, '../', 'wp', lazy=False), 'cap': cap,
         'summary': t(w.get('summary')), 'lead': lead(w), 'points': points(w),
         'facts': facts(w), 'pdf': pdf,
-        'pv': pv['slug'], 'pv_t': '%02d %s' % (WORKS.index(pv) + 1, pv['title']),
-        'nx': nx['slug'], 'nx_t': '%02d %s' % (WORKS.index(nx) + 1, nx['title']),
+        'pv': pv['slug'], 'pv_t': '%s %s' % (number(pv), pv['title']),
+        'nx': nx['slug'], 'nx_t': '%s %s' % (number(nx), nx['title']),
         'strip': strip_items(w), 'v': '14',
     }
     return s

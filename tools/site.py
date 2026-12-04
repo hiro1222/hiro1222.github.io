@@ -68,6 +68,8 @@ def mirror(src, dst):
 
 # 確認用だけの部分の印。HTML は <!-- DEV-ONLY: … --> 〜 <!-- /DEV-ONLY -->、CSS・JS は /* DEV-ONLY: … */ 〜 /* /DEV-ONLY */
 DEV_ONLY = re.compile(r'[ \t]*(?:<!--|/\*) DEV-ONLY.*?(?:<!--|/\*) /DEV-ONLY (?:-->|\*/)[ \t]*\r?\n?', re.S)
+# 公開用だけの中身の印。<!-- PUB: 04 --> は、公開用では「04」になる（確認用では見えない）
+PUB_ONLY = re.compile(r'<!-- PUB: (.*?) -->')
 
 
 def strip_dev(s, name):
@@ -77,7 +79,8 @@ def strip_dev(s, name):
     assert not bad and (not seq or (seq[0] == 'S' and seq[-1] == 'E')), '%s: 確認用だけの印が入れ子か、閉じていない所がある（%d 番目あたり）' % (name, bad[0] + 1 if bad else 0)
     n = len(DEV_ONLY.findall(s))
     s = DEV_ONLY.sub('', s)
-    assert 'DEV-ONLY' not in s and 'devbar' not in s
+    s = PUB_ONLY.sub(r'\1', s)
+    assert 'DEV-ONLY' not in s and 'devbar' not in s and '<!-- PUB:' not in s
     return s.replace('<title>' + TITLE_DEV, '<title>'), n
 
 
@@ -117,7 +120,8 @@ def publish():
     assert not bad and (not seq or (seq[0] == 'S' and seq[-1] == 'E')), '確認用だけの印が入れ子か、閉じていない所がある（%d 番目あたり）' % (bad[0] + 1 if bad else 0)
     n = len(DEV_ONLY.findall(s))
     s = DEV_ONLY.sub('', s)
-    assert 'DEV-ONLY' not in s and 'devbar' not in s
+    s = PUB_ONLY.sub(r'\1', s)
+    assert 'DEV-ONLY' not in s and 'devbar' not in s and '<!-- PUB:' not in s
     s = s.replace('<title>' + TITLE_DEV, '<title>')
     write(os.path.join(ROOT, 'index.html'), s)
     print('index.html: 確認用の部分 %d か所を消して写した' % n)
