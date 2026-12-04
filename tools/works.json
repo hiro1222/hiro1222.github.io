@@ -198,6 +198,35 @@
     "video": "video/ribbond.mp4"
   },
   {
+    "slug": "neiro",
+    "group": "coop",
+    "title": "Neiro",
+    "color": "#B5C96A",
+    "wip": false,
+    "year": null,
+    "devOnly": true,
+    "image": null,
+    "genre": null,
+    "scale": null,
+    "role": null,
+    "period": null,
+    "env": null,
+    "kodawari": null,
+    "summary": null,
+    "points": [
+      {
+        "h": null,
+        "p": null
+      },
+      {
+        "h": null,
+        "p": null
+      }
+    ],
+    "pdf": null,
+    "video": "video/neiro.mp4"
+  },
+  {
     "slug": "friend-1",
     "group": "coop",
     "title": "友人作品#1",
