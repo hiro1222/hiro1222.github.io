@@ -238,6 +238,19 @@ button{font:inherit}
   .about-box .pr-catch{font-size:24px}
   .about-box .pr-catch + p{margin-top:0; max-width:none; padding-left:32px; border-left:1px solid var(--night-line)}
 }
+/* DEV-ONLY: なぜサウンドプログラマー？ の枠（中身が入るまで確認用だけ） */
+/* PC：なぜサウンドプログラマー？｜どんなものが作りたい？ を左右に（下の 資格｜受賞記録 と同じ 2 列）。箱の高さは揃える */
+@media (min-width:1024px){
+  .pf-why{grid-column:1}
+  .pf-why + .pf-about{grid-column:2}
+  .pf-why, .pf-why + .pf-about{align-self:stretch; display:flex; flex-direction:column}
+  .pf-why .block, .pf-why + .pf-about .block{flex:1; display:flex; flex-direction:column}
+  .pf-why .pr-box, .pf-why + .pf-about .pr-box{flex:1}
+  /* 半分の幅だと一言が細く折れるので、並べた時は一言と本文を上下に（自己PR のカードと同じ） */
+  .pf-why + .pf-about .about-box{display:block; padding:24px 28px 26px}
+  .pf-why + .pf-about .about-box .pr-catch + p{margin-top:12px; padding-left:0; border-left:0}
+}
+/* /DEV-ONLY */
 /* 自己PR：強み｜考え方 の 2 枚（スマホは縦）。左に色の線、右上の角を斜めに落とす */
 .pr-cards{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; margin-top:14px}
 .pr-card{min-width:0; background:rgba(255,255,255,.04); border:1px solid var(--night-line); border-left:3px solid var(--accent-hi); padding:20px 24px 22px; clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)}
@@ -442,6 +455,14 @@ button{font:inherit}
             </div>
           </div>
         </div>
+        <!-- DEV-ONLY: なぜサウンドプログラマー？（中身が入るまで確認用だけ。見出しは仮。公開用のソースにも出さない） -->
+        <div class="pf-why">
+          <div class="block" id="pr-why">
+            <h3 class="bh">なぜサウンドプログラマー？</h3>
+            <div class="pr-box"><p><span class="todo">準備中</span></p></div>
+          </div>
+        </div>
+        <!-- /DEV-ONLY -->
         <div class="pf-about">
           <div class="block">
             <h3 class="bh">どんなものが作りたい？</h3>
