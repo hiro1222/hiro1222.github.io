@@ -238,7 +238,7 @@ button{font:inherit}
   .about-box .pr-catch{font-size:24px}
   .about-box .pr-catch + p{margin-top:0; max-width:none; padding-left:32px; border-left:1px solid var(--night-line)}
 }
-/* DEV-ONLY: なぜサウンドプログラマー？ の枠（中身が入るまで確認用だけ） */
+/* DEV-ONLY: なぜサウンドプログラマー？ の枠（本番に出すまで確認用だけ） */
 /* PC：なぜサウンドプログラマー？｜どんなものが作りたい？ を左右に（下の 資格｜受賞記録 と同じ 2 列）。箱の高さは揃える */
 @media (min-width:1024px){
   .pf-why{grid-column:1}
@@ -249,6 +249,10 @@ button{font:inherit}
   /* 半分の幅だと一言が細く折れるので、並べた時は一言と本文を上下に（自己PR のカードと同じ） */
   .pf-why + .pf-about .about-box{display:block; padding:24px 28px 26px}
   .pf-why + .pf-about .about-box .pr-catch + p{margin-top:12px; padding-left:0; border-left:0}
+  /* なぜ の箱も 隣と同じ一言の大きさ・余白に */
+  .why-box{padding:24px 28px 26px}
+  .why-box .pr-catch{font-size:24px}
+  .why-box .pr-catch + p{margin-top:12px}
 }
 /* /DEV-ONLY */
 /* 自己PR：強み｜考え方 の 2 枚（スマホは縦）。左に色の線、右上の角を斜めに落とす */
@@ -455,11 +459,14 @@ button{font:inherit}
             </div>
           </div>
         </div>
-        <!-- DEV-ONLY: なぜサウンドプログラマー？（中身が入るまで確認用だけ。見出しは仮。公開用のソースにも出さない） -->
+        <!-- DEV-ONLY: なぜサウンドプログラマー？（本人の文。本番に出すまで確認用だけ。見出しは仮。公開用のソースにも出さない） -->
         <div class="pf-why">
           <div class="block" id="pr-why">
             <h3 class="bh">なぜサウンドプログラマー？</h3>
-            <div class="pr-box"><p><span class="todo">準備中</span></p></div>
+            <div class="pr-box why-box">
+              <p class="pr-catch">好きな音と<wbr>ゲームをつなぐ</p>
+              <p>昔からゲームが好きで、楽器や音楽、周りの環境音など、音に関するものも好きでした。ゲーム制作を学ぶ中や普段のゲームを遊んだうえで、面白いゲームや体験を作るサウンドでのアプローチといった点に興味を持つようになりました。そこで学んだゲーム制作の経験を活かし、デザイナーさんの表現したい物を最大限アプローチするサウンドプログラマーという職にあこがれを持つようになりました。</p>
+            </div>
           </div>
         </div>
         <!-- /DEV-ONLY -->
