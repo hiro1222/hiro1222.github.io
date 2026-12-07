@@ -51,20 +51,21 @@ function makeWipeStrokes(width, height, brush, pad) {
   const centerY = height / 2 + randomBetween(-0.04, 0.04) * height;
 
   // 往復の折り返し点を順に並べる（1 本目は 左下→右上、2 本目は 右上→左下 …）。canvas は pad の分ずらす。
-  // 折り返しは絵の端から外へ、1 回ごとにばらばらの長さだけはみ出す（手で拭いた時のように）
+  // 折り返す時の筆の中心は絵の中に残す。筆の縁が絵の端にかかって、端がぎりぎり曇るくらい。
+  // 端からの距離は 1 回ごとに少しばらつかせる（手で拭いた時のように）
+  const stampRadius = lineWidth * 0.7;  // 筆の丸の半径（下で道に沿って押す時も同じ）
   const points = [];
   for (let pass = 0; pass < passCount; pass += 1) {
     const shift = (pass - (passCount - 1) / 2) * spacing;
     const lineX = centerX + acrossX * shift;
     const lineY = centerY + acrossY * shift;
-    const range = insideRange(lineX, lineY, alongX, alongY, width, height, 0);
-    if (range === null) {
+    const lowRange = insideRange(lineX, lineY, alongX, alongY, width, height, randomBetween(0.45, 0.75) * stampRadius);
+    const highRange = insideRange(lineX, lineY, alongX, alongY, width, height, randomBetween(0.45, 0.75) * stampRadius);
+    if (lowRange === null || highRange === null) {
       continue;
     }
-    const lowEnd = range.low - randomBetween(0.05, 0.5) * brush;
-    const highEnd = range.high + randomBetween(0.05, 0.5) * brush;
-    const lowerLeft = [pad + lineX + alongX * lowEnd, pad + lineY + alongY * lowEnd];
-    const upperRight = [pad + lineX + alongX * highEnd, pad + lineY + alongY * highEnd];
+    const lowerLeft = [pad + lineX + alongX * lowRange.low, pad + lineY + alongY * lowRange.low];
+    const upperRight = [pad + lineX + alongX * highRange.high, pad + lineY + alongY * highRange.high];
     if (pass % 2 === 0) {
       points.push(lowerLeft, upperRight);
     } else {
@@ -77,7 +78,6 @@ function makeWipeStrokes(width, height, brush, pad) {
   canvas.height = Math.ceil(height + pad * 2);
   const g = canvas.getContext('2d');
   // 背景をなぞって拭く時と同じ筆（brushSprite、縁のやわらかい丸）を、道に沿って少しずつ押す
-  const stampRadius = lineWidth * 0.7;
   for (let i = 1; i < points.length; i += 1) {
     const from = points[i - 1];
     const to = points[i];
@@ -149,7 +149,7 @@ function addWipedLook(picture) {
     madeWidth = box.width;
     // brushRadius() は背景をなぞって拭く筆の大きさ（雨の窓の部品にある）
     const brush = brushRadius();
-    const pad = Math.round(brush * 1.5);  // 折り返しのために絵のまわりへ広げる幅（はみ出し＋筆の半径）
+    const pad = Math.round(brush * 1.0);  // 筆の縁が絵の外へ少し出る分（筆の丸の半径より大きく）
     const strokes = makeWipeStrokes(box.width, box.height, brush, pad);
     const mask = makeFogMask(strokes, box.width, box.height, pad);
     fog.style.webkitMaskImage = mask;
