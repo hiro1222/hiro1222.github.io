@@ -69,10 +69,30 @@ const MAX_SLIDING = 10;
 const TRAIL_STRENGTH = 0.1;     // 粒の跡は 1 回でうっすら（1 本で 4 分の 1 ほど晴れる）
 const FRAME_MIN_MS = 15;        // 雨の動きは 1 秒 60 コマまで（120Hz の画面でも重さは同じ）
 
+// 窓とスクロールの関係。ページの html に data-glass があればそれを使う（確認用サイトは 'fixed'）
+//   'page' : 曇り・雨粒・拭いた跡はページに貼りつく。景色は画面に止まる
+//   'tall' : 曇り・雨粒・拭いた跡はページに貼りつく。景色も奥でゆっくり動く（縦に長い窓を見ている形）
+//   'fixed': 曇り・雨粒・拭いた跡は画面に止まる。景色だけ奥でゆっくり動く（画面が 1 枚の窓）
+let glassMode = 'page';
+if (document.documentElement.dataset.glass) {
+  glassMode = document.documentElement.dataset.glass;
+}
+const FOREST_SPEED = 0.2;        // 森が動く速さ（スクロールの 2 割）
+const FOREST_TRAVEL_MAX = 1.0;   // 森が動く道のりは画面の高さまで（森の絵が大きくなりすぎないように）
+
+// 景色の種類。ページの html に data-scenery があればそれを使う（確認用サイトは 'house'）
+//   'forest': 雨の森
+//   'house' : 家の窓から見る景色。明るい方は梅雨の和風の庭、暗い方は雨の夜の都会
+let sceneryKind = 'forest';
+if (document.documentElement.dataset.scenery) {
+  sceneryKind = document.documentElement.dataset.scenery;
+}
+
 let viewWidth = 0;
 let viewHeight = 0;
 let pixelRatio = 1;
 let forestPaintedHeight = 0;
+let forestHeight = 0;           // 森の絵の高さ（画面の px）。森が動く時は画面より高い
 const sceneryMap = document.createElement('canvas');
 const sceneryMapContext = sceneryMap.getContext('2d');
 let blurredForest = null;
@@ -113,6 +133,71 @@ function sizeCanvas(canvas, scale) {
   canvas.height = Math.max(1, Math.ceil(viewHeight * scale));
   canvas.style.width = viewWidth + 'px';
   canvas.style.height = viewHeight + 'px';
+}
+
+// ---- 窓とスクロール ----
+
+// 窓（曇りの地図・雨粒）の座標は、ページに貼りつく時はページの座標、画面に止まる時は画面の座標。
+// 窓の座標の上端が、ページのどこにあるか
+function glassScroll() {
+  if (glassMode === 'fixed') {
+    return 0;
+  }
+  return window.scrollY;
+}
+
+// 窓の高さ（曇りの地図の高さ）
+function glassHeight() {
+  if (glassMode === 'fixed') {
+    return viewHeight;
+  }
+  return document.documentElement.scrollHeight;
+}
+
+// ページの座標の y を、窓の座標に直す（マウス・指で拭く時）
+function pageToGlassY(pageY) {
+  return pageY - window.scrollY + glassScroll();
+}
+
+// 森が動く道のり（画面の px）。ページのいちばん下に着いた時に、森のいちばん下が見える
+function forestTravel() {
+  if (glassMode === 'page' || reduceMotion) {
+    return 0;
+  }
+  const scrollRange = Math.max(0, document.documentElement.scrollHeight - viewHeight);
+  return Math.round(Math.min(scrollRange * FOREST_SPEED, viewHeight * FOREST_TRAVEL_MAX));
+}
+
+// 今、森の絵の上から何 px の所が画面の上端に来ているか
+function forestOffset() {
+  const travel = forestHeight - viewHeight;
+  if (glassMode === 'page' || travel <= 0) {
+    return 0;
+  }
+  const scrollRange = Math.max(1, document.documentElement.scrollHeight - viewHeight);
+  return Math.min(travel, travel * window.scrollY / scrollRange);
+}
+
+// 森の絵をスクロールに合わせてずらす（森が止まっている形では何もしない）
+function moveForest() {
+  if (glassMode === 'page') {
+    return;
+  }
+  forestCanvas.style.transform = 'translateY(' + (-forestOffset()).toFixed(1) + 'px)';
+}
+
+// 試作の切り替え: 窓とスクロールの関係を替えて、雨の窓を作り直す
+function setGlassMode(mode) {
+  glassMode = mode;
+  setupAll();
+  requestDraw();
+}
+
+// 試作の切り替え: 景色の種類を替えて、雨の窓を作り直す
+function setSceneryKind(kind) {
+  sceneryKind = kind;
+  setupAll();
+  requestDraw();
 }
 
 // 元の絵の (sx, sy, sw, sh) を、行き先の (dx, dy, dw, dh) に描く。元の絵の外にはみ出た分は描かない
@@ -267,7 +352,8 @@ function paintBigLeaf(g, x, y, size, angle, color) {
   g.restore();
 }
 
-function paintForest(g, width, height) {
+// sizeHeight: 足もとの羊歯と大きな葉の大きさを決める高さ（森が動く時も画面の高さのまま）
+function paintForest(g, width, height, sizeHeight) {
   const random = makeRandom(20261207);
 
   // 地: 上と下は暗め、まん中は霧で明るい
@@ -338,7 +424,7 @@ function paintForest(g, width, height) {
 
   // 足もとの羊歯
   for (let x = -20; x < width + 20; x += 22 + random() * 26) {
-    const length = height * (0.1 + random() * 0.15);
+    const length = sizeHeight * (0.1 + random() * 0.15);
     let direction = 1;
     if (random() < 0.5) {
       direction = -1;
@@ -350,7 +436,7 @@ function paintForest(g, width, height) {
     paintFern(g, x, height + 6, length, direction, color, random);
   }
   // 手前の角の大きな葉
-  const leafSize = Math.min(width, height) * 0.34;
+  const leafSize = Math.min(width, sizeHeight) * 0.34;
   const leftLeaves = [[0.05, 0.75], [0.2, 0.35], [0.32, 1.05], [0.42, 0.05]];
   for (const leaf of leftLeaves) {
     paintBigLeaf(g, leafSize * leaf[0], height + leafSize * 0.12, leafSize * (0.8 + random() * 0.3), leaf[1], scene.bigLeafLeft);
@@ -361,22 +447,625 @@ function paintForest(g, width, height) {
   }
 }
 
+// ---- 家の窓から見る景色（試作。明るい方は梅雨の和風の庭、暗い方は雨の夜の都会） ----
+// 上の方（軒先・空・塀・遠くの景色）は画面の高さ（sizeHeight）で置く。絵が縦に長くても最初の画面に入るように。
+// 画面より下に伸びた分（景色が動く形）は、下へ行くほど手前の物で埋める。物の大きさも画面の高さで決める
+
+// 庭の色（淡い雨の森に合わせた、くすんだ色）
+const GARDEN_COLORS = {
+  skyTop: '#EDF2EF', skyBottom: '#DDE7E1',
+  farTree: '#C9D8CF',                                   // 塀の向こうの森（霧でうすい）
+  wall: '#E5E3DA', wallShade: 'rgba(110, 112, 98, 0.18)',
+  roofTile: '#8E9A98', roofLine: 'rgba(55, 68, 66, 0.35)',
+  hedge: '#93AD9E', hedgeLight: 'rgba(176, 199, 184, 0.85)', hedgeShade: 'rgba(80, 105, 92, 0.25)',
+  mapleTrunk: '#8B8479', mapleLeaf: 'rgba(146, 180, 138, 0.92)', mapleLeafLight: 'rgba(184, 208, 168, 0.85)',
+  stone: '#B8BBB4', stoneShade: 'rgba(90, 96, 90, 0.28)', stoneDark: '#868B84',
+  moss: '#B2C4AE', mossNear: '#93AA90',
+  steppingStone: '#C9CCC5', steppingShadow: 'rgba(85, 100, 88, 0.3)', steppingShine: 'rgba(255, 255, 255, 0.28)',
+  puddle: 'rgba(228, 237, 233, 0.95)', puddleRim: 'rgba(110, 128, 116, 0.35)',
+  ripple: 'rgba(255, 255, 255, 0.75)', rippleShade: 'rgba(100, 122, 112, 0.25)',
+  hydrangeaLeaf: '#86A08F', hydrangeaLeafDark: '#738E7E',
+  hydrangeaBlue: ['#A6ACCF', '#98A1C6', '#B8BDDA', '#AEB6D4'],
+  hydrangeaPink: ['#D7B7C3', '#E3C9D2', '#CDAEBB', '#DCC0CA'],
+  eaves: '#7B786F', eavesUnder: '#9A968C', rafter: 'rgba(70, 66, 58, 0.3)',
+  drip: 'rgba(255, 255, 255, 0.85)', dripEdge: 'rgba(70, 82, 76, 0.45)'
+};
+
+// 都会の色（夜の紺に合わせる。灯りは月明かりと同じ水色と、暖かい色を少し）
+const CITY_COLORS = {
+  skyTop: '#0B141E', skyBottom: '#1F2D3A',
+  cloud: 'rgba(66, 86, 104, 0.4)', cloudLit: 'rgba(150, 128, 112, 0.2)',
+  glowWarm: '255, 190, 140', glowCool: '125, 184, 209',
+  farBuilding: '#18242F', midBuilding: '#111B24', nearBuilding: '#0A1218',
+  windowWarm: 'rgba(255, 206, 150, 0.85)', windowCool: 'rgba(170, 212, 232, 0.7)', windowOff: 'rgba(34, 48, 60, 0.75)',
+  farLight: 'rgba(255, 214, 165, 0.7)', farLightCool: 'rgba(160, 205, 228, 0.6)', aviationLight: '#E5484D',
+  road: '#0C141B', curb: 'rgba(150, 172, 184, 0.2)',
+  lampPole: '#1E2932', lampGlow: '255, 200, 140',
+  headLight: 'rgba(255, 245, 225, 0.95)', tailLight: 'rgba(235, 72, 72, 0.9)'
+};
+
+// 景色を描く。森か、家の窓から見る景色（明るい方は庭、暗い方は都会）
+function paintScenery(g, width, height, sizeHeight) {
+  if (sceneryKind === 'forest') {
+    paintForest(g, width, height, sizeHeight);
+    return;
+  }
+  if (scene === SCENE_COLORS.night) {
+    paintCity(g, width, height, sizeHeight);
+  } else {
+    paintGarden(g, width, height, sizeHeight);
+  }
+}
+
+// ---- 和風の庭 ----
+
+// 塀の上の瓦屋根（y が屋根の下の端）
+function paintTileRoof(g, width, y, thickness) {
+  const color = GARDEN_COLORS;
+  g.fillStyle = color.roofTile;
+  g.fillRect(0, y - thickness * 0.7, width, thickness * 0.7);
+  // 瓦の継ぎ目と、軒の丸い瓦
+  g.strokeStyle = color.roofLine;
+  g.lineWidth = 1;
+  const step = Math.max(6, thickness * 0.9);
+  for (let x = 0; x < width; x += step) {
+    g.beginPath();
+    g.moveTo(x, y - thickness * 0.7);
+    g.lineTo(x, y);
+    g.stroke();
+    g.fillStyle = color.roofTile;
+    g.beginPath();
+    g.arc(x + step / 2, y, thickness * 0.22, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+  }
+  // 屋根の下の陰
+  g.fillStyle = color.wallShade;
+  g.fillRect(0, y, width, thickness * 0.5);
+}
+
+// 石灯籠（baseX, groundY が足もと、size が全体の高さ）
+function paintStoneLantern(g, baseX, groundY, size) {
+  const color = GARDEN_COLORS;
+  // 下から: 台 → 竿（柱）→ 中台 → 火袋（灯りの入る所）→ 笠 → 宝珠
+  const parts = [
+    { name: 'base', width: 0.42, height: 0.08 },
+    { name: 'pillar', width: 0.16, height: 0.34 },
+    { name: 'platform', width: 0.36, height: 0.07 },
+    { name: 'lightBox', width: 0.26, height: 0.17 },
+    { name: 'roof', width: 0.62, height: 0.12 },
+    { name: 'jewel', width: 0.12, height: 0.08 }
+  ];
+  let y = groundY;
+  parts.forEach(function (part) {
+    const partWidth = size * part.width;
+    const partHeight = size * part.height;
+    const left = baseX - partWidth / 2;
+    const top = y - partHeight;
+    g.fillStyle = color.stone;
+    if (part.name === 'roof') {
+      // 笠: 端が少し反った屋根
+      g.beginPath();
+      g.moveTo(left, y);
+      g.quadraticCurveTo(baseX, top - partHeight * 0.2, left + partWidth, y);
+      g.closePath();
+      g.fill();
+    } else if (part.name === 'jewel') {
+      g.beginPath();
+      g.arc(baseX, y - partHeight / 2, partWidth / 2, 0, Math.PI * 2);
+      g.fill();
+    } else {
+      g.fillRect(left, top, partWidth, partHeight);
+    }
+    // 右側の陰
+    g.fillStyle = color.stoneShade;
+    g.fillRect(baseX + partWidth * 0.18, top, partWidth * 0.32, partHeight);
+    if (part.name === 'lightBox') {
+      // 火袋の窓（灯りは入っていない）
+      g.fillStyle = color.stoneDark;
+      g.fillRect(baseX - partWidth * 0.22, top + partHeight * 0.25, partWidth * 0.44, partHeight * 0.5);
+    }
+    y = top;
+  });
+}
+
+// 紫陽花の茂み（centerX, groundY が根もと、size が茂みの幅のめやす）
+function paintHydrangea(g, centerX, groundY, size, colors, random) {
+  const color = GARDEN_COLORS;
+  // 葉: 茂みの形に重ねる
+  for (let i = 0; i < 14; i++) {
+    const x = centerX + (random() - 0.5) * size * 1.1;
+    const y = groundY - random() * size * 0.55;
+    let leafColor = color.hydrangeaLeaf;
+    if (random() < 0.4) {
+      leafColor = color.hydrangeaLeafDark;
+    }
+    g.fillStyle = leafColor;
+    g.beginPath();
+    g.ellipse(x, y, size * 0.13, size * 0.07, (random() - 0.5) * 1.2, 0, Math.PI * 2);
+    g.fill();
+  }
+  // 花: 小さな花びらが丸く集まった毬を、いくつか
+  const headCount = 3 + Math.floor(random() * 3);
+  for (let i = 0; i < headCount; i++) {
+    const headX = centerX + (random() - 0.5) * size * 0.9;
+    const headY = groundY - size * (0.3 + random() * 0.35);
+    const headRadius = size * (0.13 + random() * 0.06);
+    for (let j = 0; j < 26; j++) {
+      const angle = random() * Math.PI * 2;
+      const distance = Math.sqrt(random()) * headRadius;
+      const x = headX + Math.cos(angle) * distance;
+      const y = headY + Math.sin(angle) * distance * 0.85;
+      g.fillStyle = colors[Math.floor(random() * colors.length)];
+      g.beginPath();
+      g.arc(x, y, headRadius * (0.18 + random() * 0.12), 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+}
+
+// 水たまりと波紋（centerX, centerY が真ん中、size が横の半径）
+function paintPuddle(g, centerX, centerY, size, random) {
+  const color = GARDEN_COLORS;
+  g.fillStyle = color.puddleRim;
+  g.beginPath();
+  g.ellipse(centerX, centerY + size * 0.03, size * 1.03, size * 0.36, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = color.puddle;
+  g.beginPath();
+  g.ellipse(centerX, centerY, size, size * 0.33, 0, 0, Math.PI * 2);
+  g.fill();
+  // 雨粒が落ちた所の輪（2 重）
+  g.lineWidth = Math.max(1, size * 0.012);
+  for (let i = 0; i < 4; i++) {
+    const x = centerX + (random() - 0.5) * size * 1.2;
+    const y = centerY + (random() - 0.5) * size * 0.3;
+    const ringRadius = size * (0.08 + random() * 0.14);
+    for (let ring = 1; ring <= 2; ring++) {
+      const radius = ringRadius * ring * 0.6;
+      g.strokeStyle = color.ripple;
+      g.beginPath();
+      g.ellipse(x, y, radius, radius * 0.34, 0, 0, Math.PI * 2);
+      g.stroke();
+      g.strokeStyle = color.rippleShade;
+      g.beginPath();
+      g.ellipse(x, y + radius * 0.06, radius, radius * 0.34, 0, 0, Math.PI);
+      g.stroke();
+    }
+  }
+}
+
+// 青もみじ: 細い幹と、横に広がる葉の層（baseX, baseY が根もと、crownY が葉の真ん中の高さ）
+function paintMaple(g, baseX, baseY, crownY, unit, random) {
+  const color = GARDEN_COLORS;
+  g.strokeStyle = color.mapleTrunk;
+  g.lineCap = 'round';
+  g.lineWidth = Math.max(3, unit * 0.012);
+  g.beginPath();
+  g.moveTo(baseX, baseY);
+  g.bezierCurveTo(
+    baseX - unit * 0.04, baseY - (baseY - crownY) * 0.4,
+    baseX + unit * 0.05, crownY + unit * 0.1,
+    baseX - unit * 0.02, crownY
+  );
+  g.stroke();
+  // 枝: 左右かわりばんこに
+  g.lineWidth = Math.max(2, unit * 0.006);
+  for (let i = 0; i < 4; i++) {
+    const fromY = crownY + unit * (0.03 + i * 0.035);
+    let side = 1;
+    if (i % 2 === 1) {
+      side = -1;
+    }
+    g.beginPath();
+    g.moveTo(baseX, fromY);
+    g.lineTo(baseX + side * unit * (0.12 + random() * 0.08), fromY - unit * 0.04);
+    g.stroke();
+  }
+  // 葉の層
+  for (let layer = 0; layer < 5; layer++) {
+    const layerY = crownY - unit * 0.06 + layer * unit * 0.045;
+    const layerX = baseX + (random() - 0.5) * unit * 0.12;
+    paintLeafCluster(g, layerX, layerY, unit * 0.2, unit * 0.035, 3, 8, 70, color.mapleLeaf, random);
+    paintLeafCluster(g, layerX - unit * 0.02, layerY - unit * 0.012, unit * 0.15, unit * 0.02, 2, 6, 34, color.mapleLeafLight, random);
+  }
+}
+
+// 軒先（窓のすぐ外の屋根の端）と、落ちかけの雨だれ。上の帯の下からのぞく深さにする
+function paintEaves(g, width, unit, random) {
+  const color = GARDEN_COLORS;
+  const eavesDepth = unit * 0.11;
+  const edgeBoard = unit * 0.016;
+  g.fillStyle = color.eavesUnder;
+  g.fillRect(0, 0, width, eavesDepth);
+  // 軒の裏の垂木
+  g.strokeStyle = color.rafter;
+  g.lineWidth = 2;
+  for (let x = unit * 0.03; x < width; x += unit * 0.07) {
+    g.beginPath();
+    g.moveTo(x, 0);
+    g.lineTo(x, eavesDepth - edgeBoard);
+    g.stroke();
+  }
+  g.fillStyle = color.eaves;
+  g.fillRect(0, eavesDepth - edgeBoard, width, edgeBoard);
+  // 板の端にたまった粒と、その下を落ちていく粒
+  const dripSize = Math.max(2.5, unit * 0.005);
+  for (let x = 20 + random() * 60; x < width; x += 50 + random() * 110) {
+    g.fillStyle = color.drip;
+    g.strokeStyle = color.dripEdge;
+    g.lineWidth = 1;
+    g.beginPath();
+    g.ellipse(x, eavesDepth + dripSize * 0.8, dripSize * 0.8, dripSize * 1.2, 0, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    if (random() < 0.6) {
+      const fallY = eavesDepth + unit * (0.05 + random() * 0.25);
+      g.beginPath();
+      g.ellipse(x, fallY, dripSize * 0.5, dripSize * 1.6, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+}
+
+function paintGarden(g, width, height, sizeHeight) {
+  const color = GARDEN_COLORS;
+  const random = makeRandom(20261208);
+  const unit = sizeHeight;   // 物の大きさのもと（画面の高さ）
+  const narrow = width < 640;
+
+  // 空: 上は明るく、下へ少しだけ緑がかる（色の変わり方は画面 1 枚ぶん）
+  const sky = g.createLinearGradient(0, 0, 0, unit);
+  sky.addColorStop(0, color.skyTop);
+  sky.addColorStop(1, color.skyBottom);
+  g.fillStyle = sky;
+  g.fillRect(0, 0, width, height);
+
+  // 塀は画面の高さの 4 割の所（絵が縦に長くても、最初の画面に入る）
+  const wallTop = unit * 0.4;
+
+  // 塀の向こうの森（霧でうっすら）: 奥の高い木の列と、塀のすぐ上の低い木の列
+  for (let x = -40; x < width + 40; x += 50 + random() * 50) {
+    const y = wallTop - unit * (0.1 + random() * 0.07);
+    paintLeafCluster(g, x, y, unit * 0.06, unit * 0.06, 6, 18, 22, color.farTree, random);
+  }
+  paintMistBand(g, width, wallTop - unit * 0.13, unit * 0.09, 0.35);
+  for (let x = -40; x < width + 40; x += 34 + random() * 30) {
+    const y = wallTop - unit * 0.05 + (random() - 0.5) * unit * 0.06;
+    paintLeafCluster(g, x, y, 52, 40, 8, 22, 18, color.farTree, random);
+  }
+  paintMistBand(g, width, wallTop - unit * 0.06, unit * 0.14, 0.55);
+
+  // 地面（苔）: 奥はうすく、手前ほど濃い
+  const wallHeight = unit * 0.11;
+  const wallBottom = wallTop + wallHeight;
+  const ground = g.createLinearGradient(0, wallBottom, 0, height);
+  ground.addColorStop(0, color.moss);
+  ground.addColorStop(1, color.mossNear);
+  g.fillStyle = ground;
+  g.fillRect(0, wallBottom, width, height - wallBottom);
+
+  // 塀: 白い壁と、上の瓦屋根
+  g.fillStyle = color.wall;
+  g.fillRect(0, wallTop, width, wallHeight);
+  paintTileRoof(g, width, wallTop, unit * 0.03);
+
+  // 刈り込んだ生け垣（塀の手前）
+  const hedgeTop = wallBottom - unit * 0.04;
+  const hedgeHeight = unit * 0.08;
+  g.fillStyle = color.hedge;
+  g.fillRect(0, hedgeTop + hedgeHeight * 0.4, width, hedgeHeight * 0.6);
+  for (let x = 0; x < width + unit * 0.05; x += unit * 0.05) {
+    g.beginPath();
+    g.ellipse(x, hedgeTop + hedgeHeight * 0.45, unit * 0.045, hedgeHeight * 0.48, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  for (let x = 0; x < width; x += 40 + random() * 40) {
+    paintLeafCluster(g, x, hedgeTop + hedgeHeight * 0.2, 30, 6, 2, 5, 10, color.hedgeLight, random);
+  }
+  g.fillStyle = color.hedgeShade;
+  g.fillRect(0, hedgeTop + hedgeHeight * 0.85, width, hedgeHeight * 0.15);
+  paintVeil(g, width, height, 0.06);
+
+  // 地面の中の位置（0 = 生け垣の前、1 = 絵のいちばん下＝いちばん手前）から y を出す。
+  // 絵が縦に長い時は、画面より下の分にも手前の物が並ぶ
+  const groundTop = hedgeTop + hedgeHeight;
+  function groundY(depth) {
+    return groundTop + (height - groundTop) * depth;
+  }
+
+  // 青もみじ: 塀の前に立って、葉は塀より上へ広がる。根もとは生け垣のすぐ前
+  let mapleX = width * 0.72;
+  if (narrow) {
+    mapleX = width * 0.78;
+  }
+  paintMaple(g, mapleX, groundTop + unit * 0.055, wallTop - unit * 0.14, unit, random);
+
+  // 石灯籠: 生け垣のすぐ前（最初の画面に入る）
+  let lanternX = width * 0.24;
+  if (narrow) {
+    lanternX = width * 0.2;
+  }
+  paintStoneLantern(g, lanternX, groundTop + unit * 0.07, unit * 0.22);
+
+  // 飛び石: 奥（上）から手前（下）へ。手前ほど大きい
+  const stoneCount = 9;
+  for (let i = 0; i < stoneCount; i++) {
+    const depth = i / (stoneCount - 1);
+    const y = groundY(0.08 + depth * 0.86);
+    const x = width * (0.5 + 0.1 * Math.sin(depth * 4.2 + 0.6));
+    const size = unit * (0.022 + 0.07 * depth * depth);
+    g.fillStyle = color.steppingShadow;
+    g.beginPath();
+    g.ellipse(x, y + size * 0.12, size * 1.55, size * 0.62, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = color.steppingStone;
+    g.beginPath();
+    g.ellipse(x, y, size * 1.5, size * 0.58, (random() - 0.5) * 0.2, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = color.steppingShine;
+    g.beginPath();
+    g.ellipse(x - size * 0.3, y - size * 0.15, size * 0.7, size * 0.2, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  // 水たまり（手前ほど大きい）
+  paintPuddle(g, width * 0.3, groundY(0.42), unit * 0.07, random);
+  paintPuddle(g, width * 0.7, groundY(0.66), unit * 0.1, random);
+  paintPuddle(g, width * 0.36, groundY(0.9), unit * 0.14, random);
+
+  // 紫陽花: 奥に小さく、いちばん下（手前）に大きく
+  const bushes = [
+    { x: 0.08, depth: 0.2, size: 0.12, colors: color.hydrangeaBlue },
+    { x: 0.92, depth: 0.3, size: 0.13, colors: color.hydrangeaPink },
+    { x: 0.14, depth: 0.62, size: 0.19, colors: color.hydrangeaBlue },
+    { x: 0.88, depth: 0.8, size: 0.22, colors: color.hydrangeaBlue },
+    { x: 0.04, depth: 1.02, size: 0.3, colors: color.hydrangeaPink },
+    { x: 0.97, depth: 1.04, size: 0.28, colors: color.hydrangeaBlue }
+  ];
+  bushes.forEach(function (bush) {
+    paintHydrangea(g, width * bush.x, groundY(bush.depth), unit * bush.size, bush.colors, random);
+  });
+
+  // いちばん手前（窓のすぐ外）の軒先
+  paintEaves(g, width, unit, random);
+}
+
+// ---- 雨の夜の都会 ----
+
+// ビルの窓の格子。lit は点いている窓の割合、cool はそのうち白っぽい灯りの割合
+function paintBuildingWindows(g, left, top, buildingWidth, buildingHeight, cellWidth, cellHeight, lit, cool, random) {
+  const color = CITY_COLORS;
+  const windowWidth = cellWidth * 0.55;
+  const windowHeight = cellHeight * 0.55;
+  for (let y = top + cellHeight * 0.5; y < top + buildingHeight - cellHeight * 0.5; y += cellHeight) {
+    for (let x = left + cellWidth * 0.3; x < left + buildingWidth - windowWidth; x += cellWidth) {
+      const pick = random();
+      if (pick < lit * cool) {
+        g.fillStyle = color.windowCool;
+      } else if (pick < lit) {
+        g.fillStyle = color.windowWarm;
+      } else {
+        g.fillStyle = color.windowOff;
+      }
+      g.fillRect(x, y, windowWidth, windowHeight);
+    }
+  }
+}
+
+// 灯りのにじみ（丸く広がる光。rgb は 'r, g, b'）
+function paintGlow(g, x, y, radius, rgb, strength) {
+  const glow = g.createRadialGradient(x, y, 0, x, y, radius);
+  glow.addColorStop(0, 'rgba(' + rgb + ', ' + strength + ')');
+  glow.addColorStop(1, 'rgba(' + rgb + ', 0)');
+  g.fillStyle = glow;
+  g.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+}
+
+// 濡れた路面に縦に伸びる灯りの映り込み
+function paintReflection(g, x, top, bottom, reflectionWidth, rgb, strength) {
+  const streak = g.createLinearGradient(0, top, 0, bottom);
+  streak.addColorStop(0, 'rgba(' + rgb + ', ' + strength + ')');
+  streak.addColorStop(1, 'rgba(' + rgb + ', 0)');
+  g.fillStyle = streak;
+  g.fillRect(x - reflectionWidth / 2, top, reflectionWidth, bottom - top);
+}
+
+// 遠くのビル群: 影と、小さな窓の灯り。下は手前のビルに隠れるので絵の下まで伸ばす
+function paintFarSkyline(g, width, height, farBase, unit, random) {
+  const color = CITY_COLORS;
+  let x = -10;
+  while (x < width) {
+    const buildingWidth = unit * (0.035 + random() * 0.07);
+    const top = farBase - unit * (0.08 + random() * 0.24);   // 画面の高さの 0.13〜0.37 に屋上が並ぶ
+    g.fillStyle = color.farBuilding;
+    g.fillRect(x, top, buildingWidth, height - top);
+    const cell = Math.max(4, unit * 0.012);
+    const lightSize = Math.max(1.6, unit * 0.0022);   // 小さな窓の灯り（スマホでも粒が見える大きさ）
+    for (let y = top + cell; y < height; y += cell) {
+      for (let column = x + cell * 0.5; column < x + buildingWidth - 2; column += cell) {
+        const pick = random();
+        if (pick < 0.04) {
+          g.fillStyle = color.farLightCool;
+          g.fillRect(column, y, lightSize, lightSize);
+        } else if (pick < 0.16) {
+          g.fillStyle = color.farLight;
+          g.fillRect(column, y, lightSize, lightSize);
+        }
+      }
+    }
+    // 高いビルの上の赤い灯り
+    if (farBase - top > unit * 0.2) {
+      paintGlow(g, x + buildingWidth / 2, top - 3, 8, '229, 72, 77', 0.5);
+      g.fillStyle = color.aviationLight;
+      g.beginPath();
+      g.arc(x + buildingWidth / 2, top - 3, 1.8, 0, Math.PI * 2);
+      g.fill();
+    }
+    x += buildingWidth + unit * random() * 0.01;
+  }
+}
+
+// 通り: 濡れた路面、街灯、車の灯り
+function paintStreet(g, width, height, streetTop, unit, random) {
+  const color = CITY_COLORS;
+  g.fillStyle = color.road;
+  g.fillRect(0, streetTop, width, height - streetTop);
+  g.fillStyle = color.curb;
+  g.fillRect(0, streetTop + unit * 0.02, width, Math.max(1, unit * 0.002));
+  // 街灯
+  const lampTop = streetTop - unit * 0.1;
+  for (let lampX = width * 0.12; lampX < width; lampX += Math.max(120, width * 0.25)) {
+    g.fillStyle = color.lampPole;
+    g.fillRect(lampX - 1.5, lampTop, 3, streetTop + unit * 0.025 - lampTop);
+    paintGlow(g, lampX, lampTop, unit * 0.06, color.lampGlow, 0.5);
+    g.fillStyle = 'rgba(' + color.lampGlow + ', 0.95)';
+    g.beginPath();
+    g.arc(lampX, lampTop, Math.max(2, unit * 0.004), 0, Math.PI * 2);
+    g.fill();
+    paintReflection(g, lampX, streetTop + unit * 0.03, height, Math.max(6, unit * 0.012), color.lampGlow, 0.35);
+  }
+  // 車: 白い前の灯りと赤い後ろの灯り。路面に縦の映り込み
+  const carY = streetTop + unit * 0.07;
+  const lightSize = Math.max(1.5, unit * 0.0035);
+  for (let carX = width * random() * 0.2; carX < width; carX += unit * (0.12 + random() * 0.2)) {
+    let lightColor = color.headLight;
+    let reflectionRgb = '255, 245, 225';
+    if (random() < 0.5) {
+      lightColor = color.tailLight;
+      reflectionRgb = '235, 72, 72';
+    }
+    g.fillStyle = lightColor;
+    g.beginPath();
+    g.arc(carX, carY, lightSize, 0, Math.PI * 2);
+    g.arc(carX + unit * 0.02, carY, lightSize, 0, Math.PI * 2);
+    g.fill();
+    paintReflection(g, carX + unit * 0.01, carY + lightSize, height, unit * 0.03, reflectionRgb, 0.22);
+  }
+}
+
+function paintCity(g, width, height, sizeHeight) {
+  const color = CITY_COLORS;
+  const random = makeRandom(20261209);
+  const unit = sizeHeight;   // 物の大きさのもと（画面の高さ）
+
+  // 夜空: 上は暗く、下は街明かりでぼんやり明るい（色の変わり方は画面の高さで）
+  const sky = g.createLinearGradient(0, 0, 0, unit * 0.6);
+  sky.addColorStop(0, color.skyTop);
+  sky.addColorStop(1, color.skyBottom);
+  g.fillStyle = sky;
+  g.fillRect(0, 0, width, height);
+
+  // 街明かりに下から照らされた低い雲
+  for (let i = 0; i < 8; i++) {
+    const x = width * random();
+    const y = unit * (0.04 + random() * 0.24);
+    const cloudWidth = width * (0.25 + random() * 0.3);
+    const cloudHeight = unit * (0.03 + random() * 0.04);
+    g.fillStyle = color.cloud;
+    g.beginPath();
+    g.ellipse(x, y, cloudWidth, cloudHeight, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = color.cloudLit;
+    g.beginPath();
+    g.ellipse(x, y + cloudHeight * 0.45, cloudWidth * 0.85, cloudHeight * 0.5, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  // 地平のあたりの街明かり。遠くのビル群の足もとは画面の高さの 0.45（絵が縦に長くても最初の画面に入る）
+  const farBase = unit * 0.45;
+  const glowRadius = Math.max(width, unit) * 0.8;
+  const cityGlow = g.createRadialGradient(width * 0.5, farBase, 0, width * 0.5, farBase, glowRadius);
+  cityGlow.addColorStop(0, 'rgba(' + color.glowWarm + ', 0.16)');
+  cityGlow.addColorStop(0.5, 'rgba(' + color.glowCool + ', 0.06)');
+  cityGlow.addColorStop(1, 'rgba(' + color.glowCool + ', 0)');
+  g.fillStyle = cityGlow;
+  g.fillRect(0, 0, width, height);
+
+  paintFarSkyline(g, width, height, farBase, unit, random);
+  paintMistBand(g, width, farBase, unit * 0.16, 0.35);
+
+  // 手前のビル: 遠くのビル群の足もとから、いちばん下の通りまでを埋める。窓の格子は点いている窓と消えている窓
+  const streetTop = height - unit * 0.16;
+  let x = -unit * 0.05;
+  while (x < width) {
+    const buildingWidth = unit * (0.09 + random() * 0.12);
+    const top = streetTop - (streetTop - farBase) * (0.3 + random() * 0.6);
+    g.fillStyle = color.midBuilding;
+    g.fillRect(x, top, buildingWidth, streetTop - top);
+    // 屋上の小屋
+    g.fillRect(x + buildingWidth * 0.6, top - unit * 0.015, buildingWidth * 0.2, unit * 0.015);
+    paintBuildingWindows(g, x, top, buildingWidth, streetTop - top, unit * 0.022, unit * 0.03, 0.28, 0.3, random);
+    x += buildingWidth + unit * (0.01 + random() * 0.05);
+  }
+  paintVeil(g, width, height, 0.04);
+
+  // いちばん手前の両端のビル（近いので窓が大きい）
+  const nearWidth = Math.max(50, width * 0.14);
+  const leftTop = streetTop - (streetTop - farBase) * 0.95;
+  const rightTop = leftTop + unit * 0.05;
+  const rightLeft = width - nearWidth * 0.8;
+  g.fillStyle = color.nearBuilding;
+  g.fillRect(0, leftTop, nearWidth, streetTop - leftTop);
+  g.fillRect(rightLeft, rightTop, nearWidth * 0.8, streetTop - rightTop);
+  paintBuildingWindows(g, 0, leftTop, nearWidth, streetTop - leftTop, unit * 0.045, unit * 0.06, 0.2, 0.25, random);
+  paintBuildingWindows(g, rightLeft, rightTop, nearWidth * 0.8, streetTop - rightTop, unit * 0.045, unit * 0.06, 0.2, 0.25, random);
+
+  paintStreet(g, width, height, streetTop, unit, random);
+}
+
+// ---- 窓枠（家の窓から見る景色で、窓が画面に止まる時だけ。庭は淡い木、都会は暗い金属） ----
+const windowFrame = document.createElement('div');
+windowFrame.setAttribute('aria-hidden', 'true');
+windowFrame.style.cssText = 'position: fixed; inset: 0; z-index: 4; pointer-events: none; display: none;';
+document.body.append(windowFrame);
+
+function updateWindowFrame() {
+  const showFrame = glassMode === 'fixed' && sceneryKind === 'house';
+  if (!showFrame) {
+    windowFrame.style.display = 'none';
+    return;
+  }
+  let thickness = 12;
+  if (viewWidth < 640) {
+    thickness = 7;
+  }
+  let frameColor = '#CDBA9E';                    // 淡い木
+  let edgeColor = 'rgba(96, 76, 54, 0.35)';
+  if (scene === SCENE_COLORS.night) {
+    frameColor = '#262F37';                      // 暗い金属
+    edgeColor = 'rgba(150, 182, 202, 0.28)';
+  }
+  windowFrame.style.display = 'block';
+  windowFrame.style.border = thickness + 'px solid ' + frameColor;
+  // 内側の縁の線と、ガラスへ落ちる薄い影
+  windowFrame.style.boxShadow = 'inset 0 0 0 1px ' + edgeColor + ', inset 0 3px 8px rgba(0, 0, 0, 0.18)';
+}
+
 function drawForest() {
+  // 森が動く時は、動く道のりの分だけ画面より高く描く
+  forestHeight = viewHeight + forestTravel();
+  // 窓枠も今の色・形に合わせる（明るい・暗いを替えた時もここを通る）
+  updateWindowFrame();
   // 大きすぎる時（全体の写真を撮る時など）は細かさを落とす
   let scale = pixelRatio;
   const maxPixels = 3500000;
-  if (viewWidth * viewHeight * scale * scale > maxPixels) {
-    scale = Math.sqrt(maxPixels / (viewWidth * viewHeight));
+  if (viewWidth * forestHeight * scale * scale > maxPixels) {
+    scale = Math.sqrt(maxPixels / (viewWidth * forestHeight));
   }
-  sizeCanvas(forestCanvas, scale);
+  forestCanvas.width = Math.max(1, Math.ceil(viewWidth * scale));
+  forestCanvas.height = Math.max(1, Math.ceil(forestHeight * scale));
+  forestCanvas.style.width = viewWidth + 'px';
+  forestCanvas.style.height = forestHeight + 'px';
+  forestCanvas.style.transform = '';
   forestContext.setTransform(scale, 0, 0, scale, 0, 0);
-  paintForest(forestContext, viewWidth, viewHeight);
+  paintScenery(forestContext, viewWidth, forestHeight, viewHeight);
   forestPaintedHeight = viewHeight;
 
   // 曇りの向こうに見える、ぼけた森
   blurredForest = document.createElement('canvas');
   blurredForest.width = Math.max(1, Math.round(viewWidth / 10));
-  blurredForest.height = Math.max(1, Math.round(viewHeight / 10));
+  blurredForest.height = Math.max(1, Math.round(forestHeight / 10));
   const blurContext = blurredForest.getContext('2d');
   if ('filter' in blurContext) {
     blurContext.filter = 'blur(1.5px)';
@@ -449,7 +1138,7 @@ function wipeLine(fromX, fromY, toX, toY, radius, strength, sprite) {
 }
 
 // ---- 人が拭いた時に知らせる（上のページの絵の上の曇りも一緒に拭くため） ----
-// 知らせる座標は wipeAt と同じページの座標。雨粒の跡や最初の跡は知らせない
+// 受け取る・知らせる座標はページの座標（窓の座標へは pageToGlassY で直す）。雨粒の跡や最初の跡は知らせない
 const userWipeListeners = [];
 
 function listenUserWipe(listener) {
@@ -457,14 +1146,14 @@ function listenUserWipe(listener) {
 }
 
 function userWipeLine(fromX, fromY, toX, toY, radius, strength) {
-  wipeLine(fromX, fromY, toX, toY, radius, strength);
+  wipeLine(fromX, pageToGlassY(fromY), toX, pageToGlassY(toY), radius, strength);
   userWipeListeners.forEach(function (listener) {
     listener(fromX, fromY, toX, toY, radius, strength);
   });
 }
 
 function userWipeAt(x, y, radius, strength) {
-  wipeAt(x, y, radius, strength);
+  wipeAt(x, pageToGlassY(y), radius, strength);
   userWipeListeners.forEach(function (listener) {
     listener(x, y, x, y, radius, strength);
   });
@@ -475,7 +1164,7 @@ function wipeOpeningArc() {
   if (!heroElement) {
     return;
   }
-  const heroTop = heroElement.getBoundingClientRect().top + window.scrollY;
+  const heroTop = heroElement.getBoundingClientRect().top + glassScroll();
   const heroHeight = heroElement.offsetHeight;
   const narrow = viewWidth < 640;
   let centerX = viewWidth * 0.74;
@@ -518,7 +1207,7 @@ function wipeOpeningArc() {
 // ---- 景色の曇りの地図（ページ全体。白いほど濃い） ----
 
 function buildSceneryMap() {
-  const pageHeight = document.documentElement.scrollHeight;
+  const pageHeight = glassHeight();
   sceneryMapScale = Math.min(0.5, Math.sqrt(SCENERY_MAP_MAX_PIXELS / (viewWidth * pageHeight)));
   sceneryMap.width = Math.max(1, Math.ceil(viewWidth * sceneryMapScale));
   sceneryMap.height = Math.max(1, Math.ceil(pageHeight * sceneryMapScale));
@@ -530,7 +1219,7 @@ function buildSceneryMap() {
 
 // ページの高さが変わった時（字の読み込みなど）、拭いた跡を残したまま地図を伸ばす
 function fitSceneryMapToPage() {
-  const newHeight = Math.ceil(document.documentElement.scrollHeight * sceneryMapScale);
+  const newHeight = Math.ceil(glassHeight() * sceneryMapScale);
   if (newHeight === sceneryMap.height) {
     return;
   }
@@ -571,7 +1260,7 @@ function listenRegrow(listener) {
 
 // 見えている所の景色の曇りを少しずつ戻す
 function regrowFog() {
-  const scrollTop = window.scrollY;
+  const scrollTop = glassScroll();
   const top = Math.floor(scrollTop * sceneryMapScale) - 4;
   const height = Math.ceil(viewHeight * sceneryMapScale) + 8;
   regrowArea(sceneryMapContext, 0, top, sceneryMap.width, height);
@@ -603,7 +1292,8 @@ function keepWiped(element, strokes, pad) {
 
 // 登録した跡を、景色の曇りの地図に押す（絵の今の位置に。画面から遠い絵は飛ばす）
 function stampKeptWipes() {
-  if (keptWipes.length === 0) {
+  // 窓が画面に止まる時は地図に押さず、描くたびに絵の今の位置で抜く（cutKeptWipesOnScreen）
+  if (keptWipes.length === 0 || glassMode === 'fixed') {
     return;
   }
   const scrollTop = window.scrollY;
@@ -623,6 +1313,27 @@ function stampKeptWipes() {
     sceneryMapContext.drawImage(kept.strokes, x, y, width, height);
   });
   sceneryMapContext.globalCompositeOperation = 'source-over';
+}
+
+// 窓が画面に止まる時: 絵のまわりの拭いた跡を、絵の今の位置（画面の座標）で曇りの絵から抜く
+function cutKeptWipesOnScreen(g) {
+  const scale = fogCanvas.width / viewWidth;
+  g.globalCompositeOperation = 'destination-out';
+  keptWipes.forEach(function (kept) {
+    const box = kept.element.getBoundingClientRect();
+    if (box.width === 0) {
+      return;
+    }
+    if (box.bottom < -kept.pad || box.top > viewHeight + kept.pad) {
+      return;
+    }
+    const x = (box.left - kept.pad) * scale;
+    const y = (box.top - kept.pad) * scale;
+    const width = (box.width + kept.pad * 2) * scale;
+    const height = (box.height + kept.pad * 2) * scale;
+    g.drawImage(kept.strokes, x, y, width, height);
+  });
+  g.globalCompositeOperation = 'source-over';
 }
 
 // ---- 雨粒 ----
@@ -701,7 +1412,7 @@ function leaveTrail(drop) {
 }
 
 function updateDrops(seconds) {
-  const scrollTop = window.scrollY;
+  const scrollTop = glassScroll();
   const visibleTop = scrollTop - 40;
   const visibleBottom = scrollTop + viewHeight + 40;
   const pageHeight = sceneryMap.height / sceneryMapScale;
@@ -806,8 +1517,17 @@ function drawSceneryFog(scrollTop) {
   const g = fogContext;
   g.globalCompositeOperation = 'source-over';
   g.clearRect(0, 0, fogCanvas.width, fogCanvas.height);
-  if (blurredForest) {
+  if (blurredForest && glassMode === 'page') {
     g.drawImage(blurredForest, 0, 0, fogCanvas.width, fogCanvas.height);
+  }
+  if (blurredForest && glassMode !== 'page') {
+    // 森が動く時は、今見えている高さの所だけ
+    const blurScale = blurredForest.height / forestHeight;
+    drawSlice(
+      g, blurredForest,
+      0, forestOffset() * blurScale, blurredForest.width, viewHeight * blurScale,
+      0, 0, fogCanvas.width, fogCanvas.height
+    );
   }
   g.fillStyle = scene.haze;
   g.fillRect(0, 0, fogCanvas.width, fogCanvas.height);
@@ -818,6 +1538,9 @@ function drawSceneryFog(scrollTop) {
     0, 0, fogCanvas.width, fogCanvas.height
   );
   g.globalCompositeOperation = 'source-over';
+  if (glassMode === 'fixed') {
+    cutKeptWipesOnScreen(g);
+  }
 }
 
 function drawDrops(scrollTop) {
@@ -861,15 +1584,16 @@ function drawHoldRing(g) {
 }
 
 function drawAll() {
-  const scrollTop = window.scrollY;
-  lastDrawnScroll = scrollTop;
+  lastDrawnScroll = window.scrollY;
+  const scrollTop = glassScroll();   // 窓の座標の上端（窓が画面に止まる時は 0）
+  moveForest();
   drawSceneryFog(scrollTop);
   drawDrops(scrollTop);
 }
 
 function warmUpRain() {
   const random = makeRandom(5);
-  const scrollTop = window.scrollY;
+  const scrollTop = glassScroll();
   for (let i = 0; i < 7; i++) {
     drops.push({
       x: viewWidth * (0.08 + random() * 0.84),
@@ -1139,7 +1863,7 @@ function setupAll() {
   drawForest();
   drops = [];
   buildSceneryMap();
-  scatterBeads(beadTarget(), window.scrollY, viewHeight);
+  scatterBeads(beadTarget(), glassScroll(), viewHeight);
   if (!reduceMotion) {
     warmUpRain();
   }
@@ -1166,6 +1890,7 @@ window.addEventListener('resize', function () {
     measureView();
     sizeCanvas(fogCanvas, FOG_VIEW_SCALE);
     sizeCanvas(dropCanvas, pixelRatio);
+    fitSceneryMapToPage();
     if (Math.abs(viewHeight - forestPaintedHeight) > 120) {
       drawForest();
     }
@@ -1176,6 +1901,10 @@ window.addEventListener('resize', function () {
 // 字や画像の読み込みでページの高さが変わったら、景色の曇りの地図の高さを合わせる
 function onLayoutChange() {
   fitSceneryMapToPage();
+  // 森が動く時: ページの高さが変わって森の道のりが大きく変わったら描き直す
+  if (glassMode !== 'page' && Math.abs(viewHeight + forestTravel() - forestHeight) > 60) {
+    drawForest();
+  }
   requestDraw();
 }
 const layoutWatcher = new ResizeObserver(onLayoutChange);

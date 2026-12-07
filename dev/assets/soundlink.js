@@ -216,7 +216,8 @@ function measureOpenness() {
     sampleCanvas.width = width;
     sampleCanvas.height = height;
   }
-  const scrollTop = window.scrollY;
+  // 窓の座標の上端（窓が画面に止まる時は 0。glassScroll は雨の窓の部品にある）
+  const scrollTop = glassScroll();
   sampleContext.clearRect(0, 0, width, height);
   sampleContext.drawImage(
     sceneryMap,
@@ -251,7 +252,7 @@ function soundDropHit(drop) {
     return;
   }
   const x = drop.x / viewWidth;
-  const y = (drop.y - window.scrollY) / viewHeight;
+  const y = (drop.y - glassScroll()) / viewHeight;
   const onScreen = x >= 0 && x <= 1 && y >= 0 && y <= 1;
   if (!onScreen) {
     return;
