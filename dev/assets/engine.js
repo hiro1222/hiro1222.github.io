@@ -448,6 +448,28 @@ function wipeLine(fromX, fromY, toX, toY, radius, strength, sprite) {
   }
 }
 
+// ---- 人が拭いた時に知らせる（上のページの絵の上の曇りも一緒に拭くため） ----
+// 知らせる座標は wipeAt と同じページの座標。雨粒の跡や最初の跡は知らせない
+const userWipeListeners = [];
+
+function listenUserWipe(listener) {
+  userWipeListeners.push(listener);
+}
+
+function userWipeLine(fromX, fromY, toX, toY, radius, strength) {
+  wipeLine(fromX, fromY, toX, toY, radius, strength);
+  userWipeListeners.forEach(function (listener) {
+    listener(fromX, fromY, toX, toY, radius, strength);
+  });
+}
+
+function userWipeAt(x, y, radius, strength) {
+  wipeAt(x, y, radius, strength);
+  userWipeListeners.forEach(function (listener) {
+    listener(x, y, x, y, radius, strength);
+  });
+}
+
 // 最初の画面: 指 4 本で一度ぬぐった跡
 function wipeOpeningArc() {
   if (!heroElement) {
@@ -540,6 +562,13 @@ function regrowArea(context, x, y, width, height) {
   context.globalAlpha = 1;
 }
 
+// 曇りを戻した時に知らせる（上のページの絵の上の拭いた所も同じ速さで戻すため）
+const regrowListeners = [];
+
+function listenRegrow(listener) {
+  regrowListeners.push(listener);
+}
+
 // 見えている所の景色の曇りを少しずつ戻す
 function regrowFog() {
   const scrollTop = window.scrollY;
@@ -547,6 +576,9 @@ function regrowFog() {
   const height = Math.ceil(viewHeight * sceneryMapScale) + 8;
   regrowArea(sceneryMapContext, 0, top, sceneryMap.width, height);
   stampKeptWipes();
+  regrowListeners.forEach(function (listener) {
+    listener();
+  });
 }
 
 // ---- 拭いたままにしておく所（上のページの絵のまわり。曇りが戻っても消えない） ----
@@ -923,9 +955,9 @@ function handlePointer(event) {
   const now = performance.now();
   const sameStroke = lastPointer && lastPointer.id === event.pointerId && now - lastPointer.time < 150;
   if (sameStroke) {
-    wipeLine(lastPointer.x, lastPointer.y, pageX, pageY, brushRadius(), 1);
+    userWipeLine(lastPointer.x, lastPointer.y, pageX, pageY, brushRadius(), 1);
   } else {
-    wipeAt(pageX, pageY, brushRadius(), 1);
+    userWipeAt(pageX, pageY, brushRadius(), 1);
   }
   lastPointer = { id: event.pointerId, x: pageX, y: pageY, time: now };
   requestDraw();
@@ -968,7 +1000,7 @@ function beginTouchWipe() {
   touchStroke.mode = 'wipe';
   touchStroke.wipeSince = performance.now();
   clearTimeout(touchStroke.timer);
-  wipeAt(touchStroke.pageX, touchStroke.pageY, brushRadius() * 0.8, 1);
+  userWipeAt(touchStroke.pageX, touchStroke.pageY, brushRadius() * 0.8, 1);
   requestDraw();
 }
 
@@ -996,7 +1028,7 @@ function onTouchStart(event) {
     wipeSince: 0,
     timer: setTimeout(beginTouchWipe, HOLD_MS)
   };
-  wipeAt(touch.clientX, pageY, FINGER_MARK_RADIUS, 0.55);
+  userWipeAt(touch.clientX, pageY, FINGER_MARK_RADIUS, 0.55);
   requestDraw();
 }
 
@@ -1036,7 +1068,7 @@ function onTouchMove(event) {
   }
   const pageX = touch.clientX;
   const pageY = touch.clientY + window.scrollY;
-  wipeLine(touchStroke.pageX, touchStroke.pageY, pageX, pageY, brushRadius(), 1);
+  userWipeLine(touchStroke.pageX, touchStroke.pageY, pageX, pageY, brushRadius(), 1);
   touchStroke.pageX = pageX;
   touchStroke.pageY = pageY;
   touchStroke.clientX = touch.clientX;

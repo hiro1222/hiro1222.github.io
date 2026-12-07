@@ -2,8 +2,9 @@
 
 // ---- 拭かれた後の曇り（上のページの絵だけ） ----
 // 背景をマウスで拭く時と同じ大きさの丸い筆で、斜めの Z 字（左下→右上→左下→…）に
-// 少しかぶせながら往復して拭いた跡を型（SVG）にし、型の外側（絵の端）にだけ曇りを残す。
-// 動きは無く、はじめから拭かれた後の形。向きや位置は絵ごとに少し変える
+// 少しかぶせながら往復して拭いた跡を型にし、型の外側（絵の端）にだけ曇りを残す。
+// はじめから拭かれた後の形。向きや位置は絵ごとに少し変える。
+// 残った曇りはマウスでも拭ける（背景の曇りと同じ速さで曇り直す）
 
 function randomBetween(low, high) {
   return low + Math.random() * (high - low);
@@ -106,6 +107,148 @@ function makeFogMask(strokes, width, height, pad) {
   return 'url("' + canvas.toDataURL('image/png') + '")';
 }
 
+// ---- 絵の上の曇りもマウスで拭けるように ----
+// 拭いた所だけ、曇りの上にはっきりした絵（canvas）を重ねる。曇りの層の型は作り直さない。
+// どこまで拭いたかは絵ごとの小さな地図に持つ（白いほど曇っている。背景の曇りの地図と同じ決まり）
+const PICTURE_FOG_SCALE = 0.5;    // 地図は絵の半分の細かさ（筆の縁がやわらかいので十分）
+const PICTURE_REGROW_STEPS = 70;  // 背景と同じ戻し方で 60 回ほどで戻りきる。少し余裕を見て 70 回
+const wipeablePictures = [];
+
+function makeWipeablePicture(picture, clearLayer) {
+  const fogMap = document.createElement('canvas');
+  const wipeable = {
+    picture: picture,
+    image: picture.querySelector('img'),
+    clearLayer: clearLayer,
+    fogMap: fogMap,
+    fogContext: fogMap.getContext('2d'),
+    ready: false,       // 絵の大きさが決まって地図ができた
+    wiped: false,       // 人が拭いた所がまだ残っている
+    regrowCount: 0,     // 最後に拭いてから曇りを戻した回数
+    drawWaiting: false
+  };
+  wipeablePictures.push(wipeable);
+  return wipeable;
+}
+
+// 地図を曇りで埋め直す（絵の大きさが大きく変わった時。拭いた所は消える）
+function resetPictureFog(wipeable, width, height) {
+  wipeable.fogMap.width = Math.max(1, Math.ceil(width * PICTURE_FOG_SCALE));
+  wipeable.fogMap.height = Math.max(1, Math.ceil(height * PICTURE_FOG_SCALE));
+  wipeable.fogContext.fillStyle = '#FFFFFF';
+  wipeable.fogContext.fillRect(0, 0, wipeable.fogMap.width, wipeable.fogMap.height);
+  wipeable.ready = true;
+  wipeable.wiped = false;
+  hideClearLayer(wipeable);
+}
+
+// 絵の中の座標 (fromX, fromY) → (toX, toY) を拭く。scale は絵の px から地図の px への倍率。
+// stampMap・brushSprite は背景を拭く時と同じ筆（雨の窓の部品にある）
+function wipePicture(wipeable, fromX, fromY, toX, toY, radius, strength, scale) {
+  const distance = Math.hypot(toX - fromX, toY - fromY);
+  const steps = Math.max(1, Math.ceil(distance / Math.max(1, radius * 0.35)));
+  const mapRadius = Math.max(0.6, radius * scale);
+  for (let i = 1; i <= steps; i += 1) {
+    const t = i / steps;
+    const x = (fromX + (toX - fromX) * t) * scale;
+    const y = (fromY + (toY - fromY) * t) * scale;
+    stampMap(wipeable.fogContext, x, y, mapRadius, strength, brushSprite);
+  }
+  wipeable.wiped = true;
+  wipeable.regrowCount = 0;
+  requestClearDraw(wipeable);
+}
+
+// 描くのは次のコマで 1 回だけ（マウスが速く動いても描きすぎない）
+function requestClearDraw(wipeable) {
+  if (wipeable.drawWaiting) {
+    return;
+  }
+  wipeable.drawWaiting = true;
+  requestAnimationFrame(function () {
+    wipeable.drawWaiting = false;
+    drawClearLayer(wipeable);
+  });
+}
+
+// はっきりした絵を描いてから、まだ曇っている所（地図の白い所）を抜く
+function drawClearLayer(wipeable) {
+  const image = wipeable.image;
+  if (!wipeable.wiped || !image || !image.complete || image.naturalWidth === 0) {
+    return;
+  }
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const layer = wipeable.clearLayer;
+  const layerWidth = Math.max(1, Math.round(wipeable.picture.clientWidth * ratio));
+  const layerHeight = Math.max(1, Math.round(wipeable.picture.clientHeight * ratio));
+  if (layer.width !== layerWidth || layer.height !== layerHeight) {
+    layer.width = layerWidth;
+    layer.height = layerHeight;
+  }
+  const g = layer.getContext('2d');
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, layerWidth, layerHeight);
+  g.imageSmoothingQuality = 'high';
+  // 絵（img）は枠の中の位置のまま描く
+  g.drawImage(image, image.offsetLeft * ratio, image.offsetTop * ratio, image.offsetWidth * ratio, image.offsetHeight * ratio);
+  g.globalCompositeOperation = 'destination-out';
+  g.drawImage(wipeable.fogMap, 0, 0, layerWidth, layerHeight);
+  g.globalCompositeOperation = 'source-over';
+  layer.hidden = false;
+}
+
+// 曇りが戻りきったら隠して、描いた絵の写しも捨てる（重さを残さない）
+function hideClearLayer(wipeable) {
+  wipeable.clearLayer.hidden = true;
+  wipeable.clearLayer.width = 1;
+  wipeable.clearLayer.height = 1;
+}
+
+// 人が拭いた時（雨の窓の部品が知らせる。座標はページの座標）: 筆がかかった絵の曇りも拭く
+function wipePicturesUnderBrush(fromX, fromY, toX, toY, radius, strength) {
+  const scrollTop = window.scrollY;
+  wipeablePictures.forEach(function (wipeable) {
+    if (!wipeable.ready) {
+      return;
+    }
+    const box = wipeable.picture.getBoundingClientRect();
+    const left = box.left;
+    const top = box.top + scrollTop;
+    const missesSideways = Math.max(fromX, toX) + radius < left || Math.min(fromX, toX) - radius > left + box.width;
+    const missesUpDown = Math.max(fromY, toY) + radius < top || Math.min(fromY, toY) - radius > top + box.height;
+    if (missesSideways || missesUpDown) {
+      return;
+    }
+    // 地図は作った時の大きさのまま。今の絵の大きさとの比で地図の px に直す
+    const scale = wipeable.fogMap.width / box.width;
+    wipePicture(wipeable, fromX - left, fromY - top, toX - left, toY - top, radius, strength, scale);
+  });
+}
+
+// 背景の曇りを戻す時（雨の窓の部品が知らせる）: 絵の上の拭いた所も同じだけ戻す
+function regrowPictureFog() {
+  wipeablePictures.forEach(function (wipeable) {
+    if (!wipeable.wiped) {
+      return;
+    }
+    // regrowArea は背景の曇りを戻すのと同じ関数（雨の窓の部品にある）
+    regrowArea(wipeable.fogContext, 0, 0, wipeable.fogMap.width, wipeable.fogMap.height);
+    wipeable.regrowCount += 1;
+    if (wipeable.regrowCount > PICTURE_REGROW_STEPS) {
+      wipeable.wiped = false;
+      hideClearLayer(wipeable);
+      return;
+    }
+    requestClearDraw(wipeable);
+  });
+}
+
+// 知らせを受け取る登録は、雨の窓の部品が読み込まれてから（1 枚のページでは部品がこの後ろにあるため）
+document.addEventListener('DOMContentLoaded', function () {
+  listenUserWipe(wipePicturesUnderBrush);
+  listenRegrow(regrowPictureFog);
+});
+
 // 絵の端の曇りに残った水の粒を少し（真ん中には置かない）
 function makeWipeDrops(width, height) {
   let drops = '';
@@ -135,7 +278,12 @@ function makeWipeDrops(width, height) {
 // 筆の大きさは画面上の px なので、絵の大きさが決まってから作る（大きく変わった時だけ作り直す）
 function addWipedLook(picture) {
   const fog = makeElement('div', 'wipe-fog');
-  picture.append(fog);
+  const clearLayer = document.createElement('canvas');
+  clearLayer.className = 'wipe-clear';
+  clearLayer.setAttribute('aria-hidden', 'true');
+  clearLayer.hidden = true;
+  picture.append(fog, clearLayer);
+  const wipeable = makeWipeablePicture(picture, clearLayer);
   let drops = null;
   let madeWidth = 0;
   const sizeWatcher = new ResizeObserver(function () {
@@ -156,6 +304,8 @@ function addWipedLook(picture) {
     fog.style.maskImage = mask;
     // 絵のまわりの景色の曇りにも同じ跡を押す（曇りが戻っても消えない。雨の窓の部品にある）
     keepWiped(picture, strokes, pad);
+    // マウスで拭く所の地図も作り直す
+    resetPictureFog(wipeable, box.width, box.height);
     if (drops) {
       drops.remove();
     }
