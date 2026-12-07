@@ -1164,6 +1164,10 @@ function wipeOpeningArc() {
   if (!heroElement) {
     return;
   }
+  // 窓を画面に固定した形では、跡がどの節にもついて回るので最初から付けない
+  if (glassMode === 'fixed') {
+    return;
+  }
   const heroTop = heroElement.getBoundingClientRect().top + glassScroll();
   const heroHeight = heroElement.offsetHeight;
   const narrow = viewWidth < 640;

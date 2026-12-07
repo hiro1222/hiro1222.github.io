@@ -389,3 +389,10 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
   .bar-links a { min-width: 0; padding: 0 6px; font-size: 13px; }
   .bar-links a[aria-current]::after { left: 6px; right: 6px; }
 }
+
+/* 色（夜 ⇄ 雨）の切り替えを 1.2 秒かけてじわっと（palette.js の changePaletteSlowly） */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 1.2s;
+  animation-timing-function: ease-in-out;
+}

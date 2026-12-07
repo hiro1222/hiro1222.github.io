@@ -97,13 +97,27 @@ function applyPalette(name) {
   changeSceneColors(name);
 }
 
+// 押した時は、前の色の画面から新しい色の画面へじわっと移す（時間は site.css の ::view-transition）。
+// ブラウザの View Transition が、今の画面の写しを撮って、新しい色の画面の上で薄くしていく。
+// 使えないブラウザと、動きを減らす設定の人は、すぐ替える
+function changePaletteSlowly(name) {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduceMotion) {
+    applyPalette(name);
+    return;
+  }
+  document.startViewTransition(function () {
+    applyPalette(name);
+  });
+}
+
 paletteToggle.addEventListener('click', function () {
   let next = 'night';
   if (currentPalette() === 'night') {
     next = 'rain';
   }
   savePalette(next);
-  applyPalette(next);
+  changePaletteSlowly(next);
 });
 
 // 戻るボタンで、前に開いていたページがそのまま出た時: ほかのページで色を替えていたら合わせる
