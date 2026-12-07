@@ -16,7 +16,8 @@ ASSETS = ['img', 'audio', 'video', 'docs', 'assets']
 # <meta name="pf-dev-only"> のあるページ（確認用だけの作品）は写さない
 PAGES = ['works']
 # 確認用だけに置くファイル（公開用へは写さない。公開用にあれば消す）
-HOLD = []
+# 2026-12-07: 音（混ぜ方 A〜D を比べる試し）は耳で決めるまで確認用だけ。公開用のページは assets/sound-off.js を読む
+HOLD = ['assets/fog-sound.js', 'assets/soundlink.js']
 TITLE_DEV = '【確認用】'
 # 確認用だけに足す帯（2026-11-20 本人「確認用の下のタブ消して」で無しに。確認用だと分かるのはタイトルの【確認用】だけ）
 DEV_BLOCK = ''
