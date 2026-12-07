@@ -6,6 +6,8 @@
   background:var(--night); color:var(--night-ink); font-family:var(--f-body); font-size:15.5px; line-height:1.85; color-scheme:dark;
 }
 :where(.wpage) img{display:block}
+/* 見出しは仮名の間を詰める（丸ゴシックは仮名の間が広い） */
+.wpage h1, .wpage h2, .wpage h3, .wp-h{font-feature-settings:"palt"}
 .wpage :focus-visible{outline:2px solid var(--accent-hi); outline-offset:3px}
 .todo{display:inline-block; font-family:var(--f-mono); font-size:.86em; letter-spacing:.04em; border-bottom:1px dashed currentColor; opacity:.75; line-height:1.4}
 .wp-in{width:100%; max-width:1160px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
