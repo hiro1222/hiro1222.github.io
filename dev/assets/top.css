@@ -404,3 +404,70 @@
 /* いちばん下: 名前と最終更新を並べる */
 .footer-name { gap: 18px; padding-inline: 14px; }
 .footer-name time { font-variant-numeric: tabular-nums; }
+
+/* ---- プロフィールの並び（2026-12-07 本人の指定） ----
+   上の段: 写真（ベース）と名前の表。その下: 「なぜ」と「何」を 1 枚のカードに横に並べて矢印でつなぎ、右に弓道の写真 */
+.profile-top {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  align-items: center;
+}
+.profile-photo img { display: block; width: 100%; height: auto; }
+.profile-photo-main { width: min(100%, 330px); justify-self: center; }
+.profile-name { font-size: clamp(30px, 2.8vw, 38px); letter-spacing: 0.06em; line-height: 1.4; }
+.profile-reading { margin-top: 4px; font-size: 13px; letter-spacing: 0.12em; color: var(--ink-soft); }
+.profile-role { margin-top: 18px; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; }
+.profile-card .table-list { margin-top: 14px; }
+
+.profile-talk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 200px);
+  gap: var(--gap);
+  align-items: center;
+  margin-top: clamp(56px, 6vw, 80px);
+}
+.talk-joined {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+  margin-top: 0;
+  padding: 28px 30px 32px;
+}
+.talk-question { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); }
+.talk-question + .talk-catch { margin-top: 4px; }
+/* 一言は <wbr> の所（「、」の後など）でだけ折り返す。1 字だけの行を作らない */
+.talk-catch { word-break: keep-all; overflow-wrap: anywhere; }
+/* なぜ → 何 のつなぎ: 縦の細い線を真ん中で切って、そこに小さな矢印 */
+.talk-link {
+  position: relative;
+  background:
+    linear-gradient(var(--line), var(--line)) center top / 1px calc(50% - 16px) no-repeat,
+    linear-gradient(var(--line), var(--line)) center bottom / 1px calc(50% - 16px) no-repeat;
+}
+.talk-link::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-top: 1.5px solid var(--accent);
+  border-right: 1.5px solid var(--accent);
+  transform: translate(-70%, -50%) rotate(45deg);
+}
+.profile-photo-side { width: 100%; }
+
+/* 狭い画面: 上から 写真 → 名前の表 → なぜ → 何 → 弓道の写真。つなぎは横の線と下向きの矢印 */
+@media (max-width: 900px) {
+  .profile-top { grid-template-columns: minmax(0, 1fr); }
+  .profile-talk { grid-template-columns: minmax(0, 1fr); }
+  .talk-joined { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 44px auto; }
+  .talk-link {
+    background:
+      linear-gradient(var(--line), var(--line)) left center / calc(50% - 16px) 1px no-repeat,
+      linear-gradient(var(--line), var(--line)) right center / calc(50% - 16px) 1px no-repeat;
+  }
+  .talk-link::after { transform: translate(-50%, -70%) rotate(135deg); }
+  .profile-photo-side { width: min(60%, 220px); justify-self: center; }
+}
+@media (max-width: 640px) {
+  .talk-joined { padding: 20px 18px 24px; }
+}

@@ -335,7 +335,7 @@ for (const row of document.querySelectorAll('.work-row')) {
 }
 
 // ---- プロフィールの写真にも、拭かれた後の曇り ----
-for (const picture of document.querySelectorAll('.photo-row .window')) {
+for (const picture of document.querySelectorAll('.profile-photo')) {
   addWipedLook(picture);
 }
 

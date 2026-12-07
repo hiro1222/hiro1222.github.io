@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=7">
-<link rel="stylesheet" href="assets/top.css?v=7">
+<link rel="stylesheet" href="assets/site.css?v=8">
+<link rel="stylesheet" href="assets/top.css?v=8">
 </head>
 <body>
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -156,8 +156,11 @@
       <div class="wrap">
         <h2 class="note section-title" id="profileTitle">プロフィール</h2>
         <div class="profile-top">
+          <figure class="window profile-photo profile-photo-main"><img src="img/photo-bass.jpg" width="640" height="800" alt="ベースを持った写真" decoding="async" draggable="false"></figure>
           <div class="note profile-card">
-            <p class="profile-name"><ruby>竹内<rt>たけうち</rt></ruby><ruby>寛登<rt>ひろと</rt></ruby></p>
+            <p class="profile-name">竹内 寛登</p>
+            <p class="profile-reading">たけうち ひろと　<span lang="en">Hiroto Takeuchi</span></p>
+            <p class="profile-role">ゲームエンジニア・サウンドプログラマー志望</p>
             <dl class="table-list">
               <div><dt>所属</dt><dd>HAL大阪 ゲーム4年制学科・<wbr>ゲーム制作コース</dd></div>
               <div><dt>志望</dt><dd>ゲームエンジニア・<wbr>サウンドプログラマー</dd></div>
@@ -165,12 +168,22 @@
               <div><dt>趣味</dt><dd>楽器、運動、音楽鑑賞</dd></div>
             </dl>
           </div>
-          <div class="profile-photos">
-            <div class="photo-row">
-              <figure class="window"><img src="img/photo-bass.jpg" width="640" height="800" alt="ベースを持った写真" decoding="async" draggable="false"></figure>
-              <figure class="window"><img src="img/photo-kyudo.jpg" width="600" height="1220" alt="弓道の大会で弓を引いている写真" decoding="async" draggable="false"></figure>
-            </div>
+        </div>
+        <div class="profile-talk">
+          <div class="note talk-card talk-joined">
+            <section class="talk-part" id="pr-why" aria-labelledby="whyTitle">
+              <h3 class="talk-question" id="whyTitle">なぜサウンドプログラマー？</h3>
+              <p class="talk-catch">好きな音と<wbr>ゲームをつなぐ</p>
+              <p class="talk-text">昔からゲームが好きで、楽器や音楽、周りの環境音など、音に関するものも好きでした。ゲーム制作を学ぶ中や、普段ゲームを遊ぶ中で、面白いゲームや体験を作るサウンドでのアプローチに興味を持つようになりました。そこで、学んだゲーム制作の経験を活かし、デザイナーさんの表現したいものを最大限に引き出す、サウンドプログラマーという職にあこがれを持ちました。</p>
+            </section>
+            <span class="talk-link" aria-hidden="true"></span>
+            <section class="talk-part" aria-labelledby="wantTitle">
+              <h3 class="talk-question" id="wantTitle">どんなものが作りたい？</h3>
+              <p class="talk-catch">ゲームの体験を支える、<wbr>音の環境</p>
+              <p class="talk-text">ゲームで作りたい体験をサポートする、音の環境を作りたいと考えています。体験を向上させる音の鳴らし方の決まりや調整、デザイナーさんの作品をどうすればよりよく見せられるか。音の観点から、ゲーム全体のクオリティをサポートできるものを作っていきたいと考えています。</p>
+            </section>
           </div>
+          <figure class="window profile-photo profile-photo-side"><img src="img/photo-kyudo.jpg" width="600" height="1220" alt="弓道の大会で弓を引いている写真" decoding="async" draggable="false"></figure>
         </div>
         <section class="pr-block" id="pr-self" aria-labelledby="prTitle">
           <h3 class="note sub-title" id="prTitle">自己PR</h3>
@@ -189,22 +202,6 @@
             </article>
           </div>
         </section>
-        <div class="card-pair talk-pair">
-          <section class="talk-block" id="pr-why" aria-labelledby="whyTitle">
-            <h3 class="note sub-title" id="whyTitle">なぜサウンドプログラマー？</h3>
-            <div class="note talk-card">
-              <p class="talk-catch">好きな音と<wbr>ゲームをつなぐ</p>
-              <p class="talk-text">昔からゲームが好きで、楽器や音楽、周りの環境音など、音に関するものも好きでした。ゲーム制作を学ぶ中や、普段ゲームを遊ぶ中で、面白いゲームや体験を作るサウンドでのアプローチに興味を持つようになりました。そこで、学んだゲーム制作の経験を活かし、デザイナーさんの表現したいものを最大限に引き出す、サウンドプログラマーという職にあこがれを持ちました。</p>
-            </div>
-          </section>
-          <section class="talk-block" aria-labelledby="wantTitle">
-            <h3 class="note sub-title" id="wantTitle">どんなものが作りたい？</h3>
-            <div class="note talk-card">
-              <p class="talk-catch">ゲームの体験を支える、<wbr>音の環境</p>
-              <p class="talk-text">ゲームで作りたい体験をサポートする、音の環境を作りたいと考えています。体験を向上させる音の鳴らし方の決まりや調整、デザイナーさんの作品をどうすればよりよく見せられるか。音の観点から、ゲーム全体のクオリティをサポートできるものを作っていきたいと考えています。</p>
-            </div>
-          </section>
-        </div>
         <section class="skills-block" aria-labelledby="skillsTitle">
           <h3 class="note sub-title" id="skillsTitle">スキル</h3>
           <div class="note skills-note">
@@ -473,10 +470,10 @@
   </footer>
 </div>
 
-<script src="assets/fog-sound.js?v=7"></script>
-<script src="assets/common.js?v=7"></script>
-<script src="assets/soundlink.js?v=7"></script>
-<script src="assets/engine.js?v=7"></script>
-<script src="assets/top.js?v=7"></script>
+<script src="assets/fog-sound.js?v=8"></script>
+<script src="assets/common.js?v=8"></script>
+<script src="assets/soundlink.js?v=8"></script>
+<script src="assets/engine.js?v=8"></script>
+<script src="assets/top.js?v=8"></script>
 </body>
 </html>
