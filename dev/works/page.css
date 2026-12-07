@@ -5,9 +5,10 @@
   --night:#0D1620; --slate:#121C25; --black:#0A0D10;
   --night-ink:#E3E9EE; --night-muted:#93A1AB; --night-line:#26333D;
   --accent:#1D5C78; --accent-hi:#7DB8D1;
-  --f-display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
-  --f-body:"IBM Plex Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,"Consolas","Menlo",monospace;
+  /* 書体は丸ゴシック 1 種類（トップの index.html と同じ） */
+  --f-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+  --f-display:var(--f-body);
+  --f-mono:var(--f-body);
   --bar:64px; --prog:22px; --sat:env(safe-area-inset-top, 0px);
   --z:1;
   color-scheme:dark;

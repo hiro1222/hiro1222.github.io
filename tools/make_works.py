@@ -225,7 +225,7 @@ def page(w):
 <title>【確認用】%(title_a)s｜ポートフォリオ 竹内寛登</title>
 %(devpage)s<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600&family=Shippori+Mincho+B1:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="page.css?v=%(v)s">
 <link rel="stylesheet" href="work.css?v=%(v)s">
 </head>
@@ -308,7 +308,7 @@ def page(w):
         'facts': facts(w), 'pdf': pdf,
         'pv': pv['slug'], 'pv_t': '%s %s' % (number(pv), pv['title']),
         'nx': nx['slug'], 'nx_t': '%s %s' % (number(nx), nx['title']),
-        'strip': strip_items(w), 'v': '14',
+        'strip': strip_items(w), 'v': '15',
     }
     return s
 

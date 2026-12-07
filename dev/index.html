@@ -9,9 +9,9 @@
 <title>【確認用】ポートフォリオ 竹内寛登</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600&family=Shippori+Mincho+B1:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="assets/works-list.css?v=13">
-<link rel="stylesheet" href="works/work.css?v=14">
+<link rel="stylesheet" href="works/work.css?v=15">
 <link rel="stylesheet" href="assets/work-view.css?v=1">
 <style>
 /* 上に固定のバー。下は全画面の節が 6 枚、節ごとに背景が 1 つ。スクロールは節の頭に吸い付く。
@@ -23,10 +23,11 @@
   --night:#0D1620; --slate:#121C25; --black:#0A0D10;
   --night-ink:#E3E9EE; --night-muted:#93A1AB; --night-line:#26333D;
   --accent:#1D5C78; --accent-hi:#7DB8D1; --signal:#D9774C;
-  --f-display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
-  --f-body:"IBM Plex Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
-  --f-label:"IBM Plex Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;  /* 英字ラベル（11-24 に Oswald から。本文と同じ仲間で、肩書きの行となじむ） */
-  --f-mono:"IBM Plex Mono",ui-monospace,"Consolas","Menlo",monospace;
+  /* 書体は丸ゴシック 1 種類（12-07 本人「フォントは全部海底都市の案に」）。見出し・英字ラベル・数字も同じ物 */
+  --f-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+  --f-display:var(--f-body);
+  --f-label:var(--f-body);
+  --f-mono:var(--f-body);
   --bar:64px;
   color-scheme:light;
   --z:1;
@@ -43,6 +44,8 @@ body{margin:0}
 [hidden]{display:none!important}
 img{max-width:100%}
 body{background:var(--night); color:var(--paper-ink); font-family:var(--f-body); font-size:15.5px; line-height:1.85; -webkit-font-smoothing:antialiased}
+/* 見出しは仮名の間を詰める（丸ゴシックは仮名の間が広い） */
+h1, h2, h3, h4, .pr-catch, .wl-t, .wl-gh, .bh{font-feature-settings:"palt"}
 h1,h2,h3{margin:0; text-wrap:balance}
 p{margin:0}
 a{color:inherit}
