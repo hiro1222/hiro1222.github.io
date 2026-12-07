@@ -250,12 +250,12 @@
 
 /* ---- 拭かれた後の曇り（上のページの絵だけ。作品のページの絵は曇らせない） ---- */
 [data-pal="rain"] {
-  --wipe-fog: rgba(236, 241, 238, 0.62);
+  --wipe-fog: rgba(242, 246, 243, 0.84);
   --wipe-drop: rgba(255, 255, 255, 0.55);
   --wipe-drop-edge: rgba(30, 48, 42, 0.3);
 }
 [data-pal="night"] {
-  --wipe-fog: rgba(44, 64, 79, 0.6);
+  --wipe-fog: rgba(92, 116, 134, 0.74);
   --wipe-drop: rgba(160, 198, 220, 0.4);
   --wipe-drop-edge: rgba(0, 0, 0, 0.35);
 }
@@ -266,8 +266,8 @@
   z-index: 2;
   pointer-events: none;
   background: var(--wipe-fog);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
