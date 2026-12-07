@@ -1,0 +1,134 @@
+// =========================================================
+// 2 枚のページで使う道具（r09 の common.js・上のページから写した物）と、色の切り替え
+// =========================================================
+function makeElement(tagName, className, text) {
+  const element = document.createElement(tagName);
+  if (className) {
+    element.className = className;
+  }
+  if (text !== undefined && text !== null) {
+    element.textContent = text;
+  }
+  return element;
+}
+
+// 絵を押した時に作品のページへ。ただし、字を選んでいる時は飛ばない
+function goWhenPictureClicked(event, url) {
+  if (event.target.closest('a, button')) {
+    return;
+  }
+  if (String(window.getSelection()).length > 0) {
+    return;
+  }
+  window.location.href = url;
+}
+
+// ジャケットの後ろのレコード（ラベルは作品の色）
+function makeRowDisc() {
+  const disc = makeElement('span', 'row-disc');
+  disc.setAttribute('aria-hidden', 'true');
+  disc.append(makeElement('span', 'row-disc-spin'));
+  return disc;
+}
+
+// =========================================================
+// 色の切り替え（夜 ⇄ 雨）。上の帯の、音のボタンの左に置く
+// =========================================================
+// 色は html の data-pal で決まる（night＝夜の紺、rain＝淡い雨の森）。
+// 最初の色は <head> の小さな script が、絵が出る前に入れている（ここでは入れ直さない）。
+// 選んだ色は localStorage に覚えて、ほかのページでも同じ色にする。
+
+const PALETTE_KEY = 'pfPalette';   // <head> の script と同じ名前
+
+function savePalette(name) {
+  try {
+    localStorage.setItem(PALETTE_KEY, name);
+  } catch (error) {
+    // 覚えられないブラウザでは、このページの中だけ切り替わる
+  }
+}
+
+function readSavedPalette() {
+  try {
+    return localStorage.getItem(PALETTE_KEY);
+  } catch (error) {
+    return null;
+  }
+}
+
+// 雨の窓の絵（森・雨粒）を今の色で描き直す。
+// scene・dropSprite・makeDropSprite・drawForest・requestDraw は engine.js の物（拭いた跡はそのまま残る）
+function changeSceneColors(name) {
+  scene = SCENE_COLORS[name];
+  dropSprite = makeDropSprite();
+  drawForest();
+  requestDraw();
+}
+
+// 月（夜の時に出す）と太陽（雨の時に出す）。どちらを出すかは CSS が data-pal で決める
+const PALETTE_ICON =
+  '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">' +
+  '<path class="icon-moon" d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" />' +
+  '<g class="icon-sun"><circle cx="12" cy="12" r="4" />' +
+  '<path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></g>' +
+  '</svg>';
+
+const paletteToggle = makeElement('button', 'palette-toggle');
+paletteToggle.type = 'button';
+paletteToggle.setAttribute('aria-label', 'ダークモード');
+paletteToggle.innerHTML = PALETTE_ICON;
+document.querySelector('.top-bar-inner').append(paletteToggle);
+
+function currentPalette() {
+  if (document.documentElement.dataset.pal === 'rain') {
+    return 'rain';
+  }
+  return 'night';
+}
+
+// ボタンの「押されている」を今の色に合わせる（押されている＝ダークモード）
+function updatePaletteToggle() {
+  paletteToggle.setAttribute('aria-pressed', String(currentPalette() === 'night'));
+}
+
+function applyPalette(name) {
+  document.documentElement.dataset.pal = name;
+  updatePaletteToggle();
+  changeSceneColors(name);
+}
+
+// 押した時は、前の色の画面から新しい色の画面へじわっと移す（時間は site.css の ::view-transition）。
+// ブラウザの View Transition が、今の画面の写しを撮って、新しい色の画面の上で薄くしていく。
+// 使えないブラウザと、動きを減らす設定の人は、すぐ替える
+function changePaletteSlowly(name) {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduceMotion) {
+    applyPalette(name);
+    return;
+  }
+  document.startViewTransition(function () {
+    applyPalette(name);
+  });
+}
+
+paletteToggle.addEventListener('click', function () {
+  let next = 'night';
+  if (currentPalette() === 'night') {
+    next = 'rain';
+  }
+  savePalette(next);
+  changePaletteSlowly(next);
+});
+
+// 戻るボタンで、前に開いていたページがそのまま出た時: ほかのページで色を替えていたら合わせる
+window.addEventListener('pageshow', function (event) {
+  if (!event.persisted) {
+    return;
+  }
+  const saved = readSavedPalette();
+  if ((saved === 'night' || saved === 'rain') && saved !== currentPalette()) {
+    applyPalette(saved);
+  }
+});
+
+updatePaletteToggle();
