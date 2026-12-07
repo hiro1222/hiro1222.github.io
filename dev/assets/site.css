@@ -1,0 +1,391 @@
+/* 2 枚のページ共通の見た目（r09 の common.css をそのまま。下に確認用で足した所） */
+
+/* 色は 2 通り。html の data-pal で切り替える（森の絵の色は下の script の SCENE_COLORS） */
+[data-pal="rain"] {
+  --ground: #DCE6E1;                    /* ページの地（森の絵が出るまで） */
+  --fog-note: rgba(236, 241, 238, 0.9); /* 字の後ろの濃い曇り */
+  --ink: #1E302B;                       /* 本文（濃い苔の色） */
+  --ink-soft: #46584F;                  /* 見出しの横の小さい字 */
+  --ink-faint: #46584F;                 /* いちばん薄い字 */
+  --line: rgba(30, 48, 43, 0.16);       /* 表の区切り */
+  --row-line: rgba(30, 48, 43, 0.24);   /* 作品の行の区切り（曇りの上に直に引く） */
+  --accent: #2F5E4E;                    /* ぬれた葉＝今いる所・印 */
+  --button: #2F5E4E;                    /* 押せる所 */
+  --button-ink: #F3F7F4;
+  --button-done: #2F5E4E;               /* 拭いた後のボタンの縁と字 */
+  --focus: #0F5E73;
+  --bar-ground: #ECF1EE;  /* 上の帯 */
+  --bar-line: rgba(47, 94, 78, 0.45);
+  color-scheme: light;
+}
+[data-pal="night"] {
+  --ground: #0D1620;
+  --fog-note: rgba(18, 28, 37, 0.88);   /* 一段上の面 #121C25 を曇りにした物 */
+  --ink: #E3E9EE;
+  --ink-soft: #C3CDD5;
+  --ink-faint: #93A1AB;
+  --line: rgba(227, 233, 238, 0.16);
+  --row-line: rgba(227, 233, 238, 0.22);
+  --accent: #7DB8D1;
+  --button: #1D5C78;
+  --button-ink: #E3E9EE;
+  --button-done: #7DB8D1;
+  --focus: #7DB8D1;
+  --bar-ground: #0F1922;
+  --bar-line: rgba(125, 184, 209, 0.55);
+  color-scheme: dark;
+}
+:root {
+  --pad: clamp(20px, 5vw, 72px);
+  --gap: clamp(24px, 3vw, 44px);
+  --bar-height: 64px;
+  --feather-reach: -22px;  /* 曇りが字の箱からはみ出す幅 */
+  --feather-blur: 20px;
+  --round: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--round);
+  font-size: 17px;
+  line-height: 1.95;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+img { display: block; max-width: 100%; height: auto; }
+p { margin: 0; }
+h1, h2, h3, h4 {
+  margin: 0;
+  font-feature-settings: "palt";
+  word-break: keep-all;
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+/* 中身を替えた時に見出しへ移る。枠は出さない */
+[tabindex="-1"]:focus { outline: none; }
+
+/* 窓の層: 森（いちばん奥）→ 景色の曇り → 絵 → 雨粒 → 字 → 上の帯 */
+.scene-layer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+#forestCanvas { z-index: 0; }
+#fogCanvas { z-index: 1; }
+#dropCanvas { z-index: 3; }
+#onScreenMarker { position: fixed; inset: 0; pointer-events: none; visibility: hidden; }
+
+/* 字の後ろの曇り。縁をぼかして、カードではなく濃い曇りに見せる */
+.note {
+  position: relative;
+  z-index: 5;
+  border-radius: 28px;
+}
+.note::before {
+  content: "";
+  position: absolute;
+  inset: var(--feather-reach);
+  z-index: -1;
+  border-radius: 44px;
+  background: var(--fog-note);
+  filter: blur(var(--feather-blur));
+  pointer-events: none;
+}
+/* ボタン 1 つ・番号 1 つだけの小さい曇り */
+.note-chip { display: inline-flex; padding: 4px; border-radius: 999px; }
+.note-chip::before { inset: -10px; filter: blur(10px); border-radius: 999px; }
+
+/* 窓ごしの絵。景色の曇りより手前に置くので、絵ははじめからはっきり見える */
+.window {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.window img { width: 100%; -webkit-user-drag: none; }
+
+/* 絵の曇りの縁で横にはみ出さないように */
+.page { overflow-x: hidden; overflow-x: clip; }
+/* 中身の幅（今のサイトと同じくらい） */
+.wrap { width: min(1128px, 100% - 2 * var(--pad)); margin-inline: auto; }
+
+/* ---- 上の帯 ---- */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--bar-height);
+  background: var(--bar-ground);
+  border-bottom: 1px solid var(--bar-line);
+}
+.top-bar-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bar-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bar-links { display: flex; gap: 4px; }
+
+/* ---- 音のボタン（上の帯の右端）と、比べる時だけの切り替え ---- */
+.bar-name { margin-right: auto; }   /* 名前の右の空きをとって、行き先と音のボタンを右へ寄せる */
+.sound-controls { position: relative; display: flex; align-items: center; }
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.sound-toggle:hover { color: var(--accent); }
+.sound-toggle[aria-pressed="true"] { color: var(--accent); }
+.sound-toggle path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sound-toggle .speaker-body { fill: currentColor; }
+/* 切の時は ×、入の時は音の波 */
+.sound-toggle .speaker-waves { display: none; }
+.sound-toggle[aria-pressed="true"] .speaker-waves { display: inline; }
+.sound-toggle[aria-pressed="true"] .speaker-off { display: none; }
+/* 比べる時だけ: 帯のすぐ下に小さく出す（本番では消す） */
+.sound-panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: calc((var(--bar-height) - 44px) / 2);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--pad));
+  padding: 0 4px;
+  background: var(--bar-ground);
+  border: 1px solid var(--bar-line);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+}
+.sound-panel[hidden] { display: none; }
+.mix-choice { display: flex; }
+.mix-button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.mix-button:hover { color: var(--accent); }
+.mix-button[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
+.mix-button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  bottom: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+.door-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.door-control[hidden] { display: none; }
+.door-control input { width: 120px; height: 44px; margin: 0; accent-color: var(--accent); }
+.door-control input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.bar-links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bar-links a:hover { color: var(--accent); }
+/* 今見ている節に下線 */
+.bar-links a[aria-current]::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* ---- 節の見出し ---- */
+section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
+.section-title {
+  display: inline-block;
+  margin-left: -24px;  /* 字の左端を中身の端にそろえる */
+  padding: 2px 24px 4px;
+  border-radius: 999px;
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.sub-title {
+  display: inline-block;
+  margin-left: -18px;
+  padding: 2px 18px 3px;
+  border-radius: 999px;
+  font-size: clamp(20px, 1.8vw, 24px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* ---- 小さい札（学年・ジャンル・制作中） ---- */
+[data-pal="night"] .has-work-color { --work-ink: var(--work-color); }
+[data-pal="rain"] .has-work-color { --work-ink: color-mix(in oklab, var(--work-color) 45%, #1E302B); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.tags li {
+  padding: 3px 12px 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.tags .tag-wip { border-color: var(--work-ink); color: var(--ink); }
+.tags .tag-wip::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--work-color);
+  box-shadow: 0 0 0 1px var(--work-ink);
+  vertical-align: 1px;
+}
+
+/* ---- 表（名前と値の 2 列） ---- */
+.table-list div {
+  display: grid;
+  grid-template-columns: 5.2em 1fr;
+  column-gap: 16px;
+  padding: 10px 0 9px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.table-list div:last-child { border-bottom: 1px solid var(--line); }
+.table-list dt { font-size: 13px; color: var(--ink-soft); padding-top: 2px; }
+.table-list dd { margin: 0; word-break: auto-phrase; text-wrap: pretty; }  /* 最後の 1 字だけの行を作らない */
+.table-list { margin: 0; }
+
+@media (max-width: 640px) {
+  :root { --bar-height: 56px; --feather-reach: -14px; --feather-blur: 14px; }
+  body { font-size: 16px; line-height: 1.9; }
+  .note { border-radius: 22px; }
+  .bar-name { font-size: 15px; letter-spacing: 0.06em; }
+  .bar-links { gap: 0; }
+  .bar-links a { padding: 0 9px; font-size: 14px; }
+  .bar-links a[aria-current]::after { left: 9px; right: 9px; }
+  .table-list div { grid-template-columns: 4.6em 1fr; column-gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* =========================================================
+   確認用サイトで足した所（2 枚のページ共通）
+   ========================================================= */
+
+/* ---- 色の切り替え（上の帯の、音のボタンの左） ----
+   見た目は音のボタンと同じ。夜の時は月、雨の時は太陽を出す */
+.palette-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.palette-toggle:hover { color: var(--accent); }
+.palette-toggle path, .palette-toggle circle { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[data-pal="night"] .palette-toggle .icon-sun { display: none; }
+[data-pal="rain"] .palette-toggle .icon-moon { display: none; }
+
+/* ---- 絵がまだ無い作品の「IMAGE 準備中」 ----
+   絵と同じ横長の箱。後ろの盤が透けないよう、地の色で塗る */
+[data-pal="night"] { --empty-ground: #16222C; --empty-line: rgba(227, 233, 238, 0.22); }
+[data-pal="rain"] { --empty-ground: #E4ECE7; --empty-line: rgba(30, 48, 43, 0.24); }
+.window-empty {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1400 / 788;
+  border: 1px dashed var(--empty-line);
+  background: var(--empty-ground);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+/* 中身がまだの所（「準備中」） */
+.todo { color: var(--ink-soft); }
+
+/* 小さい画面で、上の帯に 名前・行き先・色・音 を 1 行に収める */
+@media (max-width: 640px) {
+  .top-bar-inner { gap: 4px; }
+}
+@media (max-width: 420px) {
+  .bar-name { font-size: 14px; letter-spacing: 0.02em; }
+  .bar-links a { min-width: 0; padding: 0 6px; font-size: 13px; }
+  .bar-links a[aria-current]::after { left: 6px; right: 6px; }
+}

@@ -1,5 +1,5 @@
-<!doctype html>
-<html lang="ja">
+<!DOCTYPE html>
+<html lang="ja" data-pal="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,546 +7,266 @@
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
 <title>【確認用】ポートフォリオ 竹内寛登</title>
+<script>
+// 色（夜・雨）を、絵が出る前に決める。前に選んだ色があればそれ、無ければ夜
+(function () {
+  let palette = 'night';
+  try {
+    if (localStorage.getItem('pfPalette') === 'rain') {
+      palette = 'rain';
+    }
+  } catch (error) {
+    // 覚えられない設定のブラウザでは夜のまま
+  }
+  document.documentElement.dataset.pal = palette;
+})();
+</script>
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/works-list.css?v=13">
-<link rel="stylesheet" href="works/work.css?v=15">
-<link rel="stylesheet" href="assets/work-view.css?v=1">
-<style>
-/* 上に固定のバー。下は全画面の節が 6 枚、節ごとに背景が 1 つ。スクロールは節の頭に吸い付く。
-   スマホ（860px 以下）はバーの代わりに左上のボタン → 左から出るサイドバー。
-   見た目は 1 つに決めている（節ごとに明暗を交互にするので、OS の明暗には合わせない） */
-:root{
-  --bar-bg:#FFFFFF; --bar-ink:#1E2328; --bar-line:#2A86B5;
-  --paper:#EDF1F3; --paper-ink:#15191C; --paper-muted:#55616A; --paper-line:#C8D1D6;
-  --night:#0D1620; --slate:#121C25; --black:#0A0D10;
-  --night-ink:#E3E9EE; --night-muted:#93A1AB; --night-line:#26333D;
-  --accent:#1D5C78; --accent-hi:#7DB8D1; --signal:#D9774C;
-  /* 書体は丸ゴシック 1 種類（12-07 本人「フォントは全部海底都市の案に」）。見出し・英字ラベル・数字も同じ物 */
-  --f-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
-  --f-display:var(--f-body);
-  --f-label:var(--f-body);
-  --f-mono:var(--f-body);
-  --bar:64px;
-  color-scheme:light;
-  --z:1;
-}
-/* 広くて背の高い PC は全体を拡大（11-25 本人「PC だと小さく見える」）。vh・vw は var(--z) で割り戻す */
-@supports (zoom:1){
-  @media (min-width:1600px) and (min-height:860px){ :root{--z:1.15} }
-  @media (min-width:1900px) and (min-height:980px){ :root{--z:1.25} }
-  @media (min-width:2300px) and (min-height:1200px){ :root{--z:1.5} }
-  html{zoom:var(--z)}
-}
-*{box-sizing:border-box}
-body{margin:0}
-[hidden]{display:none!important}
-img{max-width:100%}
-body{background:var(--night); color:var(--paper-ink); font-family:var(--f-body); font-size:15.5px; line-height:1.85; -webkit-font-smoothing:antialiased}
-/* 見出しは仮名の間を詰める（丸ゴシックは仮名の間が広い） */
-h1, h2, h3, h4, .pr-catch, .wl-t, .wl-gh, .bh{font-feature-settings:"palt"}
-h1,h2,h3{margin:0; text-wrap:balance}
-p{margin:0}
-a{color:inherit}
-button{font:inherit}
-:focus-visible{outline:2px solid var(--bar-line); outline-offset:3px}
-
-.wrap{
-  width:100%; max-width:1160px; margin:0 auto;
-  padding-left:max(16px, env(safe-area-inset-left, 0px));
-  padding-right:max(16px, env(safe-area-inset-right, 0px));
-}
-
-/* ---------- 上のバー ---------- */
-.bar{
-  position:fixed; top:0; left:0; right:0; z-index:40;
-  padding-top:env(safe-area-inset-top, 0px);
-  background:var(--bar-bg); border-bottom:2px solid var(--bar-line);
-}
-.bar-in{height:var(--bar); display:flex; align-items:center; gap:16px}
-/* 左上のロゴ：小さなレコードの盤（作品ページの盤と同じ形）＋ 英字の名前と Portfolio */
-.logo{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--bar-ink); line-height:1.2; min-width:0}
-.logo-disc{position:relative; flex:none; width:30px; height:30px; border-radius:50%; background:radial-gradient(circle closest-side, #FFFFFF 0 11%, var(--bar-line) 13% 40%, #15191C 42% 100%); box-shadow:inset 0 0 0 1px rgba(0,0,0,.25); transition:transform .6s ease}
-.logo-disc::after{content:""; position:absolute; inset:0; border-radius:50%; background:repeating-radial-gradient(circle closest-side, transparent 0 1.2px, rgba(255,255,255,.07) 1.2px 2px); -webkit-mask:radial-gradient(circle closest-side, transparent 0 44%, #000 46%); mask:radial-gradient(circle closest-side, transparent 0 44%, #000 46%)}
-.logo:hover .logo-disc{transform:rotate(180deg)}
-.logo-t{display:flex; flex-direction:column; min-width:0}
-.logo .who{font-family:var(--f-label); font-weight:600; font-size:16px; letter-spacing:.1em; white-space:nowrap}
-.logo .mark{font-size:11px; letter-spacing:.06em; color:#5C6770}
-.todo{display:inline-block; font-family:var(--f-mono); font-size:.86em; letter-spacing:.04em; border-bottom:1px dashed currentColor; opacity:.75; line-height:1.4}
-.nav{margin-left:auto; display:flex; gap:clamp(18px, calc(3.2vw / var(--z,1)), 52px)}
-.nav a{
-  display:flex; flex-direction:column; align-items:center; gap:1px; text-decoration:none; color:var(--bar-ink);
-  padding-block:6px; border-bottom:2px solid transparent;
-}
-.nav .en{font-family:var(--f-label); font-weight:500; font-size:14px; letter-spacing:.12em; text-transform:uppercase}
-.nav .ja{font-size:14px; font-weight:600; color:var(--bar-ink); letter-spacing:.06em}
-.nav a:hover .ja{color:var(--accent)}
-.nav a[aria-current="true"]{border-bottom-color:var(--bar-line)}
-.nav a[aria-current="true"] .ja{color:var(--accent)}
-.menu-btn{display:none}
-
-/* ---------- サイドバー（スマホ） ---------- */
-.scrim{position:fixed; inset:0; z-index:55; background:rgba(8,12,16,.5); opacity:0; pointer-events:none; transition:opacity .25s ease; touch-action:none}
-.scrim.open{opacity:1; pointer-events:auto}
-.drawer{
-  position:fixed; top:0; bottom:0; left:0; z-index:60; width:min(calc(82vw / var(--z,1)), 320px);
-  background:#FFFFFF; color:var(--bar-ink); box-shadow:2px 0 18px rgba(0,0,0,.18);
-  padding-top:calc(env(safe-area-inset-top, 0px) + 12px);
-  padding-left:max(0px, env(safe-area-inset-left, 0px));
-  padding-bottom:env(safe-area-inset-bottom, 0px);
-  transform:translateX(-104%); visibility:hidden;
-  transition:transform .28s ease, visibility 0s linear .28s;
-  overflow-y:auto; overscroll-behavior:contain;
-}
-.drawer.open{transform:none; visibility:visible; transition:transform .28s ease}
-.close-btn{
-  margin-left:12px; width:44px; height:44px; display:grid; place-items:center;
-  background:#FFFFFF; border:1px solid #4A535B; border-radius:2px; color:var(--bar-ink); cursor:pointer;
-}
-.close-btn svg{width:20px; height:20px}
-.drawer ul{list-style:none; margin:20px 0 0; padding:0 0 24px}
-.drawer a{display:flex; align-items:baseline; gap:12px; padding:12px 28px 12px 40px; text-decoration:none; color:#4A535B; font-size:17px}
-.drawer a .en{font-family:var(--f-label); font-weight:500; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#8A949C}
-.drawer a[aria-current="true"]{color:var(--bar-ink); font-weight:600}
-.drawer a[aria-current="true"]::before{content:""; width:3px; align-self:stretch; background:var(--bar-line); margin-left:-14px; margin-right:11px}
-
-/* ---------- 節（全画面） ---------- */
-.panel{
-  position:relative; isolation:isolate;
-  clip-path:inset(0);                 /* 中の固定の背景を、この節の範囲だけ見せる */
-  min-height:calc(100vh / var(--z,1)); min-height:calc(100svh / var(--z,1));
-  display:flex; align-items:center;
-  padding-top:calc(env(safe-area-inset-top, 0px) + var(--bar) + 40px);
-  padding-bottom:56px;
-}
-/* 背景は画面に固定した 1 枚。節の範囲だけ見えるので、節の境目が来ると次の背景に入れ替わる */
-.bg{position:fixed; inset:0; z-index:-1; pointer-events:none}
-.eyebrow{font-family:var(--f-label); font-weight:500; font-size:13px; letter-spacing:.16em; text-transform:uppercase; display:flex; gap:12px; align-items:center}
-.eyebrow .no{font-variant-numeric:tabular-nums}
-.eyebrow .no::after{content:""; display:inline-block; width:28px; height:1px; background:currentColor; vertical-align:middle; margin-left:12px; opacity:.6}
-.panel h2{font-family:var(--f-display); font-weight:800; font-size:clamp(28px, calc(3.4vw / var(--z,1)), 40px); line-height:1.35; letter-spacing:.04em; margin-top:10px}
-.head{margin-bottom:36px}
-
-/* 明るい節・暗い節 */
-.light{background:var(--paper); color:var(--paper-ink)}
-.light .eyebrow{color:var(--accent)}
-.light .muted{color:var(--paper-muted)}
-.dark{color:var(--night-ink)}
-.dark .eyebrow{color:var(--accent-hi)}
-.dark .muted{color:var(--night-muted)}
-
-/* 01 ホーム */
-.p-top{background:var(--night); color:var(--night-ink)}
-@media (min-width:861px){ .p-top{padding-bottom:84px} }  /* 下の SCROLL と説明文が重ならないように */
-.p-top .bg{background:radial-gradient(ellipse 55% 60% at 78% 52%, rgba(125,184,209,.07), transparent 70%)}
-.hero{max-width:36em}
-.hero .kicker{font-family:var(--f-label); font-weight:500; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent-hi)}
-.hero h1{font-family:var(--f-display); font-weight:800; font-size:clamp(28px, min(calc(8.4vw / var(--z,1)), calc(8.2vh / var(--z,1))), 68px); line-height:1.22; letter-spacing:.03em; margin-top:16px}
-.hero h1 .ln{display:block; white-space:nowrap}
-/* 名前・肩書き */
-.hero-name{margin-top:26px; padding-left:14px; border-left:2px solid var(--accent-hi)}
-.hero-name .nm{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px}
-.hero-name .jp{font-family:var(--f-display); font-weight:800; font-size:clamp(22px, calc(2.3vw / var(--z,1)), 30px); letter-spacing:.14em; line-height:1.4}
-.hero-name .en{font-family:var(--f-label); font-weight:500; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--night-muted)}
-.hero-name .role{margin-top:4px; font-size:14px; color:#C9D3DA}
-.hero-name .role .nb{white-space:nowrap}
-@media (max-width:520px){ .hero-name .role .sep{display:block; height:0; overflow:hidden} }  /* 1 行に入らない幅では、／ の所で折る */
-.hero .lead{margin-top:18px; max-width:29em; font-size:14.5px; color:#AEBAC3}
-.cue{
-  position:absolute; left:50%; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
-  display:flex; flex-direction:column; align-items:center; gap:8px; text-decoration:none;
-  font-family:var(--f-label); font-weight:500; font-size:11px; letter-spacing:.2em; color:var(--night-muted);
-}
-.cue::after{content:""; width:1px; height:36px; background:linear-gradient(var(--night-muted), transparent)}
-
-/* 02 プロフィール（自己PR と同じ暗い背景・減り方の傾き） */
-.name{font-family:var(--f-display); font-weight:800; font-size:clamp(34px, calc(4.2vw / var(--z,1)), 48px); letter-spacing:.1em; line-height:1.7; margin:0 0 18px}
-.name ruby + ruby{margin-left:.45em}
-.name rt{font-family:var(--f-body); font-weight:500; font-size:.32em; letter-spacing:.18em; color:var(--night-muted)}
-.facts{display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px 28px; margin:0}
-.facts dt{font-size:13px; color:var(--night-muted); white-space:nowrap}
-.facts dd{margin:0; min-width:0; word-break:keep-all; overflow-wrap:anywhere}
-
-/* プロフィールの中の スキル・資格・受賞記録 */
-/* PC: 頭は 名前・志望など が左、写真が右（下の 資格｜受賞記録 の 2 列に揃える）。
-   スキルは 4 つの分類を横に並べ、分類の中は縦に積む。その下に 資格｜受賞記録 */
-.who-block{display:grid; grid-template-columns:minmax(0,1fr); gap:24px; margin-bottom:8px}
-.who-text{display:flex; flex-direction:column; gap:16px; min-width:0}
-.who-block .name{margin:0}
-@media (min-width:1024px){
-  .who-block{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); grid-template-areas:"text photos"; gap:0 40px; align-items:center}
-  .who-text{grid-area:text}
-  .who-block .photos{grid-area:photos}
-}
-/* 写真 2 枚：高さが揃うように、横幅を縦横比で分ける（ベース 4:5・弓道 600:1220） */
-.photos{display:flex; align-items:flex-start; gap:10px; width:400px; max-width:100%}
-.photos img{display:block; min-width:0; height:auto; border-radius:3px; box-shadow:0 0 0 1px var(--night-line)}
-.photos .ph-bass{flex:.8 1 0}
-.photos .ph-kyudo{flex:.4918 1 0}
-.pf-cols{display:grid; grid-template-columns:minmax(0,1fr); align-items:start}
-.sk-groups{display:grid; grid-template-columns:minmax(0,1fr)}
-@media (min-width:1024px){
-  .pf-cols{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); column-gap:40px}
-  .pf-pr, .pf-about, .pf-skill{grid-column:1 / -1}
-  .sk-groups{grid-template-columns:repeat(4, minmax(0,1fr)); column-gap:20px}
-  /* 分類の中は縦に積む：アイコン・名前・年数を 1 行に */
-  .pf-cols .cards{grid-template-columns:minmax(0,1fr); gap:6px}
-  .pf-cols .card{grid-template-columns:26px minmax(0,1fr) auto; column-gap:10px; padding:7px 12px}
-  .pf-cols .card .ic{grid-row:auto; width:26px; height:26px}
-  .pf-cols .card .ic svg{width:22px; height:22px}
-  .pf-cols .card .ic.txt{font-size:11px}
-  .pf-cols .card.noyr .nm{grid-row:auto}
-  .pf-cols .block{margin-top:32px}
-  .pf-cols .sg{margin:14px 0 6px}
-}
-.block{margin-top:44px}
-.bh{font-family:var(--f-display); font-weight:800; font-size:22px; letter-spacing:.05em; word-break:keep-all; overflow-wrap:anywhere}
-/* 英語の見出しに添える日本語（上のバーの「ホーム」などと同じ扱い）。スマホは下の行に */
-.bh-sub{display:inline-block; margin-left:14px; font-family:var(--f-body); font-weight:500; font-size:13px; letter-spacing:.08em; color:var(--night-muted); vertical-align:.15em}
-@media (max-width:480px){ .bh-sub{display:block; margin:2px 0 0} }
-.sg{font-size:13px; font-weight:600; color:var(--night-muted); letter-spacing:.08em; margin:20px 0 8px}
-.cards{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px}
-.card{display:grid; grid-template-columns:34px minmax(0,1fr); column-gap:12px; align-items:center; padding:12px 14px; background:rgba(255,255,255,.045); border:1px solid var(--night-line); border-left:3px solid var(--c); border-radius:3px; min-width:0}
-.card .ic{grid-row:1 / 3; width:32px; height:32px; display:grid; place-items:center; color:var(--c)}
-.card .ic svg{width:28px; height:28px; fill:currentColor}
-.card .ic.txt{box-sizing:border-box; border:1.5px solid var(--c); border-radius:5px; font-family:var(--f-mono); font-weight:500; font-size:12px; letter-spacing:.02em}
-.card .nm{font-weight:600; font-size:15px; line-height:1.35; overflow-wrap:anywhere}
-.card.noyr .nm{grid-row:1 / 3}
-.card .yr{font-family:var(--f-mono); font-weight:500; font-size:13px; color:var(--accent-hi); line-height:1.4}
-.lic-box{margin-top:14px; max-width:680px; background:rgba(255,255,255,.045); border:1px solid var(--night-line); border-radius:4px; padding:4px 20px}
-.lic{list-style:none; margin:0; padding:0}
-.lic li{display:flex; align-items:center; gap:14px; padding:13px 0; border-top:1px solid var(--night-line)}
-.lic li:first-child{border-top:0}
-.lk{flex:none; min-width:5em; font-size:12.5px; letter-spacing:.04em; color:var(--night-muted); line-height:1.6}
-.ln{font-weight:500; min-width:0}
-.ay{flex:none; min-width:4ch; font-family:var(--f-mono); font-size:13px; color:var(--night-muted)}
-.ap{flex:none; margin-left:auto; font-weight:700; color:#E58A5E}
-
-/* プロフィールとその続き（自己PR など）：暗い背景・減り方の傾き */
-.p-profile, .p-pr{background:var(--slate)}
-.p-profile .bg svg, .p-pr .bg svg{width:100%; height:100%; display:block}
-.pr{display:grid; grid-template-columns:minmax(0,1fr); align-items:start}  /* PC でも縦に 2 つ */
-.pr .block:first-child{margin-top:0}
-.pr-box{margin-top:14px; background:rgba(255,255,255,.04); border:1px solid var(--night-line); border-radius:4px; padding:18px 22px; color:#C9D3DA}
-.pr-box p{line-height:1.95}
-.pr-box p + p{margin-top:10px}
-.pr .pr-box p{max-width:46em}
-.about-box p{max-width:46em}
-.pr-catch{font-family:var(--f-display); font-weight:800; font-size:20px; line-height:1.5; letter-spacing:.03em; color:var(--night-ink); word-break:keep-all; overflow-wrap:anywhere}  /* 箱の頭の一言（自己PR のカードの見出しと同じ扱い） */
-/* PC の What I：右が空きすぎないよう、左に一言・右に本文の 2 列（間に細い線）。狭いと一言が「、」の前で折れるので 1024 から */
-@media (min-width:861px){ .pr-catch{font-size:22px} }
-@media (min-width:1024px){
-  .about-box{display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr); column-gap:32px; align-items:center; padding:26px 30px}
-  .about-box .pr-catch{font-size:24px}
-  .about-box .pr-catch + p{margin-top:0; max-width:none; padding-left:32px; border-left:1px solid var(--night-line)}
-}
-/* なぜサウンドプログラマー？ の枠 */
-/* PC：なぜサウンドプログラマー？｜どんなものが作りたい？ を左右に（下の 資格｜受賞記録 と同じ 2 列）。箱の高さは揃える */
-@media (min-width:1024px){
-  .pf-why{grid-column:1}
-  .pf-why + .pf-about{grid-column:2}
-  .pf-why, .pf-why + .pf-about{align-self:stretch; display:flex; flex-direction:column}
-  .pf-why .block, .pf-why + .pf-about .block{flex:1; display:flex; flex-direction:column}
-  .pf-why .pr-box, .pf-why + .pf-about .pr-box{flex:1}
-  /* 半分の幅だと一言が細く折れるので、並べた時は一言と本文を上下に（自己PR のカードと同じ） */
-  .pf-why + .pf-about .about-box{display:block; padding:24px 28px 26px}
-  .pf-why + .pf-about .about-box .pr-catch + p{margin-top:12px; padding-left:0; border-left:0}
-  /* なぜ の箱も 隣と同じ一言の大きさ・余白に */
-  .why-box{padding:24px 28px 26px}
-  .why-box .pr-catch{font-size:24px}
-  .why-box .pr-catch + p{margin-top:12px}
-}
-/* 自己PR：強み｜考え方 の 2 枚（スマホは縦）。左に色の線、右上の角を斜めに落とす */
-.pr-cards{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; margin-top:14px}
-.pr-card{min-width:0; background:rgba(255,255,255,.04); border:1px solid var(--night-line); border-left:3px solid var(--accent-hi); padding:20px 24px 22px; clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)}
-.pr-lab{font-size:12.5px; font-weight:700; letter-spacing:.16em; color:var(--accent-hi)}
-.pr-card h4{margin-top:6px; font-family:var(--f-display); font-weight:800; font-size:20px; line-height:1.5; letter-spacing:.03em; color:var(--night-ink); word-break:keep-all; overflow-wrap:anywhere}
-.pr-card h4 + p{margin-top:12px}
-.pr-card p:not(.pr-lab){color:#C9D3DA; line-height:1.95}
-.pr-card p + p:not(.pr-lab){margin-top:10px}
-.pr-card mark{background:linear-gradient(transparent 60%, rgba(125,184,209,.30) 60%); color:#EEF5F8; font-weight:700; padding:0 1px}
-@media (min-width:861px){
-  .pr-cards{grid-template-columns:repeat(2, minmax(0,1fr)); gap:20px}
-  .pr-card{padding:24px 28px 26px}
-  .pr-card h4{font-size:22px}
-}
-
-
-/* 02 の続き：好きなゲーム体験。左にスクショのモザイク（6 段、横に流す。タイルは同じ比率で大きさ 3 つ）、右に解説。--fc は選んだ 1 本の色。
-   背景は選んだ 1 本の色のにじみ、画像があればそれをぼかして暗くした物 */
-.p-fav{background:var(--black)}
-.p-fav .bg{background:radial-gradient(ellipse 55% 60% at 30% 55%, color-mix(in srgb, var(--fc, #7DB8D1) 16%, transparent), transparent 70%), var(--black)}
-.p-fav .bg::before{content:""; position:absolute; inset:-60px; background:var(--shot, none) center / cover no-repeat; filter:blur(28px) saturate(1.2) brightness(.5); transform:scale(1.06); opacity:0; transition:opacity .4s}
-.p-fav.has-shot .bg::before{opacity:1}
-.fav-head{margin-bottom:22px}
-.fav-grid{--sh:min(240px, calc(64vw / var(--z,1))); --ar:1.7778; display:grid; grid-template-columns:minmax(0,1fr); gap:18px}
-.fav-left{min-width:0}
-.fav-strip{height:var(--sh); overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; scrollbar-width:none; border-radius:4px; cursor:grab; user-select:none; -webkit-user-select:none}
-.fav-strip::-webkit-scrollbar{display:none}
-.fav-strip.dragging{cursor:grabbing}
-.fav-tiles{list-style:none; margin:0; padding:0; height:100%; width:max-content; display:grid; grid-template-rows:repeat(6, minmax(0,1fr)); grid-auto-columns:calc((var(--sh) - 20px) / 6 * var(--ar)); gap:4px}  /* 6 段。1 マス＝16:9（タイルは 2×2・3×3・4×4 マスなので、どれも同じ比率） */
-.fav-tiles > li{position:relative; min-width:0; min-height:0}
-.fav-tile{position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; border-radius:3px; overflow:hidden; cursor:inherit; color:var(--night-ink); background:linear-gradient(135deg, color-mix(in srgb, var(--fc) 40%, #0B1015), color-mix(in srgb, var(--fc) 12%, #0B1015))}
-.fav-tile img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s ease; -webkit-user-drag:none}
-.fav-tile:hover img{transform:scale(1.04)}
-.fav-ph{position:absolute; inset:0; display:grid; place-items:center; font-family:var(--f-label); font-weight:500; font-size:12px; letter-spacing:.18em; color:rgba(227,233,238,.38)}
-.fav-tag{position:absolute; top:8px; right:8px; z-index:1; padding:0 10px; border:1px solid rgba(255,255,255,.8); background:rgba(8,10,13,.3); color:#fff; font-family:var(--f-label); font-weight:500; font-size:12px; letter-spacing:.1em; line-height:1.7}
-.fav-tile::after{content:""; position:absolute; inset:0; border:2px solid transparent; border-radius:3px; pointer-events:none; transition:border-color .2s, background-color .2s}
-.fav-tile:hover::after{background-color:rgba(255,255,255,.06)}
-.fav-tile[aria-pressed="true"]::after{border-color:#fff}
-.fav-tile[aria-pressed="true"] .fav-tag{background:#fff; color:var(--night)}
-.fav-tile:focus-visible{outline-offset:-5px}
-.fav-ctrl{display:flex; align-items:center; gap:10px; margin-top:12px}
-.fav-arrow{flex:none; width:40px; height:40px; display:grid; place-items:center; border:1px solid var(--night-line); border-radius:50%; background:rgba(255,255,255,.04); color:var(--night-ink); cursor:pointer}
-.fav-arrow svg{width:18px; height:18px}
-.fav-hint{margin-left:6px; font-size:12.5px; color:var(--night-muted)}
-.fav-hint .sp{display:none}
-@media (max-width:860px){ .fav-hint .pc{display:none} .fav-hint .sp{display:inline} }
-.fav-detail{min-width:0; background:rgba(13,22,32,.72); border:1px solid var(--night-line); border-top:3px solid var(--fc, var(--accent-hi)); border-radius:4px; padding:18px 22px 20px}
-.fav-no{font-family:var(--f-mono); font-size:12.5px; letter-spacing:.08em; color:var(--night-muted)}
-.fav-title{font-family:var(--f-display); font-weight:800; font-size:24px; line-height:1.4; letter-spacing:.04em; margin-top:6px}
-.fav-scene{margin-top:4px; font-size:14px; color:#C9D3DA}
-.fav-tags{list-style:none; margin:12px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px}
-.fav-tags li{font-size:12px; line-height:1.7; padding:0 10px; border:1px solid var(--fc); border-radius:999px; color:var(--fc)}
-.fav-dl{margin:14px 0 0}
-.fav-dl div{padding:10px 0; border-top:1px solid var(--night-line)}
-.fav-dl dt{font-size:12.5px; font-weight:700; letter-spacing:.06em; color:var(--fc)}
-.fav-dl dd{margin:2px 0 0; font-size:14.5px; line-height:1.85; color:#D5DCE1}
-.fav-credit{margin-top:10px; font-family:var(--f-mono); font-size:11.5px; color:var(--night-muted)}
-/* PC（基本の指定より後ろに置く）：横幅いっぱい、左にモザイク 1.55 : 右に解説 1。高さ 760 で 1 枚に収まる */
-@media (min-width:1024px){
-  .p-fav .wrap{max-width:none; padding-left:max(24px, calc(3.5vw / var(--z,1))); padding-right:max(24px, calc(3.5vw / var(--z,1)))}
-  .p-fav{padding-top:calc(env(safe-area-inset-top, 0px) + var(--bar) + 24px); padding-bottom:32px}
-  .fav-grid{--sh:clamp(300px, calc(calc(100vh / var(--z,1)) - 300px), 600px); grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:0 clamp(28px, calc(3vw / var(--z,1)), 56px); align-items:start}
-  .fav-detail{min-height:var(--sh); padding:24px 28px}
-  .fav-title{font-size:30px}
-  .fav-scene{font-size:15.5px}
-  .fav-dl dt{font-size:13.5px}
-  .fav-dl dd{font-size:15.5px}
-}
-
-/* 04 連絡先（波紋） */
-.p-contact{background:var(--accent); color:#F2F7FA; flex-direction:column; justify-content:center; align-items:stretch}
-.p-contact .bg{background:repeating-radial-gradient(circle at 82% 72%, transparent 0 46px, rgba(255,255,255,.07) 46px 47px)}
-.p-contact .eyebrow{color:#BFE0EE}
-.contact{margin:0; max-width:720px}
-.c-row{display:grid; grid-template-columns:7em minmax(0,1fr) auto; align-items:center; gap:8px 20px; padding:14px 0; border-top:1px solid rgba(255,255,255,.25)}
-.c-row:last-child{border-bottom:1px solid rgba(255,255,255,.25)}
-.c-row dt{font-size:13px; color:#BFE0EE}
-.c-row dd{margin:0; min-width:0; overflow-wrap:anywhere; font-family:var(--f-mono); font-size:14px}
-/* 番号やアドレスを iPhone が勝手にリンクにしても、押して何も起きないように */
-.c-row dd a[x-apple-data-detectors], .c-row dd a[href^="tel:"], .c-row dd a[href^="mailto:"]{color:inherit !important; text-decoration:none !important; pointer-events:none}
-.copy{font-size:12px; padding:3px 12px; border-radius:3px; border:1px solid rgba(255,255,255,.45); background:transparent; color:#F2F7FA; cursor:pointer}
-.copy:disabled{opacity:.4; cursor:default}
-.foot{position:absolute; left:0; right:0; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); width:100%; max-width:1160px; margin:0 auto; padding:0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px; font-size:12px; color:#BFE0EE}  /* 連絡先の節の一番下（名前は左下、最終更新は右下） */
-.foot time{font-family:var(--f-mono)}
-
-/* ---------- スマホ ---------- */
-@media (max-width:860px){
-  :root{--bar:56px}
-  .nav{display:none}
-  .menu-btn{
-    display:grid; place-items:center; width:44px; height:44px; margin-left:-8px;
-    background:transparent; border:0; color:var(--bar-ink); cursor:pointer;
-  }
-  .menu-btn svg{width:24px; height:24px}
-  .logo .who{font-size:15px}
-  .panel{padding-top:calc(env(safe-area-inset-top, 0px) + var(--bar) + 32px); padding-bottom:48px}
-  .head{margin-bottom:26px}
-}
-@media (max-width:480px){
-  .c-row{grid-template-columns:minmax(0,1fr) auto}
-  .c-row dt{grid-column:1 / -1}
-  .cards{grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px}
-  .card{grid-template-columns:28px minmax(0,1fr); column-gap:10px; padding:10px 10px}
-  .card .ic{width:28px; height:28px}
-  .card .ic svg{width:24px; height:24px}
-  .card .nm{font-size:14px}
-}
-@media (prefers-reduced-motion: reduce){
-  html{scroll-behavior:auto}
-  .drawer,.scrim{transition:none}
-}
-</style>
+<link rel="stylesheet" href="assets/site.css?v=1">
+<link rel="stylesheet" href="assets/top.css?v=1">
 </head>
 <body>
-<header class="bar">
-  <div class="wrap bar-in">
-    <button type="button" class="menu-btn" id="menu-btn" aria-label="メニューを開く" aria-expanded="false" aria-controls="drawer">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-    </button>
-    <a class="logo" href="#top" data-go="top" aria-label="Hiroto Takeuchi Portfolio（ホームへ）">
-      <span class="logo-disc" aria-hidden="true"></span>
-      <span class="logo-t"><span class="who">HIROTO TAKEUCHI</span><span class="mark">Portfolio</span></span>
-    </a>
-    <nav class="nav" aria-label="ページの中身">
-      <a href="#top" data-go="top"><span class="ja">ホーム</span></a>
-      <a href="#profile" data-go="profile"><span class="ja">プロフィール</span></a>
-      <a href="#works" data-go="works"><span class="ja">作品</span></a>
-      <a href="#contact" data-go="contact"><span class="ja">連絡先</span></a>
-    </nav>
-    <button type="button" class="sfx" aria-pressed="false" aria-label="操作の音"><svg class="sfx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="sfx-w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="sfx-x" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sfx-l">SOUND OFF</span></button>
-  </div>
-</header>
+<canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
+<canvas id="fogCanvas" class="scene-layer" aria-hidden="true"></canvas>
+<canvas id="dropCanvas" class="scene-layer" aria-hidden="true"></canvas>
+<div id="onScreenMarker" aria-hidden="true"></div>
 
-<div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-label="メニュー" aria-hidden="true" inert>
-  <button type="button" class="close-btn" id="close-btn" aria-label="メニューを閉じる">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
-  </button>
-  <ul>
-    <li><a href="#top" data-go="top">ホーム</a></li>
-    <li><a href="#profile" data-go="profile">プロフィール</a></li>
-    <li><a href="#works" data-go="works">作品</a></li>
-    <li><a href="#contact" data-go="contact">連絡先</a></li>
-  </ul>
-</aside>
-
-<main>
-  <!-- 01 ホーム：見出しと名前 -->
-  <section class="panel p-top" id="top" aria-label="ホーム">
-    <div class="bg"></div>
-    <div class="wrap">
-      <div class="hero">
-        <h1><span class="ln">ゲームに沿った</span><span class="ln">アプローチを</span><span class="ln">形作る。</span></h1>
-        <div class="hero-name">
-          <p class="nm"><span class="jp">竹内 寛登</span><span class="en">Hiroto Takeuchi</span></p>
-          <p class="role">ゲームエンジニア・サウンドプログラマー志望<span class="sep"> ／ </span><span class="nb">2028年3月卒業予定</span></p>
-        </div>
-      </div>
+<div class="page">
+  <header class="top-bar">
+    <div class="wrap top-bar-inner">
+      <a class="bar-name" href="#hero">竹内 寛登</a>
+      <nav aria-label="ページ内の行き先">
+        <ul class="bar-links">
+          <li><a href="#works" data-section="works">作品</a></li>
+          <li><a href="#profile" data-section="profile">プロフィール</a></li>
+          <li><a href="#contact" data-section="contact">連絡先</a></li>
+        </ul>
+      </nav>
     </div>
-    <a class="cue" href="#profile" data-go="profile">SCROLL</a>
-  </section>
+  </header>
 
-  <!-- 02 プロフィール -->
-  <section class="panel dark p-profile" id="profile" aria-labelledby="h-profile">
-    <div class="bg"></div>
-    <div class="wrap">
-      <div class="head">
-        <h2 id="h-profile">プロフィール</h2>
+  <main>
+    <section class="hero" id="hero" aria-labelledby="heroName">
+      <div class="wrap">
+        <div class="note hero-note">
+          <p class="hero-role">ゲームエンジニア・サウンドプログラマー志望</p>
+          <h1 class="hero-name" id="heroName">竹内 寛登</h1>
+          <p class="hero-reading">たけうち ひろと　<span lang="en">Hiroto Takeuchi</span></p>
+          <p class="hero-catch">ゲームに沿ったアプローチを形作る。</p>
+          <p class="hero-school">HAL大阪 ゲーム4年制学科・ゲーム制作コース　<span class="hero-grad">2028年3月卒業予定</span></p>
+        </div>
+        <p class="note hero-hint"><span class="hint-mouse">なぞると拭けます</span><span class="hint-touch">長押ししてなぞると拭けます</span></p>
       </div>
-      <div class="who-block">
-        <div class="photos">
-          <img class="ph-bass" src="img/photo-bass.jpg" width="640" height="800" alt="ベースを持った写真">
-          <img class="ph-kyudo" src="img/photo-kyudo.jpg" width="600" height="1220" alt="弓道の大会で弓を引いている写真">
+      <a class="note note-chip scroll-cue" href="#works" aria-label="作品へ"><span class="scroll-line" aria-hidden="true"></span></a>
+    </section>
+
+    <section class="works" id="works" aria-labelledby="worksTitle">
+      <div class="wrap">
+        <h2 class="note section-title" id="worksTitle">作品</h2>
+        <section class="work-group" aria-labelledby="group-solo">
+          <h3 class="note sub-title" id="group-solo">個人制作</h3>
+          <ol class="work-rows">
+            <li class="work-row has-work-color" style="--work-color:#7DB8D1">
+              <p class="note note-chip row-number">01</p>
+              <figure class="window row-jacket"><img src="img/works/idreal.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>3年次</li><li>音響エンジン</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/idreal.html">IdReal</a></h4>
+                <p class="row-summary">音でのプレイヤーのフィードバックを向上させる為に遮蔽や空間、での表現などの実装を１から行い作るゲームに沿ったサウンド表現を目指して作成</p>
+              </div>
+            </li>
+            <li class="work-row has-work-color" style="--work-color:#E58A5E">
+              <p class="note note-chip row-number">02</p>
+              <figure class="window row-jacket"><img src="img/works/horror.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>3年次</li><li>探索型ホラー</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/horror.html">探索型ホラーゲーム</a></h4>
+                <p class="row-summary">自作のサウンドシステムを用いてジャンプスケアではなく音で少しでも空気感を味わえるようにEnemyの動作やUnreal環境でのライティングの見せ方を調整、また動線と作品意図がわかりやすいような見せ方に挑戦</p>
+              </div>
+            </li>
+            <li class="work-row has-work-color" style="--work-color:#E3C26B">
+              <p class="note note-chip row-number">03</p>
+              <figure class="window row-jacket"><img src="img/works/soundmarker.jpg?v=4" width="1400" height="789" alt="" loading="lazy" decoding="async" draggable="false"></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>3年次</li><li>アニメーション・サウンド検証ツール</li></ul><h4 class="row-title"><a class="row-link" href="works/soundmarker.html">SoundMarker</a></h4>
+                <p class="row-summary">サウンドデザイナーさんとのチーム制作で経験した、実装して検証するまでの時間や、実装後の手戻りを減らすために、サウンドデザイナーさんと話し合って制作した検証ツール。</p>
+              </div>
+            </li>
+<!-- DEV-ONLY: Neiro（確認用だけ） -->
+            <li class="work-row has-work-color" style="--work-color:#B5C96A">
+              <p class="note note-chip row-number">04</p>
+              <figure class="window row-jacket"><span class="window-empty">IMAGE<br>準備中</span></figure>
+              <div class="note row-text">
+                <h4 class="row-title"><a class="row-link" href="works/neiro.html">Neiro</a></h4>
+                <p class="row-summary">サウンド実装・調整の工数を減らすために、サウンドアセットを管理しイベント単位で扱うオーサリングツールと、XAudio2を使ったランタイムライブラリ側でのObjectベースのサウンド再生処理を作成</p>
+              </div>
+            </li>
+<!-- /DEV-ONLY -->
+          </ol>
+        </section>
+        <section class="work-group" aria-labelledby="group-team">
+          <h3 class="note sub-title" id="group-team">チーム制作</h3>
+          <ol class="work-rows">
+            <li class="work-row has-work-color" style="--work-color:#A595E0">
+              <p class="note note-chip row-number"><!-- DEV-ONLY: 確認用の番号 -->05<!-- /DEV-ONLY --><!-- PUB: 04 --></p>
+              <figure class="window row-jacket"><img src="img/works/osumitsuki.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>3年次</li><li>3Dアクションゲーム</li></ul><h4 class="row-title"><a class="row-link" href="works/osumitsuki.html">御墨付</a></h4>
+                <p class="row-summary">プレイヤー制御ということでフィールドやエネミー等他の担当箇所からでも扱いやすいデータ構造と設計<br>またチームでの話し合いやサウンドデザイナーさんへの仕様書制作時にリファレンスやメモを通じた全体での方向性の共有</p>
+              </div>
+            </li>
+            <li class="work-row has-work-color" style="--work-color:#8FC7A0">
+              <p class="note note-chip row-number"><!-- DEV-ONLY: 確認用の番号 -->06<!-- /DEV-ONLY --><!-- PUB: 05 --></p>
+              <figure class="window row-jacket"><img src="img/works/ribbond.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>2年次</li><li>2D横スクロールワイヤーアクション</li></ul><h4 class="row-title"><a class="row-link" href="works/ribbond.html">RibBond</a></h4>
+                <p class="row-summary">全体フレームワークの作成でみんなが触りやすい、あとから機能の修正、追加のしやすい設計を勉強、実装。<br>デザイナーさんの成果物を高画質のまま取り込むために分割ロードなどの制御に挑戦</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+<!-- DEV-ONLY: coop（確認用だけ） -->
+        <section class="work-group" aria-labelledby="group-coop">
+          <h3 class="note sub-title" id="group-coop">作品協力</h3>
+          <ol class="work-rows">
+            <li class="work-row has-work-color" style="--work-color:#E08AA8">
+              <p class="note note-chip row-number">07</p>
+              <figure class="window row-jacket"><span class="window-empty">IMAGE<br>準備中</span></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>3年次</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/friend-1.html">友人作品#1</a></h4>
+                <p class="row-summary"><span class="todo">準備中</span></p>
+              </div>
+            </li>
+            <li class="work-row has-work-color" style="--work-color:#6CC4C0">
+              <p class="note note-chip row-number">08</p>
+              <figure class="window row-jacket"><span class="window-empty">IMAGE<br>準備中</span></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>3年次</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/friend-2.html">友人作品#2</a></h4>
+                <p class="row-summary"><span class="todo">準備中</span></p>
+              </div>
+            </li>
+          </ol>
+        </section>
+<!-- /DEV-ONLY -->
+      </div>
+    </section>
+
+    <section class="profile" id="profile" aria-labelledby="profileTitle">
+      <div class="wrap">
+        <h2 class="note section-title" id="profileTitle">プロフィール</h2>
+        <div class="profile-top">
+          <div class="note profile-card">
+            <p class="profile-name"><ruby>竹内<rt>たけうち</rt></ruby><ruby>寛登<rt>ひろと</rt></ruby></p>
+            <dl class="table-list">
+              <div><dt>所属</dt><dd>HAL大阪 ゲーム4年制学科・<wbr>ゲーム制作コース</dd></div>
+              <div><dt>志望</dt><dd>ゲームエンジニア・<wbr>サウンドプログラマー</dd></div>
+              <div><dt>卒業予定</dt><dd>2028年3月 卒業予定</dd></div>
+              <div><dt>趣味</dt><dd>楽器、運動、音楽鑑賞</dd></div>
+            </dl>
+          </div>
+          <div class="profile-photos">
+            <div class="photo-row">
+              <figure class="window"><img src="img/photo-bass.jpg" width="640" height="800" alt="ベースを持った写真" decoding="async" draggable="false"></figure>
+              <figure class="window"><img src="img/photo-kyudo.jpg" width="600" height="1220" alt="弓道の大会で弓を引いている写真" decoding="async" draggable="false"></figure>
+            </div>
+          </div>
         </div>
-        <div class="who-text">
-          <p class="name"><ruby>竹内<rt>たけうち</rt></ruby><ruby>寛登<rt>ひろと</rt></ruby></p>
-          <dl class="facts">
-            <dt>所属</dt><dd>HAL大阪 ゲーム4年制学科・<wbr>ゲーム制作コース</dd>
-            <dt>志望</dt><dd>ゲームエンジニア・<wbr>サウンドプログラマー</dd>
-            <dt>卒業予定</dt><dd>2028年3月 卒業予定</dd>
-            <dt>趣味</dt><dd>楽器、運動、音楽鑑賞</dd>
-          </dl>
+        <section class="pr-block" id="pr-self" aria-labelledby="prTitle">
+          <h3 class="note sub-title" id="prTitle">自己PR</h3>
+          <div class="card-pair">
+            <article class="note pr-card">
+              <p class="pr-label">強み</p>
+              <h4 class="pr-catch">知らないことは、<wbr>まず調べてみる</h4>
+              <p class="pr-text">昔から細かな物事への好奇心が強く、「少しでも知ってみたい」「知らないことをなくしたい」と考えてきました。自分が興味を持つ分野はもちろん、それ以外でも少しでも気になったこと、興味のある物事に関わっていそうなことは、まず調べる事から始めるようにしています。</p>
+              <p class="pr-text">就職作品でも、授業ではサウンドを学ぶ機会がほとんどなかったため、必要なことはすべて自力で調べました。授業で学んだグラフィックスの分野も「ここはサウンドに応用できるのではないか？」と考え、<mark>気になったことは一度調べてみる</mark>、を大事にしています。</p>
+            </article>
+            <article class="note pr-card">
+              <p class="pr-label">考え方</p>
+              <h4 class="pr-catch">作りたい体験の仕組みを、<wbr>とことん深掘りする</h4>
+              <p class="pr-text">これまでのチーム制作や、就職作品のサウンド表現でも、まず「どんな体験を作りたいか」を、自身の過去の体験や、どういった聞こえ方にしたいかをリファレンスとして具体的にし、チーム間でメンバーと共有したり作品のコンセプトとして置いたりすることで、どういった体験が作りたいのかの方向性をぶれずに作っていけるように考えていました。</p>
+              <p class="pr-text">そこから、どうすればその体験を作れるのか、どうすれば<mark>自分が好き・面白いと思う体験を、みんなにも感じてもらえるのか</mark>を考え、仕組みに落として実装しています。</p>
+            </article>
+          </div>
+        </section>
+        <div class="card-pair talk-pair">
+          <section class="talk-block" id="pr-why" aria-labelledby="whyTitle">
+            <h3 class="note sub-title" id="whyTitle">なぜサウンドプログラマー？</h3>
+            <div class="note talk-card">
+              <p class="talk-catch">好きな音と<wbr>ゲームをつなぐ</p>
+              <p class="talk-text">昔からゲームが好きで、楽器や音楽、周りの環境音など、音に関するものも好きでした。ゲーム制作を学ぶ中や、普段ゲームを遊ぶ中で、面白いゲームや体験を作るサウンドでのアプローチに興味を持つようになりました。そこで、学んだゲーム制作の経験を活かし、デザイナーさんの表現したいものを最大限に引き出す、サウンドプログラマーという職にあこがれを持ちました。</p>
+            </div>
+          </section>
+          <section class="talk-block" aria-labelledby="wantTitle">
+            <h3 class="note sub-title" id="wantTitle">どんなものが作りたい？</h3>
+            <div class="note talk-card">
+              <p class="talk-catch">ゲームの体験を支える、<wbr>音の環境</p>
+              <p class="talk-text">ゲームで作りたい体験をサポートする、音の環境を作りたいと考えています。体験を向上させる音の鳴らし方の決まりや調整、デザイナーさんの作品をどうすればよりよく見せられるか。音の観点から、ゲーム全体のクオリティをサポートできるものを作っていきたいと考えています。</p>
+            </div>
+          </section>
+        </div>
+        <section class="skills-block" aria-labelledby="skillsTitle">
+          <h3 class="note sub-title" id="skillsTitle">スキル</h3>
+          <div class="note skills-note">
+            <div class="skill-group">
+              <p class="skill-group-name">ゲームエンジン</p>
+              <ul class="skill-chips">
+                  <li class="skill-chip" style="--c:#D5DCE1"><span class="skill-name"><span class="skill-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12.9288 4.2939 3.7997 2.1929c.1366.077.1415.2905 0 .3675l-4.515 2.6076a.4192.4192 0 0 1-.4246 0L7.274 6.8543c-.139-.0745-.1415-.293 0-.3675l3.7972-2.193V0L1.3758 5.5977V16.793l3.7177-2.1456v-4.3858c-.0025-.1565.1813-.2682.318-.1838l4.5148 2.6076a.4252.4252 0 0 1 .2136.3676v5.2127c.0025.1565-.1813.2682-.3179.1838l-3.7996-2.1929-3.7178 2.1457L12 24l9.6954-5.5977-3.7178-2.1457-3.7996 2.1929c-.1341.082-.3229-.0248-.3179-.1838V13.053c0-.1565.087-.2956.2136-.3676l4.5149-2.6076c.134-.082.3228.0224.3179.1838v4.3858l3.7177 2.1456V5.5977L12.9288 0Z"/></svg></span>Unity</span><span class="skill-years">3年</span></li>
+                  <li class="skill-chip" style="--c:#D5DCE1"><span class="skill-name"><span class="skill-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0a12 12 0 1012 12A12 12 0 0012 0zm0 23.52A11.52 11.52 0 1123.52 12 11.52 11.52 0 0112 23.52zm7.13-9.791c-.206.997-1.126 3.557-4.06 4.942l-1.179-1.325-1.988 2a7.338 7.338 0 01-5.804-2.978 2.859 2.859 0 00.65.123c.326.006.678-.114.678-.66v-5.394a.89.89 0 00-1.116-.89c-.92.212-1.656 2.509-1.656 2.509a7.304 7.304 0 012.528-5.597 7.408 7.408 0 013.73-1.721c-1.006.573-1.57 1.507-1.57 2.29 0 1.262.76 1.109.984.923v7.28a1.157 1.157 0 00.148.256 1.075 1.075 0 00.88.445c.76 0 1.747-.868 1.747-.868V9.172c0-.6-.452-1.324-.905-1.572 0 0 .838-.149 1.484.346a5.537 5.537 0 01.387-.425c1.508-1.48 2.929-1.902 4.112-2.112 0 0-2.151 1.69-2.151 3.96 0 1.687.043 5.801.043 5.801.799.771 1.986-.342 3.059-1.441Z"/></svg></span>Unreal Engine</span><span class="skill-years">2年</span></li>
+                  <li class="skill-chip" style="--c:#A595E0"><span class="skill-name"><span class="skill-icon is-text" aria-hidden="true">DX</span>DXライブラリ</span><span class="skill-years">2年</span></li>
+                  <li class="skill-chip" style="--c:#6FA3C2"><span class="skill-name"><span class="skill-icon is-text" aria-hidden="true">GL</span>OpenGL</span><span class="skill-years">1年</span></li>
+              </ul>
+            </div>
+            <div class="skill-group">
+              <p class="skill-group-name">言語</p>
+              <ul class="skill-chips">
+                  <li class="skill-chip" style="--c:#5FA8E3"><span class="skill-name"><span class="skill-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z"/></svg></span>C++</span><span class="skill-years">3年</span></li>
+                  <li class="skill-chip" style="--c:#C882C3"><span class="skill-name"><span class="skill-icon is-text" aria-hidden="true">C#</span>C#</span><span class="skill-years">3年</span></li>
+              </ul>
+            </div>
+            <div class="skill-group">
+              <p class="skill-group-name">サウンド</p>
+              <ul class="skill-chips">
+                  <li class="skill-chip" style="--c:#4FA8F0"><span class="skill-name"><span class="skill-icon is-text" aria-hidden="true">Ww</span>Wwise</span><span class="skill-years">2年</span></li>
+              </ul>
+            </div>
+            <div class="skill-group">
+              <p class="skill-group-name">開発環境</p>
+              <ul class="skill-chips">
+                  <li class="skill-chip" style="--c:#A884DD"><span class="skill-name"><span class="skill-icon is-text" aria-hidden="true">VS</span>Visual Studio</span></li>
+                  <li class="skill-chip" style="--c:#F05032"><span class="skill-name"><span class="skill-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z"/></svg></span>Git</span></li>
+                  <li class="skill-chip" style="--c:#D5DCE1"><span class="skill-name"><span class="skill-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>GitHub</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+        <div class="card-pair data-pair">
+          <section class="data-block" aria-labelledby="licenseTitle">
+            <h3 class="note sub-title" id="licenseTitle">資格</h3>
+            <div class="note data-note">
+              <ul class="data-rows">
+                <li><span class="data-small license-kind" style="--c:#7DB8D1">情報</span><span>基本情報技術者試験</span></li>
+                <li><span class="data-small license-kind" style="--c:#7DB8D1">情報</span><span>J検 情報処理 2級</span></li>
+                <li><span class="data-small license-kind" style="--c:#4FA8F0">サウンド</span><span>Wwise-101</span></li>
+                <li><span class="data-small license-kind" style="--c:#E58A5E">武道</span><span>弓道 二段</span></li>
+                <li><span class="data-small license-kind" style="--c:#E58A5E">武道</span><span>柔道 初段</span></li>
+              </ul>
+            </div>
+          </section>
+          <section class="data-block" aria-labelledby="awardTitle">
+            <h3 class="note sub-title" id="awardTitle">受賞記録</h3>
+            <div class="note data-note">
+              <ul class="data-rows award-rows">
+                <li><span class="data-small">2024</span><span>2Dゲーム学内コンペ</span><span class="award-result">技術力賞</span></li>
+                <li><span class="data-small">2024</span><span>HAL大阪 HAL・EVENT・WEEK</span><span class="award-result">技術賞</span></li>
+                <li><span class="data-small"></span><span>第74回 滋賀県民体育大会 弓道 男子個人</span><span class="award-result">優勝</span></li>
+                <li><span class="data-small"></span><span>第75回 滋賀県民体育大会 弓道 男子個人</span><span class="award-result">2位</span></li>
+              </ul>
+            </div>
+          </section>
         </div>
       </div>
-      <div class="pf-cols">
-        <div class="pf-pr">
-          <div class="block" id="pr-self">
-            <h3 class="bh">自己PR</h3>
-            <div class="pr-cards">
-              <article class="pr-card">
-                <p class="pr-lab">強み</p>
-                <h4>知らないことは、<wbr>まず調べてみる</h4>
-                <p>昔から細かな物事への好奇心が強く、「少しでも知ってみたい」「知らないことをなくしたい」と考えてきました。自分が興味を持つ分野はもちろん、それ以外でも少しでも気になったこと、興味のある物事に関わっていそうなことは、まず調べる事から始めるようにしています。</p>
-                <p>就職作品でも、授業ではサウンドを学ぶ機会がほとんどなかったため、必要なことはすべて自力で調べました。授業で学んだグラフィックスの分野も「ここはサウンドに応用できるのではないか？」と考え、<mark>気になったことは一度調べてみる</mark>、を大事にしています。</p>
-              </article>
-              <article class="pr-card">
-                <p class="pr-lab">考え方</p>
-                <h4>作りたい体験の仕組みを、<wbr>とことん深掘りする</h4>
-                <p>これまでのチーム制作や、就職作品のサウンド表現でも、まず「どんな体験を作りたいか」を、自身の過去の体験や、どういった聞こえ方にしたいかをリファレンスとして具体的にし、チーム間でメンバーと共有したり作品のコンセプトとして置いたりすることで、どういった体験が作りたいのかの方向性をぶれずに作っていけるように考えていました。</p>
-                <p>そこから、どうすればその体験を作れるのか、どうすれば<mark>自分が好き・面白いと思う体験を、みんなにも感じてもらえるのか</mark>を考え、仕組みに落として実装しています。</p>
-              </article>
-            </div>
-          </div>
-        </div>
-        <!-- なぜサウンドプログラマー？（本人の文）。PC は隣の「どんなものが作りたい？」と左右に -->
-        <div class="pf-why">
-          <div class="block" id="pr-why">
-            <h3 class="bh">なぜサウンドプログラマー？</h3>
-            <div class="pr-box why-box">
-              <p class="pr-catch">好きな音と<wbr>ゲームをつなぐ</p>
-              <p>昔からゲームが好きで、楽器や音楽、周りの環境音など、音に関するものも好きでした。ゲーム制作を学ぶ中や、普段ゲームを遊ぶ中で、面白いゲームや体験を作るサウンドでのアプローチに興味を持つようになりました。そこで、学んだゲーム制作の経験を活かし、デザイナーさんの表現したいものを最大限に引き出す、サウンドプログラマーという職にあこがれを持ちました。</p>
-            </div>
-          </div>
-        </div>
-        <div class="pf-about">
-          <div class="block">
-            <h3 class="bh">どんなものが作りたい？</h3>
-            <div class="pr-box about-box">
-              <p class="pr-catch">ゲームの体験を支える、<wbr>音の環境</p>
-              <p>ゲームで作りたい体験をサポートする、音の環境を作りたいと考えています。体験を向上させる音の鳴らし方の決まりや調整、デザイナーさんの作品をどうすればよりよく見せられるか。音の観点から、ゲーム全体のクオリティをサポートできるものを作っていきたいと考えています。</p>
-            </div>
-          </div>
-        </div>
-        <div class="pf-skill">
-          <div class="block">
-            <h3 class="bh">スキル</h3>
-            <div class="sk-groups">
-            <div class="sk-group">
-              <p class="sg">ゲームエンジン</p>
-              <ul class="cards">
-                <li class="card" style="--c:#D5DCE1"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12.9288 4.2939 3.7997 2.1929c.1366.077.1415.2905 0 .3675l-4.515 2.6076a.4192.4192 0 0 1-.4246 0L7.274 6.8543c-.139-.0745-.1415-.293 0-.3675l3.7972-2.193V0L1.3758 5.5977V16.793l3.7177-2.1456v-4.3858c-.0025-.1565.1813-.2682.318-.1838l4.5148 2.6076a.4252.4252 0 0 1 .2136.3676v5.2127c.0025.1565-.1813.2682-.3179.1838l-3.7996-2.1929-3.7178 2.1457L12 24l9.6954-5.5977-3.7178-2.1457-3.7996 2.1929c-.1341.082-.3229-.0248-.3179-.1838V13.053c0-.1565.087-.2956.2136-.3676l4.5149-2.6076c.134-.082.3228.0224.3179.1838v4.3858l3.7177 2.1456V5.5977L12.9288 0Z"/></svg></span><span class="nm">Unity</span><span class="yr">3年</span></li>
-                <li class="card" style="--c:#D5DCE1"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0a12 12 0 1012 12A12 12 0 0012 0zm0 23.52A11.52 11.52 0 1123.52 12 11.52 11.52 0 0112 23.52zm7.13-9.791c-.206.997-1.126 3.557-4.06 4.942l-1.179-1.325-1.988 2a7.338 7.338 0 01-5.804-2.978 2.859 2.859 0 00.65.123c.326.006.678-.114.678-.66v-5.394a.89.89 0 00-1.116-.89c-.92.212-1.656 2.509-1.656 2.509a7.304 7.304 0 012.528-5.597 7.408 7.408 0 013.73-1.721c-1.006.573-1.57 1.507-1.57 2.29 0 1.262.76 1.109.984.923v7.28a1.157 1.157 0 00.148.256 1.075 1.075 0 00.88.445c.76 0 1.747-.868 1.747-.868V9.172c0-.6-.452-1.324-.905-1.572 0 0 .838-.149 1.484.346a5.537 5.537 0 01.387-.425c1.508-1.48 2.929-1.902 4.112-2.112 0 0-2.151 1.69-2.151 3.96 0 1.687.043 5.801.043 5.801.799.771 1.986-.342 3.059-1.441Z"/></svg></span><span class="nm">Unreal Engine</span><span class="yr">2年</span></li>
-                <li class="card" style="--c:#A595E0"><span class="ic txt" aria-hidden="true">DX</span><span class="nm">DXライブラリ</span><span class="yr">2年</span></li>
-                <li class="card" style="--c:#6FA3C2"><span class="ic txt" aria-hidden="true">GL</span><span class="nm">OpenGL</span><span class="yr">1年</span></li>
-              </ul>
-            </div>
-            <div class="sk-group">
-              <p class="sg">言語</p>
-              <ul class="cards">
-                <li class="card" style="--c:#5FA8E3"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z"/></svg></span><span class="nm">C++</span><span class="yr">3年</span></li>
-                <li class="card" style="--c:#C882C3"><span class="ic txt" aria-hidden="true">C#</span><span class="nm">C#</span><span class="yr">3年</span></li>
-              </ul>
-            </div>
-            <div class="sk-group">
-              <p class="sg">サウンド</p>
-              <ul class="cards">
-                <li class="card" style="--c:#4FA8F0"><span class="ic txt" aria-hidden="true">Ww</span><span class="nm">Wwise</span><span class="yr">2年</span></li>
-              </ul>
-            </div>
-            <div class="sk-group">
-              <p class="sg">開発環境</p>
-              <ul class="cards">
-                <li class="card noyr" style="--c:#A884DD"><span class="ic txt" aria-hidden="true">VS</span><span class="nm">Visual Studio</span></li>
-                <li class="card noyr" style="--c:#F05032"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z"/></svg></span><span class="nm">Git</span></li>
-                <li class="card noyr" style="--c:#D5DCE1"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span><span class="nm">GitHub</span></li>
-              </ul>
-            </div>
-            </div>
-          </div>
-        </div>
-        <div class="pf-lic">
-          <div class="block">
-            <h3 class="bh">資格</h3>
-            <div class="lic-box">
-              <ul class="lic">
-                <li><span class="lk" style="--c:#7DB8D1">情報</span><span class="ln">基本情報技術者試験</span></li>
-                <li><span class="lk" style="--c:#7DB8D1">情報</span><span class="ln">J検 情報処理 2級</span></li>
-                <li><span class="lk" style="--c:#4FA8F0">サウンド</span><span class="ln">Wwise-101</span></li>
-                <li><span class="lk" style="--c:#E58A5E">武道</span><span class="ln">弓道 二段</span></li>
-                <li><span class="lk" style="--c:#E58A5E">武道</span><span class="ln">柔道 初段</span></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div class="pf-aw">
-          <div class="block">
-            <h3 class="bh">受賞記録</h3>
-            <div class="lic-box">
-              <ul class="lic aw">
-                <li><span class="ay">2024</span><span class="ln">2Dゲーム学内コンペ</span><span class="ap">技術力賞</span></li>
-                <li><span class="ay">2024</span><span class="ln">HAL大阪 HAL・EVENT・WEEK</span><span class="ap">技術賞</span></li>
-                <li><span class="ay"></span><span class="ln">第74回 滋賀県民体育大会 弓道 男子個人</span><span class="ap">優勝</span></li>
-                <li><span class="ay"></span><span class="ln">第75回 滋賀県民体育大会 弓道 男子個人</span><span class="ap">2位</span></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+    </section>
 
   <!-- 02 の続き：プログラマーとして意識していること（暗い背景）。中身が入るまで hidden で隠している（2026-11-18 本人「一旦なくしておこう」） -->
   <!-- DEV-ONLY: 意識していること（中身が準備中なので確認用だけ。公開用のソースにも出さない） -->
@@ -733,563 +453,30 @@ button{font:inherit}
     </div>
   </section>
   <!-- /DEV-ONLY -->
+  </main>
 
-  <!-- WORKS:BEGIN（tools/make_works.py が tools/works.json から作る。ここは手で直さない） -->
-  <!-- 03 作品：トラックリストの形の一覧。押すと作品の詳細（works/〇〇.html の中身）をこのページに重ねて開く -->
-  <section class="panel dark p-works" id="works" aria-labelledby="h-works">
-    <div class="bg wl-bg" aria-hidden="true"><i></i><i></i></div>
-    <div class="wrap">
-      <div class="wl-head">
-        <div class="head">
-          <h2 id="h-works">作品</h2>
-        </div>
+  <footer class="contact-area">
+    <section class="wrap" id="contact" aria-labelledby="contactTitle">
+      <h2 class="note section-title" id="contactTitle">連絡先</h2>
+      <div class="note contact-note">
+        <dl class="contact-rows">
+          <div class="contact-row"><dt>電話番号</dt><dd class="contact-value" id="c-tel">080-8475-4561</dd><dd class="contact-action"><button type="button" class="copy-button" data-copy="c-tel" aria-label="コピー：電話番号" disabled>コピー</button></dd></div>
+          <div class="contact-row"><dt>メールアドレス</dt><dd class="contact-value" id="c-mail">hiroto.takeuchi1222@gmail.com</dd><dd class="contact-action"><button type="button" class="copy-button" data-copy="c-mail" aria-label="コピー：メールアドレス" disabled>コピー</button></dd></div>
+          <div class="contact-row"><dt>GitHub</dt><dd class="contact-value" id="c-github"><a href="https://github.com/hiro1222" target="_blank" rel="noopener">github.com/hiro1222</a></dd><dd class="contact-action"><button type="button" class="copy-button" data-copy="c-github" data-text="https://github.com/hiro1222" aria-label="コピー：GitHub" disabled>コピー</button></dd></div>
+        </dl>
+        <p class="copy-status" id="copyStatus" aria-live="polite"></p>
       </div>
-      <section class="wl-g" aria-labelledby="h-wl-solo">
-        <h3 class="wl-gh" id="h-wl-solo">個人制作</h3>
-      <ol class="wl">
-    <li class="wl-i" style="--wa:#7DB8D1">
-      <a class="wl-a" href="works/idreal.html" data-i="0">
-        <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>01</span>
-        <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><img src="img/works/idreal.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" style="view-transition-name:jk-idreal"></span>
-        <span class="wl-body">
-          <span class="wl-tags"><span>3年次</span><span>音響エンジン</span><span class="wl-wip">制作中</span></span>
-          <span class="wl-t">IdReal</span>
-          <span class="wl-k">音でのプレイヤーのフィードバックを向上させる為に遮蔽や空間、での表現などの実装を１から行い作るゲームに沿ったサウンド表現を目指して作成</span>
-        </span>
-        <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
-      </a>
-    </li>
-    <li class="wl-i" style="--wa:#E58A5E">
-      <a class="wl-a" href="works/horror.html" data-i="1">
-        <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>02</span>
-        <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><img src="img/works/horror.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" style="view-transition-name:jk-horror"></span>
-        <span class="wl-body">
-          <span class="wl-tags"><span>3年次</span><span>探索型ホラー</span><span class="wl-wip">制作中</span></span>
-          <span class="wl-t">探索型ホラーゲーム</span>
-          <span class="wl-k">自作のサウンドシステムを用いてジャンプスケアではなく音で少しでも空気感を味わえるようにEnemyの動作やUnreal環境でのライティングの見せ方を調整、また動線と作品意図がわかりやすいような見せ方に挑戦</span>
-        </span>
-        <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
-      </a>
-    </li>
-    <li class="wl-i" style="--wa:#E3C26B">
-      <a class="wl-a" href="works/soundmarker.html" data-i="2">
-        <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>03</span>
-        <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><img src="img/works/soundmarker.jpg?v=4" width="1400" height="789" alt="" loading="lazy" decoding="async" style="view-transition-name:jk-soundmarker"></span>
-        <span class="wl-body">
-          <span class="wl-tags"><span>3年次</span><span>アニメーション・サウンド検証ツール</span></span>
-          <span class="wl-t">SoundMarker</span>
-          <span class="wl-k">サウンドデザイナーさんとのチーム制作で経験した、実装して検証するまでの時間や、実装後の手戻りを減らすために、サウンドデザイナーさんと話し合って制作した検証ツール。</span>
-        </span>
-        <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
-      </a>
-    </li>
-<!-- DEV-ONLY: Neiro（確認用だけ） -->
-    <li class="wl-i" style="--wa:#B5C96A">
-      <a class="wl-a" href="works/neiro.html" data-i="3">
-        <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>04</span>
-        <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><span class="wl-noimg">IMAGE<br>準備中</span></span>
-        <span class="wl-body">
-          <span class="wl-tags"></span>
-          <span class="wl-t">Neiro</span>
-          <span class="wl-k">サウンド実装・調整の工数を減らすために、サウンドアセットを管理しイベント単位で扱うオーサリングツールと、XAudio2を使ったランタイムライブラリ側でのObjectベースのサウンド再生処理を作成</span>
-        </span>
-        <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
-      </a>
-    </li>
-<!-- /DEV-ONLY -->
-      </ol>
-      </section>
-      <section class="wl-g" aria-labelledby="h-wl-team">
-        <h3 class="wl-gh" id="h-wl-team">チーム制作</h3>
-      <ol class="wl">
-    <li class="wl-i" style="--wa:#A595E0">
-      <a class="wl-a" href="works/osumitsuki.html" data-i="4">
-        <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i><!-- DEV-ONLY: 確認用の番号 -->05<!-- /DEV-ONLY --><!-- PUB: 04 --></span>
-        <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><img src="img/works/osumitsuki.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" style="view-transition-name:jk-osumitsuki"></span>
-        <span class="wl-body">
-          <span class="wl-tags"><span>3年次</span><span>3Dアクションゲーム</span></span>
-          <span class="wl-t">御墨付</span>
-          <span class="wl-k">プレイヤー制御ということでフィールドやエネミー等他の担当箇所からでも扱いやすいデータ構造と設計<br>またチームでの話し合いやサウンドデザイナーさんへの仕様書制作時にリファレンスやメモを通じた全体での方向性の共有</span>
-        </span>
-        <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
-      </a>
-    </li>
-    <li class="wl-i" style="--wa:#8FC7A0">
-      <a class="wl-a" href="works/ribbond.html" data-i="5">
-        <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i><!-- DEV-ONLY: 確認用の番号 -->06<!-- /DEV-ONLY --><!-- PUB: 05 --></span>
-        <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><img src="img/works/ribbond.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" style="view-transition-name:jk-ribbond"></span>
-        <span class="wl-body">
-          <span class="wl-tags"><span>2年次</span><span>2D横スクロールワイヤーアクション</span></span>
-          <span class="wl-t">RibBond</span>
-          <span class="wl-k">全体フレームワークの作成でみんなが触りやすい、あとから機能の修正、追加のしやすい設計を勉強、実装。<br>デザイナーさんの成果物を高画質のまま取り込むために分割ロードなどの制御に挑戦</span>
-        </span>
-        <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
-      </a>
-    </li>
-      </ol>
-      </section>
-<!-- DEV-ONLY: coop（確認用だけ） -->
-      <section class="wl-g" aria-labelledby="h-wl-coop">
-        <h3 class="wl-gh" id="h-wl-coop">作品協力</h3>
-      <ol class="wl">
-    <li class="wl-i" style="--wa:#E08AA8">
-      <a class="wl-a" href="works/friend-1.html" data-i="6">
-        <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>07</span>
-        <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><span class="wl-noimg">IMAGE<br>準備中</span></span>
-        <span class="wl-body">
-          <span class="wl-tags"><span>3年次</span><span class="wl-wip">制作中</span></span>
-          <span class="wl-t">友人作品#1</span>
-          <span class="wl-k"><span class="todo">準備中</span></span>
-        </span>
-        <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
-      </a>
-    </li>
-    <li class="wl-i" style="--wa:#6CC4C0">
-      <a class="wl-a" href="works/friend-2.html" data-i="7">
-        <span class="wl-no" aria-hidden="true"><i class="wl-cur"></i>08</span>
-        <span class="wl-jk"><span class="wl-disc" aria-hidden="true"><span class="wl-disc-in"></span></span><span class="wl-noimg">IMAGE<br>準備中</span></span>
-        <span class="wl-body">
-          <span class="wl-tags"><span>3年次</span><span class="wl-wip">制作中</span></span>
-          <span class="wl-t">友人作品#2</span>
-          <span class="wl-k"><span class="todo">準備中</span></span>
-        </span>
-        <span class="wl-side" aria-hidden="true"><span class="wl-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
-      </a>
-    </li>
-      </ol>
-      </section>
-<!-- /DEV-ONLY -->
+    </section>
+    <div class="wrap footer-line">
+      <p class="note note-chip footer-name"><span>竹内寛登</span><span>最終更新 <time datetime="2026-12-04">2026.12.04</time></span></p>
     </div>
-  </section>
-  <!-- WORKS:END -->
+  </footer>
+</div>
 
-  <!-- 04 連絡先：波紋 -->
-  <section class="panel p-contact" id="contact" aria-labelledby="h-contact">
-    <div class="bg"></div>
-    <div class="wrap">
-      <div class="head">
-        <h2 id="h-contact">連絡先</h2>
-      </div>
-      <dl class="contact">
-        <div class="c-row"><dt>電話番号</dt><dd id="c-tel">080-8475-4561</dd><button type="button" class="copy" data-copy="c-tel" disabled>コピー</button></div>
-        <div class="c-row"><dt>メールアドレス</dt><dd id="c-mail">hiroto.takeuchi1222@gmail.com</dd><button type="button" class="copy" data-copy="c-mail" disabled>コピー</button></div>
-        <div class="c-row"><dt>GitHub</dt><dd id="c-github">github.com/hiro1222</dd><button type="button" class="copy" data-copy="c-github" data-text="https://github.com/hiro1222" disabled>コピー</button></div>
-      </dl>
-      <div class="foot"><span>竹内寛登</span><span>最終更新 <time datetime="2026-12-04">2026.12.04</time></span></div>
-    </div>
-  </section>
-</main>
-<script>
-(function(){
-  var reduce = false;
-  try{ reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
-  var sections = Array.prototype.slice.call(document.querySelectorAll('main > section')).filter(function(s){ return !s.hidden; });  // 隠した節は止まる位置に入れない
-
-  // ---- スクロールの動き（ブラウザの scroll-snap の代わりに自前で動かす） ----
-  // 弱めの吸い付き：進んでいる先の止まる位置が画面の SNAP_AHEAD 以内に来た時だけ引き寄せる。
-  // 止まる位置を SNAP_BACK だけ通り過ぎたら戻す。それ以外（節の途中）は止まった所のまま
-  var SNAP_AHEAD = 0.4, SNAP_BACK = 0.1, SNAP_IDLE = 200;
-  // 動きはばね（臨界減衰）1 本。速さが途切れないので、ホイールの滑りから止まらずに吸い付きへ曲がる
-  //  W_WHEEL＝ホイールで滑る時の硬さ、W_SNAP＝吸い付く時の硬さ（小さいほどゆっくり。7.5 で約 0.22 s で半分、0.9 s で着く）
-  //  WHEEL_MUL＝マウスの目盛りを何倍進めるか、WHEEL_PAUSE＝ホイールが止まってから吸い付きを決めるまで（ms）
-  var W_WHEEL = 14, W_SNAP = 7.5, WHEEL_MUL = 1.2, WHEEL_PAUSE = 90;
-  var anim = null, lastRest = window.scrollY, touching = false, idleTimer = 0, wheelTimer = 0, wheelFrom = 0;
-  var sp = {on: false, x: 0, v: 0, tgt: 0, w: W_SNAP, last: 0};
-  function docY(el){ return el.getBoundingClientRect().top + window.scrollY; }
-  function maxY(){ return document.documentElement.scrollHeight - window.innerHeight; }
-  function easeInOut(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-  // 窓や作品のシートが開いている間は、後ろのページを動かさない
-  function locked(){ var c = document.documentElement.classList; return c.contains('dlg-open') || c.contains('wv-open'); }
-  function stopAll(){ anim = null; sp.on = false; clearTimeout(wheelTimer); wheelTimer = 0; }
-  function spStep(now){
-    if (!sp.on) return;
-    if (locked()){ stopAll(); return; }
-    var dt = Math.min(0.034, Math.max(0.001, (now - sp.last) / 1000)), h = dt / 4, i, acc;
-    sp.last = now;
-    for (i = 0; i < 4; i++){ acc = -sp.w * sp.w * (sp.x - sp.tgt) - 2 * sp.w * sp.v; sp.v += acc * h; sp.x += sp.v * h; }
-    if (Math.abs(sp.tgt - sp.x) < 0.5 && Math.abs(sp.v) < 6){ sp.x = sp.tgt; sp.v = 0; sp.on = false; lastRest = Math.round(sp.tgt); }
-    window.scrollTo(0, sp.x);
-    if (sp.on) requestAnimationFrame(spStep);
-  }
-  // ばねの行き先を変える（動いている途中なら、今の速さのまま曲がる）
-  function springTo(y, w){
-    anim = null;
-    sp.tgt = Math.max(0, Math.min(maxY(), y));
-    sp.w = w;
-    if (!sp.on){ sp.x = window.scrollY; sp.v = 0; sp.last = performance.now(); sp.on = true; requestAnimationFrame(spStep); }
-  }
-  // 上のバーから節へ飛ぶ時の動き（長い距離なので時間を決めて動かす）
-  function animateTo(y, dur, ease){
-    y = Math.max(0, Math.min(maxY(), Math.round(y)));
-    stopAll();
-    if (reduce || Math.abs(y - window.scrollY) < 2){ window.scrollTo(0, y); lastRest = y; return; }
-    var y0 = window.scrollY, t0 = performance.now(), me = {};
-    anim = me;
-    (function step(now){
-      if (anim !== me) return;
-      var t = Math.min(1, Math.max(0, (now - t0) / dur));
-      window.scrollTo(0, y0 + (y - y0) * ease(t));
-      if (t < 1) requestAnimationFrame(step);
-      else { anim = null; lastRest = y; }
-    })(t0);
-  }
-  // 止まってよい位置：節の頭。長い節は終わり（下端が画面の下に揃う位置）も。長い節の中は自由
-  function stops(){
-    var vh = window.innerHeight, m = maxY(), list = [], free = [];
-    sections.forEach(function(s){
-      var top = docY(s), end = top + s.getBoundingClientRect().height - vh;  // 見た目の高さ（拡大中は offsetHeight が拡大前の値）
-      list.push(top);
-      if (end > top + 2){ list.push(end); free.push([top, end]); }
-    });
-    list.push(m);
-    list = list.map(function(v){ return Math.max(0, Math.min(m, Math.round(v))); }).sort(function(a, b){ return a - b; });
-    return {list: list, free: free};
-  }
-  // y で止まりそうな時に吸い付く先（無ければ null）。dir＝動いた向き
-  function snapTarget(y, dir){
-    var vh = window.innerHeight, st = stops(), i, ahead = null, behind = null;
-    for (i = 0; i < st.free.length; i++){ if (y > st.free[i][0] + 2 && y < st.free[i][1] - 2) return null; }
-    // もう止まる位置にいるなら動かさない（長い節の頭に着いた直後に、終わりまで引っぱらないように）
-    for (i = 0; i < st.list.length; i++){ if (Math.abs(st.list[i] - y) < 3) return null; }
-    if (dir >= 0){
-      for (i = 0; i < st.list.length; i++){ if (st.list[i] > y){ ahead = st.list[i]; break; } }
-      for (i = st.list.length - 1; i >= 0; i--){ if (st.list[i] <= y){ behind = st.list[i]; break; } }
-    } else {
-      for (i = st.list.length - 1; i >= 0; i--){ if (st.list[i] < y){ ahead = st.list[i]; break; } }
-      for (i = 0; i < st.list.length; i++){ if (st.list[i] >= y){ behind = st.list[i]; break; } }
-    }
-    if (ahead !== null && Math.abs(ahead - y) <= SNAP_AHEAD * vh) return ahead;
-    if (behind !== null && Math.abs(y - behind) <= SNAP_BACK * vh) return behind;
-    return null;
-  }
-  // ブラウザ自身のスクロール（指・キー・スクロールバー）が止まった後に吸い付く
-  function settle(){
-    if (anim || sp.on || touching || reduce || locked()) return;
-    var y = window.scrollY, dir = y - lastRest;
-    if (Math.abs(dir) < 1) return;
-    var t = snapTarget(y, dir);
-    if (t === null){ lastRest = y; return; }
-    springTo(t, W_SNAP);
-  }
-  // ホイールが止まったら、滑り終わる位置で吸い付きを決める（滑っている途中のまま行き先を曲げる）
-  function decideWheel(){
-    wheelTimer = 0;
-    if (locked()) return;
-    var y = sp.on ? sp.tgt : window.scrollY, t = snapTarget(y, y - wheelFrom);
-    if (t !== null) springTo(t, W_SNAP);
-  }
-  window.addEventListener('scroll', function(){
-    if (anim || sp.on || wheelTimer) return;
-    clearTimeout(idleTimer);
-    idleTimer = setTimeout(settle, SNAP_IDLE);
-  }, {passive: true});
-  window.addEventListener('wheel', function(e){
-    // 拡大縮小・横のスクロール・サイドバーの中・動きを減らす設定 はブラウザに任せる
-    if (reduce || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    if (e.target.closest && e.target.closest('#drawer, dialog')) return;
-    if (locked()) return;
-    var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
-    e.preventDefault();
-    if (!wheelTimer) wheelFrom = sp.on ? sp.x : window.scrollY;
-    // 滑っている途中なら行き先に足す。吸い付きの途中なら今いる所から
-    var base = sp.on ? (sp.w === W_WHEEL ? sp.tgt : sp.x) : window.scrollY;
-    // マウスの目盛り（大きい差分）は少し多めに進める。タッチパッドの細かい差分はそのまま
-    springTo(base + dy * (Math.abs(dy) >= 50 ? WHEEL_MUL : 1), W_WHEEL);
-    clearTimeout(wheelTimer);
-    wheelTimer = setTimeout(decideWheel, WHEEL_PAUSE);
-  }, {passive: false});
-  window.addEventListener('touchstart', function(){ touching = true; stopAll(); }, {passive: true});
-  window.addEventListener('touchend', function(){ touching = false; clearTimeout(idleTimer); idleTimer = setTimeout(settle, SNAP_IDLE); }, {passive: true});
-  window.addEventListener('touchcancel', function(){ touching = false; }, {passive: true});
-  window.addEventListener('keydown', function(e){
-    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].indexOf(e.key) >= 0) stopAll();
-  });
-  window.addEventListener('pointerdown', function(e){ if (e.pointerType === 'mouse') stopAll(); });
-
-  // ---- 押したらその節までスクロール ----
-  function go(id){
-    var el = document.getElementById(id);
-    if (!el) return;
-    var y = docY(el);
-    animateTo(y, Math.min(1300, 650 + Math.abs(y - window.scrollY) * 0.12), easeInOut);
-  }
-  document.querySelectorAll('[data-go]').forEach(function(a){
-    a.addEventListener('click', function(e){
-      e.preventDefault();
-      var id = a.getAttribute('data-go');
-      var wait = 0;
-      if (drawer.classList.contains('open')){ closeDrawer(false); wait = 60; }
-      // 作品のシートが開いていたら、閉じてから（「作品」を押した時は閉じるだけ。一覧の同じ位置に戻る）
-      if (window.WorkView && window.WorkView.isOpen()){
-        if (id === 'works') window.WorkView.close();
-        else window.WorkView.close(function(){ go(id); });
-        return;
-      }
-      setTimeout(function(){ go(id); }, wait);
-    });
-  });
-
-  // ---- 今いる節に印 ----
-  function mark(id){
-    document.querySelectorAll('[data-go]').forEach(function(a){
-      if (a.classList.contains('cue') || a.classList.contains('logo')) return;
-      if (a.getAttribute('data-go') === id) a.setAttribute('aria-current', 'true');
-      else a.removeAttribute('aria-current');
-    });
-  }
-  if ('IntersectionObserver' in window){
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){ if (en.isIntersecting) mark(en.target.dataset.nav || en.target.id); });
-    }, {rootMargin: '-45% 0px -50% 0px'});
-    sections.forEach(function(s){ io.observe(s); });
-  }
-  mark('top');
-
-  // ---- スマホのサイドバー ----
-  var btn = document.getElementById('menu-btn');
-  var drawer = document.getElementById('drawer');
-  var scrim = document.getElementById('scrim');
-  var closeBtn = document.getElementById('close-btn');
-  function openDrawer(){
-    drawer.removeAttribute('inert'); drawer.setAttribute('aria-hidden', 'false');
-    drawer.classList.add('open'); scrim.classList.add('open');
-    btn.setAttribute('aria-expanded', 'true');
-    setTimeout(function(){ closeBtn.focus(); }, 30);
-  }
-  function closeDrawer(refocus){
-    drawer.classList.remove('open'); scrim.classList.remove('open');
-    drawer.setAttribute('aria-hidden', 'true'); drawer.setAttribute('inert', '');
-    btn.setAttribute('aria-expanded', 'false');
-    if (refocus !== false) btn.focus();
-  }
-  btn.addEventListener('click', openDrawer);
-  closeBtn.addEventListener('click', function(){ closeDrawer(); });
-  scrim.addEventListener('click', function(){ closeDrawer(); });
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && drawer.classList.contains('open')) closeDrawer(); });
-  window.addEventListener('resize', function(){ if (window.innerWidth > 860 && drawer.classList.contains('open')) closeDrawer(false); });
-
-  // ---- 好きなゲーム体験：タイルを押すと右（スマホは下）に解説。帯はループする ----
-  // タイルは同じ比率で大きさ 3 つ、並べ方は 3 種類。どの作品をどの大きさにするかは開くたびにランダム。
-  // 3 種類で 1 周（38 列）、それを 3 つ並べて真ん中を見せ、端へ寄ったら 1 周ぶん戻す（同じ並びなので継ぎ目は見えない）。
-  // 真ん中の周の 1 種類目だけが元の li（読み上げ・Tab の対象）、ほかは写し。縦のホイールは今までどおり次の節へ
-  (function(){
-    var sec = document.getElementById('fav');
-    if (!sec) return;
-    var strip = document.getElementById('fav-strip'), list = strip.querySelector('.fav-tiles');
-    var items = Array.prototype.slice.call(list.children), n = items.length;
-    var noEl = sec.querySelector('.fav-no'), body = sec.querySelector('.fav-body'), arrows = sec.querySelectorAll('.fav-arrow');
-    // 大きさは 3 つ（小 2×2・中 3×3・大 4×4 マス。マスが 16:9 なのでどれも同じ比率）。6 段を 4 種類の塊で埋める：
-    //  A＝大の下に小 2 つ（4 列）／A2＝小 2 つの下に大（4 列）／B＝中を 2 つ積む（3 列）／C＝小を 3 つ積む（2 列）。[段, 列のずれ, 大きさ]
-    var BLOCKS = {
-      A:  {w: 4, cells: [[1,0,4],[5,0,2],[5,2,2]]},
-      A2: {w: 4, cells: [[1,0,2],[1,2,2],[3,0,4]]},
-      B:  {w: 3, cells: [[1,0,3],[4,0,3]]},
-      C:  {w: 2, cells: [[1,0,2],[3,0,2],[5,0,2]]}
-    };
-    // 並べ方 3 種類（どれも 10 枚）。種類の境目でも同じ塊が隣り合わない順
-    var LAYOUTS = [['A','B','C','B'], ['C','B','A2','B'], ['A2','B','A','B']];
-    var PATTERNS = [], PSTART = [], LAPCOLS = 0;   // PATTERNS の 1 枚＝[段, 列, 大きさ]
-    LAYOUTS.forEach(function(lay){
-      var cells = [], c = 1;
-      lay.forEach(function(k){ BLOCKS[k].cells.forEach(function(e){ cells.push([e[0], c + e[1], e[2]]); }); c += BLOCKS[k].w; });
-      PATTERNS.push(cells); PSTART.push(LAPCOLS); LAPCOLS += c - 1;
-    });
-    var NP = PATTERNS.length, LAPS = 3, MID = 1;
-    if (PATTERNS.some(function(pt){ return pt.length !== n; })) return;   // 本数を変えたら並べ方も作り直す（それまでは HTML の並びのまま）
-    // 作品の割り当て：種類ごとに並びを混ぜる。種類の境目の前後 3 枚に同じ作品が来ないように
-    function shuffled(){ var a = [], i, j, t; for (i = 0; i < n; i++) a.push(i); for (i = n - 1; i > 0; i--){ j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-    var perm, tries = 0, ok;
-    do {
-      perm = []; for (var q = 0; q < NP; q++) perm.push(shuffled());
-      ok = true;
-      for (q = 0; q < NP && ok; q++){
-        var tail = perm[q].slice(-3), head = perm[(q + 1) % NP].slice(0, 3);
-        for (var z = 0; z < 3; z++){ if (head.indexOf(tail[z]) >= 0){ ok = false; break; } }
-      }
-    } while (!ok && ++tries < 200);
-    // 並べる
-    var frag = document.createDocumentFragment(), all = [], lapStart = [];
-    for (var lap = 0; lap < LAPS; lap++){
-      for (q = 0; q < NP; q++){
-        PATTERNS[q].forEach(function(cell, slot){
-          var g = perm[q][slot], li = items[g];
-          if (!(lap === MID && q === 0)){
-            li = li.cloneNode(true);
-            li.setAttribute('aria-hidden', 'true');
-            li.querySelector('.fav-tile').setAttribute('tabindex', '-1');
-            var inf = li.querySelector('.fav-info'); if (inf) inf.parentNode.removeChild(inf);
-          }
-          li.style.gridArea = cell[0] + ' / ' + (cell[1] + lap * LAPCOLS + PSTART[q]) + ' / span ' + cell[2] + ' / span ' + cell[2];
-          if (q === 0 && slot === 0) lapStart[lap] = li;
-          all.push({li: li, g: g});
-          frag.appendChild(li);
-        });
-      }
-    }
-    list.appendChild(frag);
-    var order = perm[0];   // 元の li の見た目の並び（← → キーの順）
-
-    var dragging = false, dragMoved = false, dragX = 0, dragL = 0, touching = false, glideAnim = null, idle = 0;
-    function lapW(){ return lapStart[1].offsetLeft - lapStart[0].offsetLeft; }
-    // 今の位置が lo〜hi 周の外なら 1 周ずつ戻す。戻した量を返す
-    function wrap(lo, hi){
-      var W = lapW(); if (W <= 0) return 0;
-      var x = strip.scrollLeft, d = 0;
-      while (x + d < W * lo) d += W;
-      while (x + d > W * hi) d -= W;
-      if (d) strip.scrollLeft = x + d;
-      return d;
-    }
-    function pad(k){ return (k < 10 ? '0' : '') + k; }
-    function select(i){
-      all.forEach(function(t){ t.li.querySelector('.fav-tile').setAttribute('aria-pressed', t.g === i ? 'true' : 'false'); });
-      var li = items[i], info = li.querySelector('.fav-info'), img = li.querySelector('.fav-tile img');
-      body.innerHTML = info ? info.innerHTML : '';
-      noEl.textContent = pad(i + 1) + ' / ' + pad(n);
-      sec.style.setProperty('--fc', li.style.getPropertyValue('--fc').trim() || '#7DB8D1');
-      if (img){ sec.style.setProperty('--shot', 'url("' + img.getAttribute('src') + '")'); sec.classList.add('has-shot'); }
-      else sec.classList.remove('has-shot');
-    }
-    all.forEach(function(t){
-      t.li.querySelector('.fav-tile').addEventListener('click', function(e){ if (dragMoved){ e.preventDefault(); return; } select(t.g); });
-    });
-    // ← → キーで見た目の隣の 1 本へ（端からは反対の端へ）
-    items.forEach(function(li, i){
-      li.querySelector('.fav-tile').addEventListener('keydown', function(e){
-        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-        e.preventDefault();
-        var j = order[(order.indexOf(i) + (e.key === 'ArrowRight' ? 1 : -1) + n) % n];
-        items[j].querySelector('.fav-tile').focus();
-        select(j);
-      });
-    });
-    // ← → のボタン：0.8 画面ぶん滑らせる（途中で継ぎ目を越えたら行き先ごと 1 周戻す）
-    function glide(dist){
-      if (reduce){ strip.scrollLeft += dist; wrap(0.6, 1.4); return; }
-      var from = strip.scrollLeft, to = from + dist, t0 = performance.now(), me = {};
-      glideAnim = me;
-      (function step(now){
-        if (glideAnim !== me) return;
-        var t = Math.min(1, Math.max(0, (now - t0) / 480)), e = 1 - Math.pow(1 - t, 3);
-        strip.scrollLeft = from + (to - from) * e;
-        var d = wrap(0.3, 1.7); if (d){ from += d; to += d; }
-        if (t < 1) requestAnimationFrame(step); else glideAnim = null;
-      })(t0);
-    }
-    arrows.forEach(function(a){ a.addEventListener('click', function(){ glide(+a.dataset.dir * strip.clientWidth * 0.8); }); });
-    // 指やタッチパッドで動かした後は、止まってから真ん中の周へ戻す（動いている最中に位置を変えると慣性が止まるので）
-    strip.addEventListener('scroll', function(){
-      if (!touching && !dragging && !glideAnim) wrap(0.3, 1.7);
-      clearTimeout(idle);
-      idle = setTimeout(function(){ if (!touching && !dragging && !glideAnim) wrap(0.6, 1.4); }, 160);
-    }, {passive: true});
-    strip.addEventListener('touchstart', function(){ touching = true; glideAnim = null; }, {passive: true});
-    strip.addEventListener('touchend', function(){ touching = false; }, {passive: true});
-    strip.addEventListener('touchcancel', function(){ touching = false; }, {passive: true});
-    // マウスはつかんで横に動かせる（6 px 以上動いたらドラッグ扱い、その時は押した扱いにしない）
-    strip.addEventListener('pointerdown', function(e){
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      glideAnim = null; dragging = true; dragMoved = false; dragX = e.clientX; dragL = strip.scrollLeft;
-    });
-    window.addEventListener('pointermove', function(e){
-      if (!dragging) return;
-      var dx = e.clientX - dragX;
-      if (!dragMoved && Math.abs(dx) > 6){ dragMoved = true; strip.classList.add('dragging'); }
-      if (!dragMoved) return;
-      strip.scrollLeft = dragL - dx;
-      dragL += wrap(0.3, 1.7);
-    });
-    window.addEventListener('pointerup', function(){
-      if (!dragging) return;
-      dragging = false; strip.classList.remove('dragging');
-      setTimeout(function(){ dragMoved = false; }, 0);
-    });
-    // 画面の大きさが変わったら、周の中の同じ所を保つ
-    var lastW = lapW();
-    window.addEventListener('resize', function(){
-      var W = lapW(); if (W <= 0 || lastW <= 0){ lastW = W; return; }
-      strip.scrollLeft = strip.scrollLeft / lastW * W; lastW = W; wrap(0.6, 1.4);
-    });
-    strip.scrollLeft = lapW() * MID;
-    select(order[0]);   // 最初に見えている左上の 1 本
-  })();
-
-  // ---- 開いた時に #名前 があればそこへ ----
-  var h = (location.hash || '').slice(1);
-  if (h && document.getElementById(h)) setTimeout(function(){ var y = docY(document.getElementById(h)); window.scrollTo(0, y); lastRest = y; }, 50);
-
-  // ---- 連絡先のコピー（中身が入っている時だけ） ----
-  document.querySelectorAll('.copy').forEach(function(b){
-    var target = document.getElementById(b.dataset.copy);
-    if (target && !target.querySelector('.todo')) b.disabled = false;
-    b.addEventListener('click', function(){
-      var text = b.dataset.text || target.textContent.trim();
-      function done(){ var o = b.textContent; b.textContent = 'コピーしました'; setTimeout(function(){ b.textContent = o; }, 1500); }
-      // 書き込みを断られたら、選んでから古い方法でもう一度。それもだめなら選んだまま（長押しでコピーできる）
-      function fallback(){
-        var s = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(target); s.removeAllRanges(); s.addRange(rg);
-        var ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
-        if (ok){ s.removeAllRanges(); done(); }
-      }
-      try{ navigator.clipboard.writeText(text).then(done, fallback); }catch(e){ fallback(); }
-    });
-  });
-})();
-</script>
-<script src="assets/sfx.js?v=2"></script>
-<script src="assets/progress.js?v=2"></script>
-<script src="assets/shotbg.js?v=1"></script>
-<script src="works/work.js?v=14"></script>
-<script src="assets/work-view.js?v=2"></script>
-<script>
-// 作品一覧：なぞると行ごとの音（上から順にメロディ）、押すと針を落とす音を鳴らして、作品の詳細をこのページに重ねて開く
-// （重ねられない古いブラウザでは、作品のページへ移る。音が OFF なら鳴らさずすぐ）
-(function(){
-  var S = window.SFX;
-  document.querySelectorAll('.wl-a').forEach(function(a){
-    var i = +a.getAttribute('data-i');
-    a.addEventListener('pointerenter', function(e){ if (S && e.pointerType === 'mouse') S.note(i); });
-    a.addEventListener('focus', function(){ if (S && !(window.WorkView && window.WorkView.isFocusing())) S.note(i); });
-    a.addEventListener('click', function(e){
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-      if (window.WorkView){
-        e.preventDefault();
-        a.classList.add('is-go');
-        if (S && S.drop) S.drop();
-        window.WorkView.open(a);
-        return;
-      }
-      if (!S || !S.isOn()) return;
-      e.preventDefault();
-      a.classList.add('is-go');
-      if (S.drop) S.drop(); else S.confirm();
-      setTimeout(function(){ location.href = a.href; }, 150);
-    });
-  });
-  // 作品のページから戻った時に、押した印を消す（戻るボタンでページが保存されていた時）
-  window.addEventListener('pageshow', function(){ document.querySelectorAll('.wl-a.is-go').forEach(function(a){ a.classList.remove('is-go'); }); });
-  // 選んでいる作品（なぞっている行、なければ画面の真ん中に近い行）の画像を、ぼかして一覧の後ろに
-  var rows = [].slice.call(document.querySelectorAll('.wl-a')), show = window.ShotBg ? window.ShotBg(document.querySelector('.wl-bg')) : null, hov = null, tk = false;
-  if (!show || !rows.length) return;
-  function paint(a){
-    var img = a.querySelector('.wl-jk img');
-    show(img ? (img.currentSrc || img.src) : null, getComputedStyle(a.parentNode).getPropertyValue('--wa').trim());
-  }
-  function centered(){
-    var mid = window.innerHeight / 2, best = rows[0], bd = 1e9;
-    rows.forEach(function(a){ var r = a.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid); if (d < bd){ bd = d; best = a; } });
-    return best;
-  }
-  function update(){ paint(hov || centered()); }
-  rows.forEach(function(a){
-    a.addEventListener('pointerenter', function(e){ if (e.pointerType === 'mouse'){ hov = a; update(); } });
-    a.addEventListener('pointerleave', function(){ if (hov === a) hov = null; });  // 離れても次に選ぶまでは今の画像のまま
-    a.addEventListener('focus', function(){ hov = a; update(); });
-    a.addEventListener('blur', function(){ if (hov === a) hov = null; });
-  });
-  window.addEventListener('scroll', function(){ if (tk) return; tk = true; requestAnimationFrame(function(){ tk = false; if (!hov) update(); }); }, {passive: true});
-  update();
-})();
-</script>
+<script src="assets/fog-sound.js?v=1"></script>
+<script src="assets/common.js?v=1"></script>
+<script src="assets/soundlink.js?v=1"></script>
+<script src="assets/engine.js?v=1"></script>
+<script src="assets/top.js?v=1"></script>
 </body>
 </html>
