@@ -417,7 +417,7 @@ const sectionWatcher = new IntersectionObserver(function (entries) {
     }
   }
 }, { rootMargin: '-45% 0px -50% 0px' });
-for (const id of ['hero', 'profile', 'works', 'contact']) {
+for (const id of ['hero', 'works', 'profile', 'contact']) {
   sectionWatcher.observe(document.getElementById(id));
 }
 

@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=19">
-<link rel="stylesheet" href="assets/top.css?v=19">
+<link rel="stylesheet" href="assets/site.css?v=20">
+<link rel="stylesheet" href="assets/top.css?v=20">
 </head>
 <body>
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -40,8 +40,8 @@
       <a class="bar-name" href="#hero">竹内 寛登</a>
       <nav aria-label="ページ内の行き先">
         <ul class="bar-links">
-          <li><a href="#profile" data-section="profile">プロフィール</a></li>
           <li><a href="#works" data-section="works">作品</a></li>
+          <li><a href="#profile" data-section="profile">プロフィール</a></li>
           <li><a href="#contact" data-section="contact">連絡先</a></li>
         </ul>
       </nav>
@@ -57,10 +57,98 @@
           <p class="hero-aim">28卒 サウンドプログラマー志望</p>
         </div>
       </div>
-      <a class="note note-chip scroll-cue" href="#profile" aria-label="プロフィールへ"><span class="scroll-line" aria-hidden="true"></span></a>
+      <a class="note note-chip scroll-cue" href="#works" aria-label="作品へ"><span class="scroll-line" aria-hidden="true"></span></a>
     </section>
 
-    <!-- 節の並び: 最初の画面 → プロフィール → 作品（2026-12-08 本人「順番をプロフィール 作品の順にしよ」） -->
+    <section class="works" id="works" aria-labelledby="worksTitle">
+      <div class="wrap">
+        <h2 class="note section-title" id="worksTitle">作品</h2>
+        <section class="work-group" aria-labelledby="group-solo">
+          <h3 class="note sub-title" id="group-solo">個人制作</h3>
+          <ol class="work-rows">
+            <li class="work-row has-work-color" style="--work-color:#7DB8D1">
+              <p class="note note-chip row-number">01</p>
+              <figure class="window row-jacket"><img src="img/works/idreal.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>3年次</li><li>音響エンジン</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/idreal.html">IdReal</a></h4>
+                <p class="row-summary">音でのプレイヤーのフィードバックを向上させる為に遮蔽や空間、での表現などの実装を１から行い作るゲームに沿ったサウンド表現を目指して作成</p>
+              </div>
+            </li>
+            <li class="work-row has-work-color" style="--work-color:#E58A5E">
+              <p class="note note-chip row-number">02</p>
+              <figure class="window row-jacket"><img src="img/works/horror.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>3年次</li><li>探索型ホラー</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/horror.html">探索型ホラーゲーム</a></h4>
+                <p class="row-summary">自作のサウンドシステムを用いてジャンプスケアではなく音で少しでも空気感を味わえるようにEnemyの動作やUnreal環境でのライティングの見せ方を調整、また動線と作品意図がわかりやすいような見せ方に挑戦</p>
+              </div>
+            </li>
+            <li class="work-row has-work-color" style="--work-color:#E3C26B">
+              <p class="note note-chip row-number">03</p>
+              <figure class="window row-jacket"><img src="img/works/soundmarker.jpg?v=4" width="1400" height="789" alt="" loading="lazy" decoding="async" draggable="false"></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>3年次</li><li>アニメーション・サウンド検証ツール</li></ul><h4 class="row-title"><a class="row-link" href="works/soundmarker.html">SoundMarker</a></h4>
+                <p class="row-summary">サウンドデザイナーさんとのチーム制作で経験した、実装して検証するまでの時間や、実装後の手戻りを減らすために、サウンドデザイナーさんと話し合って制作した検証ツール。</p>
+              </div>
+            </li>
+<!-- DEV-ONLY: Neiro（確認用だけ） -->
+            <li class="work-row has-work-color" style="--work-color:#B5C96A">
+              <p class="note note-chip row-number">04</p>
+              <figure class="window row-jacket"><span class="window-empty">IMAGE<br>準備中</span></figure>
+              <div class="note row-text">
+                <h4 class="row-title"><a class="row-link" href="works/neiro.html">Neiro</a></h4>
+                <p class="row-summary">サウンド実装・調整の工数を減らすために、サウンドアセットを管理しイベント単位で扱うオーサリングツールと、XAudio2を使ったランタイムライブラリ側でのObjectベースのサウンド再生処理を作成</p>
+              </div>
+            </li>
+<!-- /DEV-ONLY -->
+          </ol>
+        </section>
+        <section class="work-group" aria-labelledby="group-team">
+          <h3 class="note sub-title" id="group-team">チーム制作</h3>
+          <ol class="work-rows">
+            <li class="work-row has-work-color" style="--work-color:#A595E0">
+              <p class="note note-chip row-number"><!-- DEV-ONLY: 確認用の番号 -->05<!-- /DEV-ONLY --><!-- PUB: 04 --></p>
+              <figure class="window row-jacket"><img src="img/works/osumitsuki.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>3年次</li><li>3Dアクションゲーム</li></ul><h4 class="row-title"><a class="row-link" href="works/osumitsuki.html">御墨付</a></h4>
+                <p class="row-summary">プレイヤー制御ということでフィールドやエネミー等他の担当箇所からでも扱いやすいデータ構造と設計<br>またチームでの話し合いやサウンドデザイナーさんへの仕様書制作時にリファレンスやメモを通じた全体での方向性の共有</p>
+              </div>
+            </li>
+            <li class="work-row has-work-color" style="--work-color:#8FC7A0">
+              <p class="note note-chip row-number"><!-- DEV-ONLY: 確認用の番号 -->06<!-- /DEV-ONLY --><!-- PUB: 05 --></p>
+              <figure class="window row-jacket"><img src="img/works/ribbond.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>2年次</li><li>2D横スクロールワイヤーアクション</li></ul><h4 class="row-title"><a class="row-link" href="works/ribbond.html">RibBond</a></h4>
+                <p class="row-summary">全体フレームワークの作成でみんなが触りやすい、あとから機能の修正、追加のしやすい設計を勉強、実装。<br>デザイナーさんの成果物を高画質のまま取り込むために分割ロードなどの制御に挑戦</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+<!-- DEV-ONLY: coop（確認用だけ） -->
+        <section class="work-group" aria-labelledby="group-coop">
+          <h3 class="note sub-title" id="group-coop">作品協力</h3>
+          <ol class="work-rows">
+            <li class="work-row has-work-color" style="--work-color:#E08AA8">
+              <p class="note note-chip row-number">07</p>
+              <figure class="window row-jacket"><span class="window-empty">IMAGE<br>準備中</span></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>3年次</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/friend-1.html">友人作品#1</a></h4>
+                <p class="row-summary"><span class="todo">準備中</span></p>
+              </div>
+            </li>
+            <li class="work-row has-work-color" style="--work-color:#6CC4C0">
+              <p class="note note-chip row-number">08</p>
+              <figure class="window row-jacket"><span class="window-empty">IMAGE<br>準備中</span></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>3年次</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/friend-2.html">友人作品#2</a></h4>
+                <p class="row-summary"><span class="todo">準備中</span></p>
+              </div>
+            </li>
+          </ol>
+        </section>
+<!-- /DEV-ONLY -->
+      </div>
+    </section>
+
     <section class="profile" id="profile" aria-labelledby="profileTitle">
       <div class="wrap">
         <h2 class="note section-title" id="profileTitle">プロフィール</h2>
@@ -359,95 +447,6 @@
     </div>
   </section>
   <!-- /DEV-ONLY -->
-
-    <section class="works" id="works" aria-labelledby="worksTitle">
-      <div class="wrap">
-        <h2 class="note section-title" id="worksTitle">作品</h2>
-        <section class="work-group" aria-labelledby="group-solo">
-          <h3 class="note sub-title" id="group-solo">個人制作</h3>
-          <ol class="work-rows">
-            <li class="work-row has-work-color" style="--work-color:#7DB8D1">
-              <p class="note note-chip row-number">01</p>
-              <figure class="window row-jacket"><img src="img/works/idreal.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure>
-              <div class="note row-text">
-                <ul class="tags"><li>3年次</li><li>音響エンジン</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/idreal.html">IdReal</a></h4>
-                <p class="row-summary">音でのプレイヤーのフィードバックを向上させる為に遮蔽や空間、での表現などの実装を１から行い作るゲームに沿ったサウンド表現を目指して作成</p>
-              </div>
-            </li>
-            <li class="work-row has-work-color" style="--work-color:#E58A5E">
-              <p class="note note-chip row-number">02</p>
-              <figure class="window row-jacket"><img src="img/works/horror.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure>
-              <div class="note row-text">
-                <ul class="tags"><li>3年次</li><li>探索型ホラー</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/horror.html">探索型ホラーゲーム</a></h4>
-                <p class="row-summary">自作のサウンドシステムを用いてジャンプスケアではなく音で少しでも空気感を味わえるようにEnemyの動作やUnreal環境でのライティングの見せ方を調整、また動線と作品意図がわかりやすいような見せ方に挑戦</p>
-              </div>
-            </li>
-            <li class="work-row has-work-color" style="--work-color:#E3C26B">
-              <p class="note note-chip row-number">03</p>
-              <figure class="window row-jacket"><img src="img/works/soundmarker.jpg?v=4" width="1400" height="789" alt="" loading="lazy" decoding="async" draggable="false"></figure>
-              <div class="note row-text">
-                <ul class="tags"><li>3年次</li><li>アニメーション・サウンド検証ツール</li></ul><h4 class="row-title"><a class="row-link" href="works/soundmarker.html">SoundMarker</a></h4>
-                <p class="row-summary">サウンドデザイナーさんとのチーム制作で経験した、実装して検証するまでの時間や、実装後の手戻りを減らすために、サウンドデザイナーさんと話し合って制作した検証ツール。</p>
-              </div>
-            </li>
-<!-- DEV-ONLY: Neiro（確認用だけ） -->
-            <li class="work-row has-work-color" style="--work-color:#B5C96A">
-              <p class="note note-chip row-number">04</p>
-              <figure class="window row-jacket"><span class="window-empty">IMAGE<br>準備中</span></figure>
-              <div class="note row-text">
-                <h4 class="row-title"><a class="row-link" href="works/neiro.html">Neiro</a></h4>
-                <p class="row-summary">サウンド実装・調整の工数を減らすために、サウンドアセットを管理しイベント単位で扱うオーサリングツールと、XAudio2を使ったランタイムライブラリ側でのObjectベースのサウンド再生処理を作成</p>
-              </div>
-            </li>
-<!-- /DEV-ONLY -->
-          </ol>
-        </section>
-        <section class="work-group" aria-labelledby="group-team">
-          <h3 class="note sub-title" id="group-team">チーム制作</h3>
-          <ol class="work-rows">
-            <li class="work-row has-work-color" style="--work-color:#A595E0">
-              <p class="note note-chip row-number"><!-- DEV-ONLY: 確認用の番号 -->05<!-- /DEV-ONLY --><!-- PUB: 04 --></p>
-              <figure class="window row-jacket"><img src="img/works/osumitsuki.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure>
-              <div class="note row-text">
-                <ul class="tags"><li>3年次</li><li>3Dアクションゲーム</li></ul><h4 class="row-title"><a class="row-link" href="works/osumitsuki.html">御墨付</a></h4>
-                <p class="row-summary">プレイヤー制御ということでフィールドやエネミー等他の担当箇所からでも扱いやすいデータ構造と設計<br>またチームでの話し合いやサウンドデザイナーさんへの仕様書制作時にリファレンスやメモを通じた全体での方向性の共有</p>
-              </div>
-            </li>
-            <li class="work-row has-work-color" style="--work-color:#8FC7A0">
-              <p class="note note-chip row-number"><!-- DEV-ONLY: 確認用の番号 -->06<!-- /DEV-ONLY --><!-- PUB: 05 --></p>
-              <figure class="window row-jacket"><img src="img/works/ribbond.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure>
-              <div class="note row-text">
-                <ul class="tags"><li>2年次</li><li>2D横スクロールワイヤーアクション</li></ul><h4 class="row-title"><a class="row-link" href="works/ribbond.html">RibBond</a></h4>
-                <p class="row-summary">全体フレームワークの作成でみんなが触りやすい、あとから機能の修正、追加のしやすい設計を勉強、実装。<br>デザイナーさんの成果物を高画質のまま取り込むために分割ロードなどの制御に挑戦</p>
-              </div>
-            </li>
-          </ol>
-        </section>
-<!-- DEV-ONLY: coop（確認用だけ） -->
-        <section class="work-group" aria-labelledby="group-coop">
-          <h3 class="note sub-title" id="group-coop">作品協力</h3>
-          <ol class="work-rows">
-            <li class="work-row has-work-color" style="--work-color:#E08AA8">
-              <p class="note note-chip row-number">07</p>
-              <figure class="window row-jacket"><span class="window-empty">IMAGE<br>準備中</span></figure>
-              <div class="note row-text">
-                <ul class="tags"><li>3年次</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/friend-1.html">友人作品#1</a></h4>
-                <p class="row-summary"><span class="todo">準備中</span></p>
-              </div>
-            </li>
-            <li class="work-row has-work-color" style="--work-color:#6CC4C0">
-              <p class="note note-chip row-number">08</p>
-              <figure class="window row-jacket"><span class="window-empty">IMAGE<br>準備中</span></figure>
-              <div class="note row-text">
-                <ul class="tags"><li>3年次</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/friend-2.html">友人作品#2</a></h4>
-                <p class="row-summary"><span class="todo">準備中</span></p>
-              </div>
-            </li>
-          </ol>
-        </section>
-<!-- /DEV-ONLY -->
-      </div>
-    </section>
   </main>
 
   <footer class="contact-area">
@@ -470,14 +469,14 @@
   </footer>
 </div>
 
-<script src="assets/common.js?v=19"></script>
+<script src="assets/common.js?v=20"></script>
 <!-- DEV-ONLY: 音（混ぜ方 A〜D の試し。耳で決めるまで公開用に出さない） -->
-<script src="assets/fog-sound.js?v=19"></script>
-<script src="assets/soundlink.js?v=19"></script>
+<script src="assets/fog-sound.js?v=20"></script>
+<script src="assets/soundlink.js?v=20"></script>
 <!-- /DEV-ONLY -->
-<!-- PUB: <script src="assets/sound-off.js?v=19"></script> -->
-<script src="assets/engine.js?v=19"></script>
-<script src="assets/top.js?v=19"></script>
-<script src="assets/progress.js?v=19"></script>
+<!-- PUB: <script src="assets/sound-off.js?v=20"></script> -->
+<script src="assets/engine.js?v=20"></script>
+<script src="assets/top.js?v=20"></script>
+<script src="assets/progress.js?v=20"></script>
 </body>
 </html>
