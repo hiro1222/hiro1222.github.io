@@ -471,3 +471,21 @@
 @media (max-width: 640px) {
   .talk-joined { padding: 20px 18px 24px; }
 }
+
+/* 下へ進む印: 点はずっと降り続ける（12-08 本人「動かなくなってる」）。
+   最初の画面が見えなくなったら止める（is-resting は top.js が付ける）。動きを減らす設定の人は上の決まりのまま止まる */
+.scroll-line::after {
+  /* 2.4 秒で降りて、1.6 秒休む（休む間は動かさないので、ずっと動かすより軽い） */
+  animation: scroll-dot-rest 4s ease-in-out infinite;
+}
+@keyframes scroll-dot-rest {
+  0% { transform: translateY(0); opacity: 0; }
+  12% { opacity: 1; }
+  48% { opacity: 1; }
+  60% { transform: translateY(70px); opacity: 0; }
+  100% { transform: translateY(70px); opacity: 0; }
+}
+.scroll-cue.is-resting .scroll-line::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .scroll-line::after { animation: none; }   /* 動きを減らす設定の人は止めたまま（上の決まりを上書きしないように、もう一度書く） */
+}

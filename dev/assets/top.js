@@ -420,3 +420,15 @@ const sectionWatcher = new IntersectionObserver(function (entries) {
 for (const id of ['hero', 'works', 'profile', 'contact']) {
   sectionWatcher.observe(document.getElementById(id));
 }
+
+// ---- 下へ進む印: 見えている間だけ点を動かす ----
+// 点はずっと降り続けるが、画面から外れたら止める（見えない所で描き直しを続けない）
+const scrollCue = document.querySelector('.scroll-cue');
+if (scrollCue && 'IntersectionObserver' in window) {
+  const cueWatcher = new IntersectionObserver(function (entries) {
+    for (const entry of entries) {
+      scrollCue.classList.toggle('is-resting', !entry.isIntersecting);
+    }
+  });
+  cueWatcher.observe(scrollCue);
+}
