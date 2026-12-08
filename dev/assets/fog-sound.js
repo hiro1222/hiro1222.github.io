@@ -1,5 +1,5 @@
 /*
- * 曇りの窓の音（比較用に混ぜ方を 4 通り）
+ * 曇りの窓の音（比較用に混ぜ方を 4 通り・雨の降り方を 3 通り）
  *
  * ページの雨の窓とは window.FogSound の関数だけでつなぐ。音の部品は画面を知らない。
  * 音のファイルは使わない。雨・しずく・ガラスの粒・部屋の響き・針・扉の音は全部ここで合成する。
@@ -7,6 +7,7 @@
  *   FogSound.start()              音の入（押した時に呼ぶ）。初回はここで AudioContext を作る
  *   FogSound.stop()               音の切
  *   FogSound.setMix(name)         'A' 'B' 'C' 'D'
+ *   FogSound.setRain(name)        'shito'（しとしと）'potsu'（ぽつぽつ）'sara'（さらさら）'roar'（前の雨）。押した時に呼ぶ
  *   FogSound.setOpenness(v)       0〜1。見えている窓のうち晴れている割合（曇り＝0、全部晴れ＝1）
  *   FogSound.dropHit(x, y, size)  ガラスに粒が当たった。x・y は画面の中の 0〜1、size は 0〜1
  *                                 4 つ目にその場所の晴れ具合（0〜1）を渡すと、そこの曇りでこもらせる。無ければ窓全体の値
@@ -20,7 +21,7 @@
  * D で扉の試しが出ている間は、閉じた扉の音が雨に埋もれないよう、窓の外（雨・しずく）を DOOR_DUCK_DB だけ下げる。
  *
  * 試験用（本番では呼ばない）:
- *   FogSound._renderWith(offlineContext, { seed: 7, solo: 'door' })
+ *   FogSound._renderWith(offlineContext, { seed: 7, solo: 'door', rain: 'shito' })
  *     渡した OfflineAudioContext に同じ部品を組んで鳴らし始める。タイマーは使わず、しずくは最後まで先に予約する。
  *     seed で乱数を固定、solo で 1 つの層だけ鳴らす（'rain' 'drips' 'ticks' 'needle' 'door'）。
  *     途中の時刻で関数を呼ぶ時は offlineContext.suspend(秒).then(...) の中で呼んで resume する（check/scenes.js が見本）。
@@ -44,7 +45,7 @@
   // 全体の大きさ（山がだいたい -12dBFS になるように測って決めた）
   const OUTPUT_DB = -3;
   // 4 つの混ぜ方の大きさをそろえる（check/verify.py で測って決めた）
-  const MIX_TRIM_DB = { A: 0, B: -0.1, C: 0, D: -0.1 };
+  const MIX_TRIM_DB = { A: 0, B: -0.3, C: 0.2, D: -0.15 };   // 12-08 しとしとで測り直した
   // 響きの量の補正。響きは低い音ほど長く残るので、低い所の多い雨では足した分が大きく出る（測って合わせた）
   const REVERB_TRIM_DB = -6.2;
 
@@ -60,6 +61,56 @@
     crackle: 0.12,      // 回っている間のノイズ
     door: 0.33          // 扉の向こうの音（扉が全部開いた時）
   };
+
+  // 雨の降り方。roar は前の雨（低い所の多いざあっ・時々寄せる強い雨）
+  // しとしと系は「細かい粒」「近くのぽつっ」「軒からの雨垂れ」を重ね、低い所と寄せてくる波を入れない
+  const RAIN = 'shito';
+  const GENTLE_RAINS = {
+    // しとしと: 細かい雨粒＋近くのぽつっ＋軒の雨垂れ 2 か所
+    shito: {
+      hush: 0.030,             // サーという薄い雨の地（2〜7kHz）
+      soft: 0.190,             // 窓ごしのやわらかい雨（250〜1200Hz）。曇っても残る所
+      patterPerSecond: 160,    // 葉や苔に当たる細かい粒の数（1 秒あたり）
+      patterLowHz: 1500,       // 細かい粒の高さの幅
+      patterHighHz: 6000,
+      patter: 0.060,
+      nearPerSecond: 4,        // 近くの葉や石の「ぽつっ」（1 秒あたり）
+      near: 0.12,
+      // 軒から落ちる雨垂れ: 間隔（秒）・間隔のゆらぎ（秒）・高さ（Hz）・左右・大きさ
+      eaves: [
+        { gap: 1.6, jitter: 0.25, frequency: 650, pan: -0.45, level: 0.18 },
+        { gap: 2.7, jitter: 0.5, frequency: 1000, pan: 0.55, level: 0.11 }
+      ]
+    },
+    // ぽつぽつ: 粒を少なく、雨垂れ 1 か所をゆっくり。いちばん静か
+    potsu: {
+      hush: 0.016,
+      soft: 0.140,
+      patterPerSecond: 50,
+      patterLowHz: 1500,
+      patterHighHz: 5000,
+      patter: 0.050,
+      nearPerSecond: 2,
+      near: 0.13,
+      eaves: [
+        { gap: 2.3, jitter: 0.35, frequency: 560, pan: -0.3, level: 0.20 }
+      ]
+    },
+    // さらさら: 細かい粒を多く軽く。雨垂れなし
+    sara: {
+      hush: 0.040,
+      soft: 0.190,
+      patterPerSecond: 420,
+      patterLowHz: 2500,
+      patterHighHz: 7000,
+      patter: 0.060,
+      nearPerSecond: 1,
+      near: 0.08,
+      eaves: []
+    }
+  };
+  // 降り方ごとの大きさ合わせ（晴れた時の大きさをそろえる。測って決める）
+  const RAIN_TRIM_DB = { roar: 0, shito: 1.1, potsu: 3.5, sara: 1.0 };   // しとしと系は晴れで -28 LUFS（前の雨より 3.6dB 小さく）
 
   // 混ぜ方ごとに入れる部品
   const MIX_PARTS = {
@@ -111,6 +162,7 @@
   // ページから受け取った値（音の入の前でも覚えておく）
   const wanted = {
     mix: 'A',
+    rain: RAIN,
     openness: 0,
     listenerX: 0.5,
     listenerY: 0.5,
@@ -128,6 +180,8 @@
   let dripTimer = null;
   let suspendTimer = null;
   let nextDripTime = 0;
+  let nextNearTime = 0;      // 近くのぽつっ（しとしと系）
+  let nextEaveTimes = [];    // 軒の雨垂れ（1 か所に 1 つ）
   let tickTokens = TICK_BURST;
   let lastTickTime = 0;
   let appliedOpenness = -1;
@@ -378,6 +432,97 @@
     scaleToRms(data, 0.25);
   }
 
+  // 短い「チッ」1 つ: 決まった高さの sin がすぐ消える
+  function addClickGrain(data, rate, start, frequency, amplitude, decaySeconds) {
+    const length = Math.round(decaySeconds * 5 * rate);
+    const cyclesPerSample = frequency / rate;
+    const shrink = Math.exp(-1 / (decaySeconds * rate));
+    const startCycle = random();
+    let envelope = amplitude;
+    for (let n = 0; n < length; n++) {
+      addWrapped(data, start + n, envelope * tableSine(startCycle + cyclesPerSample * n));
+      envelope *= shrink;
+    }
+  }
+
+  // 小さな水の泡「プチッ」1 つ: 高さが少し上がりながら消える（水たまりに落ちた粒の音）
+  function addBubbleGrain(data, rate, start, frequency, amplitude, decaySeconds) {
+    const length = Math.round(decaySeconds * 5 * rate);
+    const shrink = Math.exp(-1 / (decaySeconds * rate));
+    const riseSeconds = decaySeconds * 3;   // この間に高さが 1.5 倍まで上がる
+    let envelope = amplitude;
+    let cycles = 0;
+    for (let n = 0; n < length; n++) {
+      const t = n / rate;
+      const rise = 1 + 0.5 * Math.min(1, t / riseSeconds);
+      cycles += (frequency * rise) / rate;
+      addWrapped(data, start + n, envelope * tableSine(cycles));
+      envelope *= shrink;
+    }
+  }
+
+  // しとしと系の細かい雨粒: 「チッ」と「プチッ」を散らす。ほとんどが小さい粒で、時々少し大きい粒
+  function makeGentlePatterFill(style) {
+    return function (data, rate) {
+      const grainCount = Math.round((data.length / rate) * style.patterPerSecond);
+      const heightRange = style.patterHighHz - style.patterLowHz;
+      for (let g = 0; g < grainCount; g++) {
+        const start = Math.floor(random() * data.length);
+        const size = Math.pow(random(), 4);
+        const amplitude = 0.05 + 0.95 * size;
+        const frequency = style.patterLowHz + random() * heightRange;
+        if (random() < 0.3) {
+          addBubbleGrain(data, rate, start, frequency, amplitude * 0.6, 0.003 + random() * 0.004);
+        } else {
+          addClickGrain(data, rate, start, frequency, amplitude, 0.001 + random() * 0.003);
+        }
+      }
+      scaleToRms(data, 0.25);
+    };
+  }
+
+  // 近くの葉や石に落ちた「ぽつっ」: 一瞬のこすれ＋葉の短い鳴り＋やわらかい「とっ」。3 つに 1 つは小さな泡も付く
+  // 「とっ」は低めなので、曇って高い所が消えても窓ごしに残る
+  function makeNearDropBuffers(context) {
+    const buffers = [];
+    for (let variant = 0; variant < 8; variant++) {
+      const ring = 1200 + random() * 1800;
+      const ringDecay = 0.005 + random() * 0.008;
+      const thud = 350 + random() * 250;
+      const withBubble = variant % 3 === 0;
+      buffers.push(makeOneShotBuffer(context, 0.12, function (data, rate) {
+        for (let n = 0; n < data.length; n++) {
+          const t = n / rate;
+          const scrape = 0.5 * (random() * 2 - 1) * Math.exp(-t / 0.0012);
+          const leaf = Math.sin(2 * Math.PI * ring * t) * Math.exp(-t / ringDecay);
+          const tap = 0.45 * Math.sin(2 * Math.PI * thud * t) * Math.exp(-t / 0.008);
+          data[n] = scrape + leaf + tap;
+        }
+        if (withBubble) {
+          addBubbleGrain(data, rate, Math.round(0.004 * rate), ring * 1.3, 0.5, 0.012);
+        }
+      }));
+    }
+    return buffers;
+  }
+
+  // 軒から落ちた雨垂れ「ぽちゃん」: 水面を打つ一瞬＋泡の鳴り（高さが上がりながら消える）＋小さな 2 つ目の泡
+  function makeEaveDripBuffers(context, frequency) {
+    const buffers = [];
+    for (let variant = 0; variant < 4; variant++) {
+      const height = frequency * (0.96 + random() * 0.08);
+      buffers.push(makeOneShotBuffer(context, 0.4, function (data, rate) {
+        for (let n = 0; n < Math.round(0.003 * rate); n++) {
+          const t = n / rate;
+          data[n] += 0.35 * (random() * 2 - 1) * Math.exp(-t / 0.0008);
+        }
+        addBubbleGrain(data, rate, Math.round(0.002 * rate), height, 1.0, 0.03);
+        addBubbleGrain(data, rate, Math.round(0.028 * rate), height * 1.9, 0.3, 0.012);
+      }));
+    }
+    return buffers;
+  }
+
   // ガラスに当たる粒「チッ」: 一瞬のこすれ＋ガラスの高い鳴り＋小さな「トッ」
   // 山はそろえない（そろえると、こすれの雑音しだいで鳴りの大きさが毎回変わるため）
   function makeTickBuffers(context) {
@@ -594,20 +739,56 @@
       needle: makeGain(context, 1),
       door: makeGain(context, 1)
     };
-    p.layers.rain.connect(p.outsideBus);
-    p.layers.drips.connect(p.outsideBus);
+    // 雨としずくは、降り方ごとの大きさ合わせを通って窓の外へ
+    p.rainTrim = makeGain(context, dbToGain(RAIN_TRIM_DB[wanted.rain]));
+    p.rainTrim.connect(p.outsideBus);
+    p.layers.rain.connect(p.rainTrim);
+    p.layers.drips.connect(p.rainTrim);
     p.layers.ticks.connect(p.roomBus);    // 粒は 1 つずつ自分でこもらせる
     p.layers.needle.connect(p.roomBus);   // 針と扉は部屋の中の音
     p.layers.door.connect(p.roomBus);
 
-    buildRain(context, p.layers.rain);
+    if (wanted.rain === 'roar') {
+      buildRoarRain(context, p.layers.rain);
+    } else {
+      buildGentleRain(context, p, GENTLE_RAINS[wanted.rain]);
+    }
     p.tickBuffers = makeTickBuffers(context);
     buildNeedle(context, p);
     buildDoor(context, p);
     return p;
   }
 
-  function buildRain(context, destination) {
+  // しとしと系の雨: 薄いサー＋窓ごしのやわらかい雨＋細かい粒（ループ）。ぽつっと雨垂れは 1 回ずつ予約して鳴らす
+  function buildGentleRain(context, p, style) {
+    const destination = p.layers.rain;
+
+    // サーという薄い雨の地: 白い雑音の 2〜7kHz だけ。大きさはほとんど動かさない
+    const hush = makeLoopSource(context, makeNoiseBuffer(context, 6.1));
+    const hushMove = makeGain(context, style.hush);
+    addWobble(context, hushMove.gain, 0.071, style.hush * 0.08);
+    connectInOrder([hush, makeHighpass(context, 2000), makeLowpass(context, 7000, PLAIN_Q_DB), hushMove, destination]);
+
+    // 窓ごしのやわらかい雨: 250〜1200Hz。曇っても残るのはここ（低い所は 250Hz で切って、ごうごうにしない）
+    const soft = makeLoopSource(context, makeNoiseBuffer(context, 7.3));
+    const softMove = makeGain(context, style.soft);
+    addWobble(context, softMove.gain, 0.029, style.soft * 0.06);
+    connectInOrder([soft, makeHighpass(context, 250), makeHighpass(context, 250), makeLowpass(context, 1200, PLAIN_Q_DB), softMove, destination]);
+
+    // 葉や苔に当たる細かい粒
+    const patter = makeLoopSource(context, makeSoundBuffer(context, 5.3, 2, makeGentlePatterFill(style)));
+    const patterMove = makeGain(context, style.patter);
+    addWobble(context, patterMove.gain, 0.083, style.patter * 0.1);
+    connectInOrder([patter, makeHighpass(context, 1000), patterMove, destination]);
+
+    // 1 回ずつ鳴らす音の素
+    p.nearDropBuffers = makeNearDropBuffers(context);
+    p.eaveDripBuffers = style.eaves.map(function (eave) {
+      return makeEaveDripBuffers(context, eave.frequency);
+    });
+  }
+
+  function buildRoarRain(context, destination) {
     // ざあっという雨の本体: 白い雑音から低い所と高すぎる所を削る。2 つの揺れで大きさがゆっくり動く
     const wash = makeLoopSource(context, makeNoiseBuffer(context, 6.1));
     const washMove = makeGain(context, LEVEL.rainWash);
@@ -718,6 +899,15 @@
 
   // しずくの予約: 次の時刻が先読みの範囲に入ったら鳴らす
   function scheduleDrips(untilTime) {
+    if (wanted.rain === 'roar') {
+      scheduleFarDrips(untilTime);
+    } else {
+      scheduleGentleDrops(untilTime, GENTLE_RAINS[wanted.rain]);
+    }
+  }
+
+  // 前の雨（roar）の遠くのしずく
+  function scheduleFarDrips(untilTime) {
     const now = audio.currentTime;
     if (nextDripTime < now) {
       nextDripTime = now + 0.05;   // 裏に回って遅れた分はまとめて鳴らさない
@@ -726,6 +916,58 @@
       playDrip(nextDripTime);
       nextDripTime += DRIP_GAP_MIN + random() * DRIP_GAP_RANGE;
     }
+  }
+
+  // しとしと系: 近くのぽつっ（ばらばらの間隔）と、軒の雨垂れ（だいたい決まった間隔）
+  function scheduleGentleDrops(untilTime, style) {
+    const now = audio.currentTime;
+    if (nextNearTime < now) {
+      nextNearTime = now + 0.05;   // 裏に回って遅れた分はまとめて鳴らさない
+    }
+    while (nextNearTime < untilTime) {
+      playNearDrop(nextNearTime, style);
+      // 間隔は平均 1/nearPerSecond 秒。短い間隔ほど多い（雨粒は好きな時に落ちる）
+      nextNearTime += -Math.log(1 - random()) / style.nearPerSecond;
+    }
+    for (let i = 0; i < style.eaves.length; i++) {
+      const eave = style.eaves[i];
+      if (nextEaveTimes[i] === undefined || nextEaveTimes[i] < now) {
+        nextEaveTimes[i] = now + 0.3 + random() * eave.gap;
+      }
+      while (nextEaveTimes[i] < untilTime) {
+        playEaveDrip(nextEaveTimes[i], i, eave);
+        nextEaveTimes[i] += eave.gap + (random() * 2 - 1) * eave.jitter;
+      }
+    }
+  }
+
+  function playNearDrop(time, style) {
+    const buffers = parts.nearDropBuffers;
+    const loudness = style.near * (0.2 + 0.8 * Math.pow(random(), 2));
+    const pitch = 0.85 + random() * 0.3;
+    playDropBuffer(time, buffers[Math.floor(random() * buffers.length)], loudness, pitch, random() * 1.8 - 0.9);
+  }
+
+  function playEaveDrip(time, index, eave) {
+    const buffers = parts.eaveDripBuffers[index];
+    const loudness = eave.level * (0.8 + 0.2 * random());
+    const pitch = 0.98 + random() * 0.04;
+    playDropBuffer(time, buffers[Math.floor(random() * buffers.length)], loudness, pitch, eave.pan);
+  }
+
+  // 作っておいた 1 回だけの音を、決めた時刻・大きさ・高さ・左右で鳴らす（窓の外の音なので曇りのこもりを通る）
+  function playDropBuffer(time, buffer, loudness, pitch, pan) {
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = pitch;
+    const volume = makeGain(audio, loudness);
+    const panner = makePanner(audio, pan);
+    connectInOrder([source, volume, panner, parts.layers.drips]);
+    source.start(time);
+    source.onended = function () {
+      panner.disconnect();
+    };
+    counts.dripsPlayed += 1;
   }
 
   function playDrip(time) {
@@ -852,6 +1094,40 @@
     }
   }
 
+  // 雨の降り方を替える（比べる時だけ）。雨の部品は組む時に作るので、鳴っている時は組み直す。
+  // 押した時（クリック）の中で呼ぶ: 新しい AudioContext をそこで作るため
+  function setRain(name) {
+    if (name !== 'roar' && !GENTLE_RAINS[name]) {
+      return;
+    }
+    if (name === wanted.rain) {
+      return;
+    }
+    wanted.rain = name;
+    if (!audio || isOffline) {
+      return;   // 次に start した時に新しい降り方で組む
+    }
+    const wasOn = isOn;
+    clearInterval(dripTimer);
+    clearTimeout(suspendTimer);
+    // 前の音はじわっと消してから閉じる（ぷつっと切らない）
+    const oldAudio = audio;
+    parts.output.gain.setTargetAtTime(0, oldAudio.currentTime, 0.08);
+    setTimeout(function () {
+      oldAudio.close();
+    }, 500);
+    audio = null;
+    parts = null;
+    isOn = false;
+    appliedOpenness = -1;
+    appliedDoorAngle = -1;
+    nextNearTime = 0;
+    nextEaveTimes = [];
+    if (wasOn) {
+      start();
+    }
+  }
+
   function setOpenness(value) {
     if (!isNumber(value)) {
       return;
@@ -972,8 +1248,13 @@
     if (isNumber(settings.seed)) {
       random = makeSeededRandom(settings.seed);
     }
+    if (settings.rain && (settings.rain === 'roar' || GENTLE_RAINS[settings.rain])) {
+      wanted.rain = settings.rain;
+    }
     audio = offlineContext;
     isOffline = true;
+    nextNearTime = 0;
+    nextEaveTimes = [];
     counts.ticksPlayed = 0;
     counts.ticksSkipped = 0;
     counts.dripsPlayed = 0;
@@ -999,6 +1280,7 @@
       isOn: isOn,
       contextState: null,
       mix: wanted.mix,
+      rain: wanted.rain,
       openness: wanted.openness,
       fogCutoffHz: Math.round(fogCutoffFor(wanted.openness)),
       listener: [wanted.listenerX, wanted.listenerY],
@@ -1022,6 +1304,7 @@
     start: start,
     stop: stop,
     setMix: setMix,
+    setRain: setRain,
     setOpenness: setOpenness,
     dropHit: dropHit,
     setListener: setListener,

@@ -1,10 +1,13 @@
-// ---- 音（混ぜ方 A〜D を比べる）: 音の部品 FogSound とページをつなぐ所 ----
+// ---- 音（雨の降り方 3 つ・混ぜ方 A〜D を比べる）: 音の部品 FogSound とページをつなぐ所 ----
 // 音そのものは sound.js が作る。ここは「音」のボタンと、雨の窓の様子を音へ渡すだけ。
 // 「音」を押すまでは何も鳴らさない（AudioContext も押した時に sound.js が作る）。
 
 const SOUND_STATE_KEY = 'fogSoundOn';    // 入・切を、上のページ ⇄ 作品のページで持ち越す（sessionStorage）
 const SOUND_MIX_KEY = 'fogSoundMix';     // 選んだ混ぜ方も持ち越す
 const SOUND_MIXES = ['A', 'B', 'C', 'D'];
+const SOUND_RAIN_KEY = 'fogSoundRain';   // 選んだ雨の降り方も持ち越す
+// 雨の降り方: [sound.js での名前, ボタンの字]
+const SOUND_RAINS = [['shito', 'しとしと'], ['potsu', 'ぽつぽつ'], ['sara', 'さらさら']];
 const OPENNESS_EVERY_MS = 100;           // 曇り具合を音へ渡す間隔（1 秒に 10 回）
 const DROP_SOUND_GAP_MS = 1000 / 12;     // ガラスに当たる粒の音は 1 秒に 12 回まで
 const SAMPLE_WIDTH = 32;                 // 曇り具合を数える小さな写しの幅（高さは画面の縦横の比で決める）
@@ -16,6 +19,7 @@ let soundIsOn = false;       // ボタンが「入」か
 let soundStarted = false;    // 本当に鳴らし始めたか（ページを移った後は、どこかを押すまで待つ）
 let soundLoopRunning = false;
 let currentMix = 'A';
+let currentRain = 'shito';
 let doorAvailable = false;   // このページに扉の試しがあるか（IdReal の作品のページだけ）
 let lastOpennessAt = 0;
 let lastDropSoundAt = 0;
@@ -59,6 +63,21 @@ soundToggle.setAttribute('aria-label', '音');
 soundToggle.innerHTML = SPEAKER_ICON;
 
 const soundPanel = makeElement('div', 'sound-panel');
+// 雨の降り方（比べる時だけ）
+const rainGroup = makeElement('div', 'mix-choice rain-choice');
+rainGroup.setAttribute('role', 'group');
+rainGroup.setAttribute('aria-label', '雨の降り方');
+const rainButtons = [];
+for (const [name, label] of SOUND_RAINS) {
+  const button = makeElement('button', 'mix-button', label);
+  button.type = 'button';
+  button.dataset.rain = name;
+  button.addEventListener('click', function () {
+    chooseRain(name);
+  });
+  rainGroup.append(button);
+  rainButtons.push(button);
+}
 const mixGroup = makeElement('div', 'mix-choice');
 mixGroup.setAttribute('role', 'group');
 mixGroup.setAttribute('aria-label', '比較用');
@@ -82,7 +101,7 @@ doorSlider.max = '90';
 doorSlider.step = '1';
 doorSlider.value = '0';
 doorControl.append(document.createTextNode('扉'), doorSlider);
-soundPanel.append(mixGroup, doorControl);
+soundPanel.append(rainGroup, mixGroup, doorControl);
 soundControls.append(soundToggle, soundPanel);
 document.querySelector('.top-bar-inner').append(soundControls);
 
@@ -95,6 +114,9 @@ function updateSoundControls() {
   soundPanel.hidden = !soundIsOn;
   for (const button of mixButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.mix === currentMix));
+  }
+  for (const button of rainButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.rain === currentRain));
   }
   doorControl.hidden = !showDoorControl();
 }
@@ -160,7 +182,16 @@ function onFirstGesture(event) {
   startSound();
 }
 
-// ---- 混ぜ方と扉 ----
+// ---- 雨の降り方・混ぜ方と扉 ----
+
+// 鳴っている時は sound.js が雨を組み直す（押した時の中で呼ぶ）
+function chooseRain(name) {
+  currentRain = name;
+  save(SOUND_RAIN_KEY, name);
+  FogSound.setRain(name);
+  updateSoundControls();
+}
+
 
 function chooseMix(name) {
   currentMix = name;
@@ -302,6 +333,13 @@ if (SOUND_MIXES.includes(savedMix)) {
   currentMix = savedMix;
 }
 FogSound.setMix(currentMix);
+const savedRain = readSaved(SOUND_RAIN_KEY);
+for (const [name] of SOUND_RAINS) {
+  if (name === savedRain) {
+    currentRain = savedRain;
+  }
+}
+FogSound.setRain(currentRain);
 if (readSaved(SOUND_STATE_KEY) === 'on') {
   soundIsOn = true;
   waitForGesture();
