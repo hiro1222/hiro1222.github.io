@@ -549,3 +549,7 @@
 .row-number::before { background: color-mix(in oklab, var(--work-color) 30%, var(--fog-note)); opacity: 0.8; }
 /* 夜は地が暗く、30% だと色がほとんど見えないので少し濃くする */
 [data-pal="night"] .row-number::before { background: color-mix(in oklab, var(--work-color) 45%, var(--fog-note)); }
+
+/* 最初の画面の一行（12-08 本人「28卒ゲームエンジニア　サウンドプログラマー志望にしよう」。つなぎはプロフィールの一行と同じ「・」） */
+/* 2 つのかたまりに分けてあり、狭い画面ではかたまりの間でだけ折れる */
+.hero-aim span { display: inline-block; }
