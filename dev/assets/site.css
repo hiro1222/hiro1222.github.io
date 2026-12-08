@@ -396,3 +396,9 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
   animation-duration: 2s;
   animation-timing-function: ease-in-out;
 }
+
+/* ---- 夜にだけ別の色を持つ作品（2026-12-08 本人「お墨は黒よりのグレー」） ---- */
+/* 黒寄りの灰色は夜の地（ほぼ黒）に沈んで、番号や再生の印が読めない。夜だけ少し明るい灰色に替える */
+/* 2 色は make_dev.py の work_color_attrs が style に書く（works.json の color と nightColor） */
+.has-night-color { --work-color: var(--work-day-color); }
+[data-pal="night"] .has-night-color { --work-color: var(--work-night-color); }
