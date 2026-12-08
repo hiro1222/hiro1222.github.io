@@ -64,6 +64,9 @@ const REGROW_DELAY_MS = 5000;   // 開いてからしばらくは曇りを戻さ
 const REGROW_EVERY_MS = 133;    // この間隔で曇りを少し戻す
 const REGROW_ALPHA = 0.03;      // 1 回に戻す濃さ（残りの 3%）
 const REGROW_FINISH = 0.006;    // 8 ビットで止まらず戻りきるよう、毎回少しだけ足す
+// 人が拭いた所は曇りを戻さない（2026-12-08 本人「窓固定だからさ 曇りの解消を戻らないようにして1度拭ったらもう消えたままにしよう」）
+// 曇りが戻るのは雨粒が流れた跡だけ。false にすると前と同じ（人が拭いた所も 5 秒後から曇り直す）
+const KEEP_USER_WIPES = true;
 const SLIDE_RADIUS = 4.6;       // これより大きい粒は流れ落ちる
 const MAX_SLIDING = 10;
 const TRAIL_STRENGTH = 0.1;     // 粒の跡は 1 回でうっすら（1 本で 4 分の 1 ほど晴れる）
@@ -95,6 +98,10 @@ let forestPaintedHeight = 0;
 let forestHeight = 0;           // 森の絵の高さ（画面の px）。森が動く時は画面より高い
 const sceneryMap = document.createElement('canvas');
 const sceneryMapContext = sceneryMap.getContext('2d');
+// 人が拭いた所の地図（曇りの地図と同じ座標。濃いほど、しっかり拭いた所）。KEEP_USER_WIPES の時だけ使う
+// 曇りの地図とは分けて持ち、描く時に曇りから抜く（曇りの地図の方は雨粒の跡だけが戻っていく）
+const userWipeMap = document.createElement('canvas');
+const userWipeMapContext = userWipeMap.getContext('2d');
 let blurredForest = null;
 let drops = [];
 let running = false;
@@ -1145,15 +1152,38 @@ function listenUserWipe(listener) {
   userWipeListeners.push(listener);
 }
 
+// 人が拭いた所を、人が拭いた所の地図に書き足す（座標は窓の座標。筆と歩幅は wipeLine と同じ）
+function rememberUserWipe(fromX, fromY, toX, toY, radius, strength) {
+  const mapRadius = Math.max(0.6, radius * sceneryMapScale);
+  const distance = Math.hypot(toX - fromX, toY - fromY);
+  const steps = Math.max(1, Math.ceil(distance / Math.max(1, radius * 0.35)));
+  userWipeMapContext.globalAlpha = strength;
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    const x = (fromX + (toX - fromX) * t) * sceneryMapScale;
+    const y = (fromY + (toY - fromY) * t) * sceneryMapScale;
+    userWipeMapContext.drawImage(brushSprite, x - mapRadius, y - mapRadius, mapRadius * 2, mapRadius * 2);
+  }
+  userWipeMapContext.globalAlpha = 1;
+}
+
 function userWipeLine(fromX, fromY, toX, toY, radius, strength) {
-  wipeLine(fromX, pageToGlassY(fromY), toX, pageToGlassY(toY), radius, strength);
+  if (KEEP_USER_WIPES) {
+    rememberUserWipe(fromX, pageToGlassY(fromY), toX, pageToGlassY(toY), radius, strength);
+  } else {
+    wipeLine(fromX, pageToGlassY(fromY), toX, pageToGlassY(toY), radius, strength);
+  }
   userWipeListeners.forEach(function (listener) {
     listener(fromX, fromY, toX, toY, radius, strength);
   });
 }
 
 function userWipeAt(x, y, radius, strength) {
-  wipeAt(x, pageToGlassY(y), radius, strength);
+  if (KEEP_USER_WIPES) {
+    rememberUserWipe(x, pageToGlassY(y), x, pageToGlassY(y), radius, strength);
+  } else {
+    wipeAt(x, pageToGlassY(y), radius, strength);
+  }
   userWipeListeners.forEach(function (listener) {
     listener(x, y, x, y, radius, strength);
   });
@@ -1217,8 +1247,25 @@ function buildSceneryMap() {
   sceneryMap.height = Math.max(1, Math.ceil(pageHeight * sceneryMapScale));
   sceneryMapContext.fillStyle = '#FFFFFF';
   sceneryMapContext.fillRect(0, 0, sceneryMap.width, sceneryMap.height);
+  // 人が拭いた所の地図も同じ大きさで空にする（画面の幅が変わった時は、曇りも雨も最初からなので）
+  userWipeMap.width = sceneryMap.width;
+  userWipeMap.height = sceneryMap.height;
   wipeOpeningArc();
   stampKeptWipes();
+}
+
+// 人が拭いた所の地図を、曇りの地図の高さまで伸ばす（今までに拭いた所は残す）
+// 縮めはしない（スマホのアドレスバーで画面の高さが行き来しても、下の方の拭いた所が消えないように）
+function growUserWipeMap() {
+  if (userWipeMap.height >= sceneryMap.height) {
+    return;
+  }
+  const oldMap = document.createElement('canvas');
+  oldMap.width = userWipeMap.width;
+  oldMap.height = userWipeMap.height;
+  oldMap.getContext('2d').drawImage(userWipeMap, 0, 0);
+  userWipeMap.height = sceneryMap.height;
+  userWipeMapContext.drawImage(oldMap, 0, 0);
 }
 
 // ページの高さが変わった時（字の読み込みなど）、拭いた跡を残したまま地図を伸ばす
@@ -1240,6 +1287,7 @@ function fitSceneryMapToPage() {
     sceneryMapContext.fillStyle = '#FFFFFF';
     sceneryMapContext.fillRect(0, oldHeight, sceneryMap.width, newHeight - oldHeight);
   }
+  growUserWipeMap();
   stampKeptWipes();
 }
 
@@ -1269,6 +1317,10 @@ function regrowFog() {
   const height = Math.ceil(viewHeight * sceneryMapScale) + 8;
   regrowArea(sceneryMapContext, 0, top, sceneryMap.width, height);
   stampKeptWipes();
+  // 絵の上の曇りは人が拭いた所だけなので、拭いたままにする時は戻さない
+  if (KEEP_USER_WIPES) {
+    return;
+  }
   regrowListeners.forEach(function (listener) {
     listener();
   });
@@ -1541,6 +1593,15 @@ function drawSceneryFog(scrollTop) {
     0, scrollTop * sceneryMapScale, sceneryMap.width, viewHeight * sceneryMapScale,
     0, 0, fogCanvas.width, fogCanvas.height
   );
+  // 人が拭いた所を抜く（こちらの地図は曇りが戻らないので、拭いた所は晴れたまま）
+  if (KEEP_USER_WIPES) {
+    g.globalCompositeOperation = 'destination-out';
+    drawSlice(
+      g, userWipeMap,
+      0, scrollTop * sceneryMapScale, sceneryMap.width, viewHeight * sceneryMapScale,
+      0, 0, fogCanvas.width, fogCanvas.height
+    );
+  }
   g.globalCompositeOperation = 'source-over';
   if (glassMode === 'fixed') {
     cutKeptWipesOnScreen(g);
