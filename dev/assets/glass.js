@@ -12,6 +12,12 @@ const GLASS_MAX_BLUR_LEVEL = 4.6;   // 曇りきった所のぼけ（mipmap の�
 const GLASS_DROP_BLUR_LEVEL = 0.6;  // 粒の中のぼけ（粒はレンズなので景色がはっきり映る）
 const GLASS_LENS_SPAN = 5.0;        // 粒の中に映る景色の広さ（粒の半径の何倍の範囲が映るか）
 const GLASS_DROP_RADIUS = 0.8;      // 今の雨粒の絵と同じ大きさ（絵の 1 辺の 0.4 倍の半径）
+const GLASS_DROP_SIZE = 1.6;        // 雨粒を描く大きさ（動きの計算の半径の何倍で描くか）
+const GLASS_BEAD_AREA = 1800;       // 画面の何 px² ごとに 1 粒置くか（engine.js は 13000）
+const GLASS_BEAD_MIN = 40;
+const GLASS_BEAD_MAX = 700;
+const GLASS_MIST_CELL = 11;         // 霧の粒を置くます目の 1 辺（px）。ます目 1 つに粒 1 つまで
+const GLASS_MIST_LENS = 3.0;        // 霧の粒の中に映る景色の広さ（粒の半径の何倍）
 
 // 動かす前に確かめる: WebGL2 が無い・?gl=0 の時は、今までの描き方のまま
 const glassParams = new URLSearchParams(location.search);
@@ -61,8 +67,25 @@ uniform float uSceneSpan;   // 景色の絵のうち、画面に入っている�
 uniform float uMaxBlur;
 uniform vec4 uHaze;         // 曇りの白（rgb と濃さ）
 uniform vec2 uTexel;        // 画面の 1px（0〜1）
+uniform vec2 uView;         // 画面の大きさ（px）
+uniform float uGlassScroll; // 窓の座標の上端（px）。霧の粒をガラスに貼りつけておくため
+uniform float uMistCell;
+uniform float uMistLens;
+uniform vec3 uShine;        // 粒の左上の光の色
+uniform vec4 uRim;          // 粒の縁の色
 in vec2 vUv;
 out vec4 outColor;
+
+// ます目ごとに決まった乱数 3 つ（0〜1）。同じます目なら毎回同じ値になる
+vec3 cellRandom(uvec2 cell, uint salt) {
+  uint h = cell.x * 1597334677u ^ cell.y * 3812015801u ^ salt * 2654435761u;
+  h ^= h >> 16;
+  h *= 2246822519u;
+  h ^= h >> 13;
+  h *= 3266489917u;
+  h ^= h >> 16;
+  return vec3(float(h & 1023u), float((h >> 10) & 1023u), float((h >> 20) & 1023u)) / 1023.0;
+}
 
 // ぼけた景色を読む。mipmap の段をそのまま読むと四角く見えるので、まわりの 4 点も混ぜる
 vec3 blurredScene(vec2 uv, float level) {
@@ -85,6 +108,30 @@ void main() {
   vec3 far = blurredScene(sceneUv, uMaxBlur);
   vec3 color = mix(near, far, fog);
   color = mix(color, uHaze.rgb, uHaze.a * fog);
+
+  // 霧の粒: ガラスの座標をます目に分けて、ます目ごとに乱数で粒を 1 つ置く
+  vec2 glassPx = vec2(vUv.x * uView.x, vUv.y * uView.y + uGlassScroll);
+  vec2 inCells = glassPx / uMistCell;
+  uvec2 cell = uvec2(floor(inCells));
+  vec3 place = cellRandom(cell, 1u);
+  vec3 shape = cellRandom(cell, 2u);
+  float radius = mix(0.6, 2.4, shape.x * shape.x);          // px。小さい粒が多い
+  float margin = (radius + 0.5) / uMistCell;                 // 粒がます目からはみ出さないように
+  vec2 center = mix(vec2(margin), vec2(1.0 - margin), place.xy);
+  vec2 fromCenterPx = (fract(inCells) - center) * uMistCell;
+  float fromCenter = length(fromCenterPx) / radius;          // 粒の縁が 1
+  bool hasDrop = place.z < 0.7;                              // 3 割のます目には粒を置かない
+  // 曇りが残っている所だけに出す（拭いた所・流れた跡は、粒ごと取れている）
+  float amount = smoothstep(0.5, 0.9, fog) * clamp((1.0 - fromCenter) * radius + 0.5, 0.0, 1.0);
+  if (hasDrop && amount > 0.0) {
+    // 粒はレンズ: 向こうの景色が逆さに映る
+    vec2 lookUv = vUv - fromCenterPx * uMistLens / uView;
+    vec3 inside = textureLod(uScene, vec2(lookUv.x, uSceneTop + lookUv.y * uSceneSpan), 1.0).rgb;
+    inside = mix(inside, uRim.rgb, uRim.a * smoothstep(0.4, 1.0, fromCenter));
+    vec2 fromShine = fromCenterPx / radius - vec2(-0.35, -0.4);
+    inside += uShine * smoothstep(0.6, 0.0, length(fromShine));
+    color = mix(color, inside, amount);
+  }
   outColor = vec4(color, 1.0);
 }`;
 
@@ -250,13 +297,14 @@ function collectDrops(scrollTop) {
     if (y < -20 || y > viewHeight + 20) {
       continue;
     }
-    let stretch = 1;
+    // 止まっている粒も、粒ごとに少しだけ縦長にする（まん丸ばかりだと作り物に見える）
+    let stretch = 1 + (drop.wobble % 1) * 0.2;
     if (drop.sliding && drop.pause <= 0) {
       stretch = 1.22;
     }
     dropData[count * 4] = drop.x;
     dropData[count * 4 + 1] = y;
-    dropData[count * 4 + 2] = drop.radius;
+    dropData[count * 4 + 2] = drop.radius * GLASS_DROP_SIZE;
     dropData[count * 4 + 3] = stretch;
     count += 1;
   }
@@ -291,6 +339,13 @@ function drawGlass(scrollTop) {
   gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uMaxBlur'), GLASS_MAX_BLUR_LEVEL);
   gl.uniform4fv(gl.getUniformLocation(sceneryProgram, 'uHaze'), parseRgba(scene.haze));
   gl.uniform2f(gl.getUniformLocation(sceneryProgram, 'uTexel'), 1 / forestCanvas.width, 1 / forestCanvas.height);
+  gl.uniform2f(gl.getUniformLocation(sceneryProgram, 'uView'), viewWidth, viewHeight);
+  gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uGlassScroll'), scrollTop);
+  gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uMistCell'), GLASS_MIST_CELL);
+  gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uMistLens'), GLASS_MIST_LENS);
+  const mistShine = parseRgba(scene.dropShine);
+  gl.uniform3f(gl.getUniformLocation(sceneryProgram, 'uShine'), mistShine[0] * mistShine[3], mistShine[1] * mistShine[3], mistShine[2] * mistShine[3]);
+  gl.uniform4fv(gl.getUniformLocation(sceneryProgram, 'uRim'), parseRgba(scene.dropRim));
   gl.bindVertexArray(null);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -326,6 +381,21 @@ function drawGlass(scrollTop) {
   }
 }
 
+// はじめから粒が付いた窓にする（1 粒ずつ増えるのを待たない）。ここで足す粒の音は鳴らさない
+function fillBeads() {
+  const scrollTop = glassScroll();
+  let visible = 0;
+  for (const drop of drops) {
+    if (!drop.sliding && drop.y > scrollTop && drop.y < scrollTop + viewHeight) {
+      visible += 1;
+    }
+  }
+  const missing = beadTarget() - visible;
+  if (missing > 0) {
+    scatterBeads(missing, scrollTop, viewHeight);
+  }
+}
+
 // ---- engine.js の「描く」所を差し替える ----
 if (gl) {
   try {
@@ -336,12 +406,19 @@ if (gl) {
   }
 }
 if (gl && glassReady) {
-  // 景色を描き直したら、GPU の絵も送り直す
+  // 雨粒の数: 描くのが GPU になって軽くなったので、engine.js の 7〜8 倍まで置く
+  beadTarget = function () {
+    const count = Math.round(viewWidth * viewHeight / GLASS_BEAD_AREA);
+    return Math.max(GLASS_BEAD_MIN, Math.min(GLASS_BEAD_MAX, count));
+  };
+  // 景色を描き直したら、GPU の絵も送り直す。窓の粒も足りない分を足す
   const originalDrawForest = drawForest;
   drawForest = function () {
     originalDrawForest();
     sceneDirty = true;
+    fillBeads();
   };
+  fillBeads();
   // 毎コマの描く所: 景色・曇り・雨粒は WebGL、長押しの輪だけ今の canvas
   window.glassTimes = [];   // 確かめ用: 1 コマを描くのにかかった時間（ms）
   drawAll = function () {

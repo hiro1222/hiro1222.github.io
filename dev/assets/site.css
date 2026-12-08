@@ -402,3 +402,50 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
 /* 2 色は make_dev.py の work_color_attrs が style に書く（works.json の color と nightColor） */
 .has-night-color { --work-color: var(--work-day-color); }
 [data-pal="night"] .has-night-color { --work-color: var(--work-night-color); }
+
+/* ---- 左上の名前（2026-12-08 本人「前のポートフォリオマネしたいかも、今スカスカすぎ」） ---- */
+/* 前の版（12-07 の公開版）と同じ形: 小さなレコードの盤 ＋ 英字の名前 ＋ 小さい Portfolio */
+.bar-logo { gap: 10px; letter-spacing: 0; }
+/* 盤: 真ん中の穴 → 作品の色のラベル（ここではサイトの印の色）→ 黒い盤 */
+.logo-disc {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--bar-ground) 0 11%, var(--accent) 13% 40%, #15191C 42% 100%);
+  box-shadow: 0 0 0 1px var(--bar-line);
+  transition: transform 0.6s ease;
+}
+/* 盤の溝（ラベルの外だけ） */
+.logo-disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle closest-side, transparent 0 1.2px, rgba(255, 255, 255, 0.08) 1.2px 2px);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 0 44%, #000 46%);
+  mask: radial-gradient(circle closest-side, transparent 0 44%, #000 46%);
+}
+/* ラベルの上の小さい点。回った時に回ったと分かるように */
+.logo-disc::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 14px;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--bar-ground);
+}
+.bar-logo:hover .logo-disc { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .logo-disc { transition: none; }
+}
+.logo-text { display: flex; flex-direction: column; line-height: 1.2; }
+.logo-who { font-size: 16px; font-weight: 700; letter-spacing: 0.1em; }
+.logo-mark { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; color: var(--ink-soft); }
+/* スマホでは上の帯に空きが無いので、盤だけにする（名前は最初の画面に大きく出ている） */
+@media (max-width: 420px) {
+  .logo-text { display: none; }
+}
