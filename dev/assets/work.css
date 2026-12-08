@@ -495,8 +495,8 @@
   .row-disc-spin { animation: none; }
 }
 
-/* 動画を止めた時は、盤をその場で止める（回り始めからやり直さない。script が is-spin-paused を付ける） */
-.deck.is-spin-paused .record-spin { animation-play-state: paused; }
+/* 盤を回すのは script（work-page.js の turnRecord）。白い丸が左上に来る所で止めたいので、CSS の回転は使わない */
+.deck.is-spinning .record-spin { animation: none; }
 
 /* 回っていないのが分かる白い丸（12-08 本人「左上、cos70 くらいの位置に白〇を止めておく」）
    盤の左半分はジャケットの後ろなので、見えている右半分の左上に置く。
