@@ -4,7 +4,10 @@
 // 考え方は BigWings さんの Heartfelt（Shadertoy）から借りた。コードは写していない。
 //   ・曇りのぼけ具合 = 絵を何段も縮めた写し（mipmap）のどの段を読むか
 //   ・雨粒 = 小さなレンズ。粒の向こうの景色を、逆さに広く映す
-//   ・流れた跡 = 曇りが薄くなった所なので、ぼけが小さくなる
+//   ・流れた跡 = 曇りが薄くなった所なので、ぼけが小さくなる（RAIN_OUTSIDE が false の時だけ）
+// RAIN_OUTSIDE（engine.js）が true の時は、雨はガラスの外側・曇りは内側:
+//   景色と雨粒を「窓の外の絵」として別の絵に描いてから、その絵を曇りでぼかして白くする。
+//   なので曇った所では雨粒もぼけ、拭いた所でだけ雨粒と景色がくっきり見える
 // 雨粒の動き・拭く・音は engine.js のまま。ここは「描く」所だけを差し替える。
 // engine.js の後に読む（engine.js の変数と関数をそのまま使う）。
 
@@ -135,6 +138,19 @@ void main() {
   outColor = vec4(color, 1.0);
 }`;
 
+// ---- 窓の外の景色（RAIN_OUTSIDE の時）: 曇りも霧の粒も無い、くっきりした景色だけ ----
+const OUTSIDE_FRAGMENT = `#version 300 es
+precision highp float;
+uniform sampler2D uScene;
+uniform float uSceneTop;
+uniform float uSceneSpan;
+in vec2 vUv;
+out vec4 outColor;
+void main() {
+  vec2 sceneUv = vec2(vUv.x, uSceneTop + vUv.y * uSceneSpan);
+  outColor = vec4(textureLod(uScene, sceneUv, 0.0).rgb, 1.0);
+}`;
+
 // ---- 2 枚目: 雨粒（粒ごとに四角を 1 つ描いて、中を丸いレンズにする） ----
 const DROP_VERTEX = `#version 300 es
 in vec2 aCorner;            // 四角の角（-1〜1）
@@ -203,6 +219,11 @@ void main() {
 let glassReady = false;
 let sceneryProgram = null;
 let dropProgram = null;
+let outsideProgram = null;      // 窓の外の景色を描く（RAIN_OUTSIDE の時だけ）
+let outsideTexture = null;      // 窓の外の絵（景色＋雨粒）。曇りの所でこれをぼかして読む
+let outsideFramebuffer = null;  // outsideTexture に描くための描き先
+let outsideWidth = 0;
+let outsideHeight = 0;
 let sceneTexture = null;
 let fogTexture = null;
 let dropBuffer = null;
@@ -236,6 +257,11 @@ function setupGlass() {
   dropProgram = buildProgram(DROP_VERTEX, DROP_FRAGMENT);
   sceneTexture = makeTexture();
   fogTexture = makeTexture();
+  if (RAIN_OUTSIDE) {
+    outsideProgram = buildProgram(SCENERY_VERTEX, OUTSIDE_FRAGMENT);
+    outsideTexture = makeTexture();
+    outsideFramebuffer = gl.createFramebuffer();
+  }
 
   // 雨粒の四角: 角 6 つ（三角形 2 枚）は全部の粒で同じ。粒ごとの値は 1 粒 1 回ずつ読む
   dropVertexArray = gl.createVertexArray();
@@ -311,34 +337,54 @@ function collectDrops(scrollTop) {
   return count;
 }
 
-function drawGlass(scrollTop) {
-  sizeGlass();
-  if (sceneDirty) {
-    uploadScene();
+// 窓の外の絵の大きさを、画面の canvas に合わせる（大きさが変わった時だけ作り直す）
+function sizeOutside() {
+  if (outsideWidth === glassCanvas.width && outsideHeight === glassCanvas.height) {
+    return;
   }
-  // 曇りの濃さ: engine.js が描いた曇りの canvas の a（拭いた所・流れた跡・戻る曇りが全部入っている）
-  drawSceneryFog(scrollTop);
-  gl.bindTexture(gl.TEXTURE_2D, fogTexture);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fogCanvas);
+  outsideWidth = glassCanvas.width;
+  outsideHeight = glassCanvas.height;
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, outsideTexture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, outsideWidth, outsideHeight, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  // ぼかす時に縮めた写し（mipmap）を読むので、段を混ぜて読む設定にする
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, outsideFramebuffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, outsideTexture, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
 
-  const sceneTop = forestOffset() / forestHeight;
-  const sceneSpan = viewHeight / forestHeight;
-  gl.viewport(0, 0, glassCanvas.width, glassCanvas.height);
+// 窓の外のくっきりした景色を描く（曇り・霧の粒なし）
+function drawOutsideScene(sceneTop, sceneSpan) {
+  gl.disable(gl.BLEND);
+  gl.useProgram(outsideProgram);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, sceneTexture);
+  gl.uniform1i(gl.getUniformLocation(outsideProgram, 'uScene'), 0);
+  gl.uniform1f(gl.getUniformLocation(outsideProgram, 'uSceneTop'), sceneTop);
+  gl.uniform1f(gl.getUniformLocation(outsideProgram, 'uSceneSpan'), sceneSpan);
+  gl.bindVertexArray(null);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
 
-  // 1 枚目: 景色と曇り
+// 景色と曇り: source の絵を、曇りの濃さに合わせてぼかして白くする。霧の粒（内側の結露）もここで描く
+//   source        : 曇りの向こうに見える絵（前の形は景色の絵、RAIN_OUTSIDE の時は窓の外の絵）
+//   top, span     : 画面の上端・高さが、source のどこに当たるか（0〜1。下から上へ読む絵は span が負）
+//   texelX, texelY: source の 1px（0〜1）
+function drawFog(source, top, span, texelX, texelY, scrollTop) {
   gl.disable(gl.BLEND);
   gl.useProgram(sceneryProgram);
   gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, sceneTexture);
+  gl.bindTexture(gl.TEXTURE_2D, source);
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D, fogTexture);
   gl.uniform1i(gl.getUniformLocation(sceneryProgram, 'uScene'), 0);
   gl.uniform1i(gl.getUniformLocation(sceneryProgram, 'uFog'), 1);
-  gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uSceneTop'), sceneTop);
-  gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uSceneSpan'), sceneSpan);
+  gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uSceneTop'), top);
+  gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uSceneSpan'), span);
   gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uMaxBlur'), GLASS_MAX_BLUR_LEVEL);
   gl.uniform4fv(gl.getUniformLocation(sceneryProgram, 'uHaze'), parseRgba(scene.haze));
-  gl.uniform2f(gl.getUniformLocation(sceneryProgram, 'uTexel'), 1 / forestCanvas.width, 1 / forestCanvas.height);
+  gl.uniform2f(gl.getUniformLocation(sceneryProgram, 'uTexel'), texelX, texelY);
   gl.uniform2f(gl.getUniformLocation(sceneryProgram, 'uView'), viewWidth, viewHeight);
   gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uGlassScroll'), scrollTop);
   gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uMistCell'), GLASS_MIST_CELL);
@@ -348,37 +394,79 @@ function drawGlass(scrollTop) {
   gl.uniform4fv(gl.getUniformLocation(sceneryProgram, 'uRim'), parseRgba(scene.dropRim));
   gl.bindVertexArray(null);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.activeTexture(gl.TEXTURE0);
+}
 
-  // 2 枚目: 雨粒
+// 雨粒: 粒ごとに小さなレンズを描く（粒の中には、くっきりした景色が逆さに映る）
+function drawDrops(scrollTop, sceneTop, sceneSpan) {
   const count = collectDrops(scrollTop);
-  if (count > 0) {
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(dropProgram);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, sceneTexture);
-    gl.uniform1i(gl.getUniformLocation(dropProgram, 'uScene'), 0);
-    gl.uniform2f(gl.getUniformLocation(dropProgram, 'uView'), viewWidth, viewHeight);
-    gl.uniform1f(gl.getUniformLocation(dropProgram, 'uSceneTop'), sceneTop);
-    gl.uniform1f(gl.getUniformLocation(dropProgram, 'uSceneSpan'), sceneSpan);
-    gl.uniform1f(gl.getUniformLocation(dropProgram, 'uLensSpan'), GLASS_LENS_SPAN);
-    gl.uniform1f(gl.getUniformLocation(dropProgram, 'uDropBlur'), GLASS_DROP_BLUR_LEVEL);
-    gl.uniform1f(gl.getUniformLocation(dropProgram, 'uDropRadius'), GLASS_DROP_RADIUS);
-    const shine = parseRgba(scene.dropShine);
-    gl.uniform3f(gl.getUniformLocation(dropProgram, 'uShine'), shine[0] * shine[3], shine[1] * shine[3], shine[2] * shine[3]);
-    let rimDark = 0.55;
-    if (scene === SCENE_COLORS.night) {
-      rimDark = 0.7;   // 夜は地が暗いので、縁を暗くしすぎると粒が消える
-    }
-    gl.uniform4fv(gl.getUniformLocation(dropProgram, 'uBottom'), parseRgba(scene.dropBottom));
-    gl.uniform4fv(gl.getUniformLocation(dropProgram, 'uRim'), parseRgba(scene.dropRim));
-    gl.uniform1f(gl.getUniformLocation(dropProgram, 'uRimDark'), rimDark);
-    gl.bindVertexArray(dropVertexArray);
-    gl.bindBuffer(gl.ARRAY_BUFFER, dropBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, dropData.subarray(0, count * 4), gl.DYNAMIC_DRAW);
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, count);
-    gl.bindVertexArray(null);
+  if (count <= 0) {
+    return;
   }
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(dropProgram);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, sceneTexture);
+  gl.uniform1i(gl.getUniformLocation(dropProgram, 'uScene'), 0);
+  gl.uniform2f(gl.getUniformLocation(dropProgram, 'uView'), viewWidth, viewHeight);
+  gl.uniform1f(gl.getUniformLocation(dropProgram, 'uSceneTop'), sceneTop);
+  gl.uniform1f(gl.getUniformLocation(dropProgram, 'uSceneSpan'), sceneSpan);
+  gl.uniform1f(gl.getUniformLocation(dropProgram, 'uLensSpan'), GLASS_LENS_SPAN);
+  gl.uniform1f(gl.getUniformLocation(dropProgram, 'uDropBlur'), GLASS_DROP_BLUR_LEVEL);
+  gl.uniform1f(gl.getUniformLocation(dropProgram, 'uDropRadius'), GLASS_DROP_RADIUS);
+  const shine = parseRgba(scene.dropShine);
+  gl.uniform3f(gl.getUniformLocation(dropProgram, 'uShine'), shine[0] * shine[3], shine[1] * shine[3], shine[2] * shine[3]);
+  let rimDark = 0.55;
+  if (scene === SCENE_COLORS.night) {
+    rimDark = 0.7;   // 夜は地が暗いので、縁を暗くしすぎると粒が消える
+  }
+  gl.uniform4fv(gl.getUniformLocation(dropProgram, 'uBottom'), parseRgba(scene.dropBottom));
+  gl.uniform4fv(gl.getUniformLocation(dropProgram, 'uRim'), parseRgba(scene.dropRim));
+  gl.uniform1f(gl.getUniformLocation(dropProgram, 'uRimDark'), rimDark);
+  gl.bindVertexArray(dropVertexArray);
+  gl.bindBuffer(gl.ARRAY_BUFFER, dropBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, dropData.subarray(0, count * 4), gl.DYNAMIC_DRAW);
+  gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, count);
+  gl.bindVertexArray(null);
+}
+
+function drawGlass(scrollTop) {
+  sizeGlass();
+  if (sceneDirty) {
+    uploadScene();
+  }
+  // 曇りの濃さ: engine.js が描いた曇りの canvas の a（拭いた所・流れた跡・戻る曇りが全部入っている）
+  drawSceneryFog(scrollTop);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, fogTexture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fogCanvas);
+
+  const sceneTop = forestOffset() / forestHeight;
+  const sceneSpan = viewHeight / forestHeight;
+
+  if (RAIN_OUTSIDE) {
+    // 1 枚目（外側）: 景色と雨粒を、窓の外の絵に描く
+    sizeOutside();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, outsideFramebuffer);
+    gl.viewport(0, 0, outsideWidth, outsideHeight);
+    drawOutsideScene(sceneTop, sceneSpan);
+    drawDrops(scrollTop, sceneTop, sceneSpan);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, outsideTexture);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    // 2 枚目（内側）: 窓の外の絵を曇りでぼかして白くする。
+    // 描き先に描いた絵は下から上へ並ぶので、画面の上端は絵の 1、下へ行くほど小さく読む
+    gl.viewport(0, 0, glassCanvas.width, glassCanvas.height);
+    drawFog(outsideTexture, 1.0, -1.0, 1 / outsideWidth, 1 / outsideHeight, scrollTop);
+    return;
+  }
+
+  // 前の形: 1 枚目に景色と曇り、2 枚目にその上へ雨粒
+  gl.viewport(0, 0, glassCanvas.width, glassCanvas.height);
+  drawFog(sceneTexture, sceneTop, sceneSpan, 1 / forestCanvas.width, 1 / forestCanvas.height, scrollTop);
+  drawDrops(scrollTop, sceneTop, sceneSpan);
 }
 
 // はじめから粒が付いた窓にする（1 粒ずつ増えるのを待たない）。ここで足す粒の音は鳴らさない

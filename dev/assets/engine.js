@@ -67,6 +67,10 @@ const REGROW_FINISH = 0.006;    // 8 ビットで止まらず戻りきるよう�
 // 人が拭いた所は曇りを戻さない（2026-12-08 本人「窓固定だからさ 曇りの解消を戻らないようにして1度拭ったらもう消えたままにしよう」）
 // 曇りが戻るのは雨粒が流れた跡だけ。false にすると前と同じ（人が拭いた所も 5 秒後から曇り直す）
 const KEEP_USER_WIPES = true;
+// 雨はガラスの外側、曇りは内側（2026-12-09 本人「前にガラスがあるとしてその裏側に雨 表は曇り」）
+// 外を流れる雨粒は、内側の曇りを晴らさない。曇った所では雨粒もぼけて見える（描く所は glass.js）
+// false にすると前と同じ（雨粒と曇りが同じ面。雨粒は曇りの上にくっきり、流れた跡は曇りが晴れる）
+const RAIN_OUTSIDE = true;
 const SLIDE_RADIUS = 4.6;       // これより大きい粒は流れ落ちる
 const MAX_SLIDING = 10;
 const TRAIL_STRENGTH = 0.1;     // 粒の跡は 1 回でうっすら（1 本で 4 分の 1 ほど晴れる）
@@ -1387,6 +1391,10 @@ function listenRegrow(listener) {
 
 // 見えている所の景色の曇りを少しずつ戻す
 function regrowFog() {
+  // 雨が外側で、人が拭いた所も戻さない時は、曇りが減る所が無いので戻す物も無い
+  if (RAIN_OUTSIDE && KEEP_USER_WIPES) {
+    return;
+  }
   const scrollTop = glassScroll();
   const top = Math.floor(scrollTop * sceneryMapScale) - 4;
   const height = Math.ceil(viewHeight * sceneryMapScale) + 8;
@@ -1524,6 +1532,10 @@ function scatterBeads(count, top, height) {
 // 流れた跡は曇りがうっすら取れる（縁はやわらかく）。
 // 筆は道のりに同じ間隔で置く（コマごとに重ねると濃くなって、暗い絵の上で黒い線になるため）
 function leaveTrail(drop) {
+  // 雨が外側の時、外を流れる粒は内側の曇りに触れないので跡を付けない
+  if (RAIN_OUTSIDE) {
+    return;
+  }
   const radius = drop.radius * 1.8;
   const spacing = Math.max(1, radius * 0.35);
   if (drop.trailX === undefined) {
