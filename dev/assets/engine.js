@@ -90,6 +90,24 @@ let sceneryKind = 'forest';
 if (document.documentElement.dataset.scenery) {
   sceneryKind = document.documentElement.dataset.scenery;
 }
+// 見比べ用: URL に ?scenery=house を付けると、前の描いた景色に戻せる
+const sceneryFromUrl = new URLSearchParams(location.search).get('scenery');
+if (sceneryFromUrl) {
+  sceneryKind = sceneryFromUrl;
+}
+
+// 写真の景色（sceneryKind が 'photo' の時）。明るい方は梅雨の庭、暗い方は夜の街
+//   src   : 写真の場所（engine.js から見た場所）
+//   focusX: 横が余って切る時、どこを残すか（0 = 左端、0.5 = まん中、1 = 右端）
+//   color : 写真が届くまで塗っておく色（写真全体の平均の色）
+//   wash  : 写真の上に薄く重ねる色（淡くする）。washAlpha がその濃さ（0 で写真のまま）
+const PHOTO_SCENES = {
+  day: { src: '../img/bg/bg-day.webp', focusX: 0.75, color: '#314C4B', wash: '236, 241, 238', washAlpha: 0.25, image: null, ready: false },
+  night: { src: '../img/bg/bg-night.webp', focusX: 0.2, color: '#1E1819', wash: '20, 28, 36', washAlpha: 0, image: null, ready: false }
+};
+// 試作の見比べ用: ?wash=0.3 で淡くする濃さを替える（今の明るさの写真だけ）
+const washFromUrl = new URLSearchParams(location.search).get('wash');
+const engineScriptUrl = document.currentScript ? document.currentScript.src : location.href;
 
 let viewWidth = 0;
 let viewHeight = 0;
@@ -493,6 +511,10 @@ const CITY_COLORS = {
 
 // 景色を描く。森か、家の窓から見る景色（明るい方は庭、暗い方は都会）
 function paintScenery(g, width, height, sizeHeight) {
+  if (sceneryKind === 'photo') {
+    paintPhoto(g, width, height);
+    return;
+  }
   if (sceneryKind === 'forest') {
     paintForest(g, width, height, sizeHeight);
     return;
@@ -501,6 +523,59 @@ function paintScenery(g, width, height, sizeHeight) {
     paintCity(g, width, height, sizeHeight);
   } else {
     paintGarden(g, width, height, sizeHeight);
+  }
+}
+
+// ---- 写真の景色 ----
+
+// 今の明るさで使う写真
+function currentPhoto() {
+  if (scene === SCENE_COLORS.night) {
+    return PHOTO_SCENES.night;
+  }
+  return PHOTO_SCENES.day;
+}
+
+// 写真を読み込み始める。届いたのが今の明るさの写真なら、景色を描き直す
+function loadPhoto(photo) {
+  const image = new Image();
+  image.decoding = 'async';
+  image.addEventListener('load', function () {
+    photo.ready = true;
+    if (sceneryKind === 'photo' && currentPhoto() === photo) {
+      drawForest();
+      requestDraw();
+    }
+  });
+  image.src = new URL(photo.src, engineScriptUrl).href;
+  photo.image = image;
+}
+
+// 写真を、絵の大きさ（width × height）を隙間なく覆うように描く。はみ出た分は切る
+function paintPhoto(g, width, height) {
+  const photo = currentPhoto();
+  g.fillStyle = photo.color;
+  g.fillRect(0, 0, width, height);
+  if (!photo.image) {
+    loadPhoto(photo);
+  }
+  if (!photo.ready) {
+    return;
+  }
+  const image = photo.image;
+  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  const drawWidth = image.naturalWidth * scale;
+  const drawHeight = image.naturalHeight * scale;
+  const left = (width - drawWidth) * photo.focusX;
+  const top = (height - drawHeight) * 0.5;
+  g.drawImage(image, left, top, drawWidth, drawHeight);
+  let washAlpha = photo.washAlpha;
+  if (washFromUrl !== null) {
+    washAlpha = Number(washFromUrl);
+  }
+  if (washAlpha > 0) {
+    g.fillStyle = 'rgba(' + photo.wash + ', ' + washAlpha + ')';
+    g.fillRect(0, 0, width, height);
   }
 }
 
@@ -1028,7 +1103,7 @@ windowFrame.style.cssText = 'position: fixed; inset: 0; z-index: 4; pointer-even
 document.body.append(windowFrame);
 
 function updateWindowFrame() {
-  const showFrame = glassMode === 'fixed' && sceneryKind === 'house';
+  const showFrame = glassMode === 'fixed' && (sceneryKind === 'house' || sceneryKind === 'photo');
   if (!showFrame) {
     windowFrame.style.display = 'none';
     return;
