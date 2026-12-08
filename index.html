@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=16">
-<link rel="stylesheet" href="assets/top.css?v=16">
+<link rel="stylesheet" href="assets/site.css?v=25">
+<link rel="stylesheet" href="assets/top.css?v=25">
 </head>
 <body>
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -36,7 +36,7 @@
 <div class="page">
   <header class="top-bar">
     <div class="wrap top-bar-inner">
-      <a class="bar-name" href="#hero">竹内 寛登</a>
+      <a class="bar-name bar-logo" href="#hero" aria-label="Hiroto Takeuchi Portfolio（いちばん上へ）"><span class="logo-disc" aria-hidden="true"></span><span class="logo-text" aria-hidden="true"><span class="logo-who" lang="en">HIROTO TAKEUCHI</span><span class="logo-mark" lang="en">Portfolio</span></span></a>
       <nav aria-label="ページ内の行き先">
         <ul class="bar-links">
           <li><a href="#works" data-section="works">作品</a></li>
@@ -53,7 +53,7 @@
         <div class="note hero-note">
           <h1 class="hero-title" id="heroTitle" lang="en">Portfolio</h1>
           <p class="hero-who">HAL大阪 竹内寛登</p>
-          <p class="hero-aim">28卒 サウンドプログラマー志望</p>
+          <p class="hero-aim"><span>28卒 ゲームエンジニア・</span><span>サウンドプログラマー志望</span></p>
         </div>
       </div>
       <a class="note note-chip scroll-cue" href="#works" aria-label="作品へ"><span class="scroll-line" aria-hidden="true"></span></a>
@@ -89,25 +89,54 @@
                 <p class="row-summary">サウンドデザイナーさんとのチーム制作で経験した、実装して検証するまでの時間や、実装後の手戻りを減らすために、サウンドデザイナーさんと話し合って制作した検証ツール。</p>
               </div>
             </li>
+            <li class="work-row has-work-color" style="--work-color:#B5C96A">
+              <p class="note note-chip row-number">04</p>
+              <figure class="window row-jacket"><span class="window-empty">IMAGE<br>準備中</span></figure>
+              <div class="note row-text">
+                <h4 class="row-title"><a class="row-link" href="works/neiro.html">Neiro</a></h4>
+                <p class="row-summary">サウンド実装・調整の工数を減らすために、サウンドアセットを管理しイベント単位で扱うオーサリングツールと、XAudio2を使ったランタイムライブラリ側でのObjectベースのサウンド再生処理を作成</p>
+              </div>
+            </li>
           </ol>
         </section>
         <section class="work-group" aria-labelledby="group-team">
           <h3 class="note sub-title" id="group-team">チーム制作</h3>
           <ol class="work-rows">
-            <li class="work-row has-work-color" style="--work-color:#A595E0">
-              <p class="note note-chip row-number">04</p>
+            <li class="work-row has-work-color has-night-color" style="--work-day-color:#4A4C52;--work-night-color:#868A91">
+              <p class="note note-chip row-number">05</p>
               <figure class="window row-jacket"><img src="img/works/osumitsuki.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure>
               <div class="note row-text">
                 <ul class="tags"><li>3年次</li><li>3Dアクションゲーム</li></ul><h4 class="row-title"><a class="row-link" href="works/osumitsuki.html">御墨付</a></h4>
                 <p class="row-summary">プレイヤー制御ということでフィールドやエネミー等他の担当箇所からでも扱いやすいデータ構造と設計<br>またチームでの話し合いやサウンドデザイナーさんへの仕様書制作時にリファレンスやメモを通じた全体での方向性の共有</p>
               </div>
             </li>
-            <li class="work-row has-work-color" style="--work-color:#8FC7A0">
-              <p class="note note-chip row-number">05</p>
+            <li class="work-row has-work-color" style="--work-color:#EE9AC0">
+              <p class="note note-chip row-number">06</p>
               <figure class="window row-jacket"><img src="img/works/ribbond.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure>
               <div class="note row-text">
                 <ul class="tags"><li>2年次</li><li>2D横スクロールワイヤーアクション</li></ul><h4 class="row-title"><a class="row-link" href="works/ribbond.html">RibBond</a></h4>
                 <p class="row-summary">全体フレームワークの作成でみんなが触りやすい、あとから機能の修正、追加のしやすい設計を勉強、実装。<br>デザイナーさんの成果物を高画質のまま取り込むために分割ロードなどの制御に挑戦</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+        <section class="work-group" aria-labelledby="group-coop">
+          <h3 class="note sub-title" id="group-coop">作品協力</h3>
+          <ol class="work-rows">
+            <li class="work-row has-work-color" style="--work-color:#E08AA8">
+              <p class="note note-chip row-number">07</p>
+              <figure class="window row-jacket"><span class="window-empty">IMAGE<br>準備中</span></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>3年次</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/friend-1.html">友人作品#1</a></h4>
+                <p class="row-summary"></p>
+              </div>
+            </li>
+            <li class="work-row has-work-color" style="--work-color:#6CC4C0">
+              <p class="note note-chip row-number">08</p>
+              <figure class="window row-jacket"><span class="window-empty">IMAGE<br>準備中</span></figure>
+              <div class="note row-text">
+                <ul class="tags"><li>3年次</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/friend-2.html">友人作品#2</a></h4>
+                <p class="row-summary"></p>
               </div>
             </li>
           </ol>
@@ -126,7 +155,6 @@
             <p class="profile-role">ゲームエンジニア・サウンドプログラマー志望</p>
             <dl class="table-list">
               <div><dt>所属</dt><dd>HAL大阪 ゲーム4年制学科・<wbr>ゲーム制作コース</dd></div>
-              <div><dt>志望</dt><dd>ゲームエンジニア・<wbr>サウンドプログラマー</dd></div>
               <div><dt>卒業予定</dt><dd>2028年3月 卒業予定</dd></div>
               <div><dt>趣味</dt><dd>楽器、運動、音楽鑑賞</dd></div>
             </dl>
@@ -243,8 +271,8 @@
           <div class="contact-row"><dt>電話番号</dt><dd class="contact-value" id="c-tel">080-8475-4561</dd><dd class="contact-action"><button type="button" class="copy-button" data-copy="c-tel" aria-label="コピー：電話番号" disabled>コピー</button></dd></div>
           <div class="contact-row"><dt>メールアドレス</dt><dd class="contact-value" id="c-mail">hiroto.takeuchi1222@gmail.com</dd><dd class="contact-action"><button type="button" class="copy-button" data-copy="c-mail" aria-label="コピー：メールアドレス" disabled>コピー</button></dd></div>
           <div class="contact-row"><dt>GitHub</dt><dd class="contact-value" id="c-github"><a href="https://github.com/hiro1222" target="_blank" rel="noopener">github.com/hiro1222</a></dd><dd class="contact-action"><button type="button" class="copy-button" data-copy="c-github" data-text="https://github.com/hiro1222" aria-label="コピー：GitHub" disabled>コピー</button></dd></div>
-          <div class="contact-row"><dt>X</dt><dd class="contact-value" id="c-x"><a href="https://x.com/harapeco_hiro_" target="_blank" rel="noopener">@harapeco_hiro_</a></dd><dd class="contact-action"><button type="button" class="copy-button" data-copy="c-x" data-text="https://x.com/harapeco_hiro_" aria-label="コピー：X" disabled>コピー</button></dd></div>
-          <div class="contact-row"><dt>YouTube</dt><dd class="contact-value" id="c-youtube"><a href="https://www.youtube.com/@harapeco_hiro" target="_blank" rel="noopener">@harapeco_hiro</a></dd><dd class="contact-action"><button type="button" class="copy-button" data-copy="c-youtube" data-text="https://www.youtube.com/@harapeco_hiro" aria-label="コピー：YouTube" disabled>コピー</button></dd></div>
+          <div class="contact-row"><dt>X</dt><dd class="contact-value" id="c-x"><a href="https://x.com/harapeco_hiro_" target="_blank" rel="noopener">@harapeco_hiro_</a></dd><dd class="contact-action"><a class="open-button" href="https://x.com/harapeco_hiro_" target="_blank" rel="noopener" aria-label="X のページを開く（新しいタブ）">開く<svg class="open-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 2.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div>
+          <div class="contact-row"><dt>YouTube</dt><dd class="contact-value" id="c-youtube"><a href="https://www.youtube.com/@harapeco_hiro" target="_blank" rel="noopener">@harapeco_hiro</a></dd><dd class="contact-action"><a class="open-button" href="https://www.youtube.com/@harapeco_hiro" target="_blank" rel="noopener" aria-label="YouTube のページを開く（新しいタブ）">開く<svg class="open-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 2.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd></div>
         </dl>
         <p class="copy-status" id="copyStatus" aria-live="polite"></p>
       </div>
@@ -255,11 +283,11 @@
   </footer>
 </div>
 
-<script src="assets/common.js?v=16"></script>
-<script src="assets/sound-off.js?v=16"></script>
-<script src="assets/engine.js?v=16"></script>
-<script src="assets/top.js?v=16"></script>
-<script src="assets/progress.js?v=16"></script>
-<script src="assets/rain-progress.js?v=16"></script>
+<script src="assets/common.js?v=25"></script>
+<script src="assets/sound-off.js?v=25"></script>
+<script src="assets/engine.js?v=25"></script>
+<script src="assets/glass.js?v=25"></script>
+<script src="assets/top.js?v=25"></script>
+<script src="assets/progress.js?v=25"></script>
 </body>
 </html>

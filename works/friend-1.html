@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja" data-pal="night" data-glass="fixed" data-scenery="house">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="竹内寛登のポートフォリオ：友人作品#1">
+<meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
+<title>友人作品#1｜ポートフォリオ 竹内寛登</title>
+<script>
+// 色（夜・雨）を、絵が出る前に決める。前に選んだ色があればそれ、無ければ夜
+(function () {
+  let palette = 'night';
+  try {
+    if (localStorage.getItem('pfPalette') === 'rain') {
+      palette = 'rain';
+    }
+  } catch (error) {
+    // 覚えられない設定のブラウザでは夜のまま
+  }
+  document.documentElement.dataset.pal = palette;
+})();
+</script>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css?v=25">
+<link rel="stylesheet" href="../assets/work.css?v=25">
+</head>
+<body data-slug="friend-1">
+<canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
+<canvas id="fogCanvas" class="scene-layer" aria-hidden="true"></canvas>
+<canvas id="dropCanvas" class="scene-layer" aria-hidden="true"></canvas>
+<div id="onScreenMarker" aria-hidden="true"></div>
+
+<div class="page">
+  <header class="top-bar">
+    <div class="wrap top-bar-inner">
+      <a class="bar-name bar-logo" href="../" aria-label="Hiroto Takeuchi Portfolio（トップへ）"><span class="logo-disc" aria-hidden="true"></span><span class="logo-text" aria-hidden="true"><span class="logo-who" lang="en">HIROTO TAKEUCHI</span><span class="logo-mark" lang="en">Portfolio</span></span></a>
+      <a class="bar-back" href="../#works">作品一覧へ</a>
+    </div>
+  </header>
+
+  <main class="has-work-color" style="--work-color:#E08AA8">
+    <section class="wrap work-head" aria-labelledby="workTitle">
+      <div class="note head-note">
+        <p class="head-count"><span class="head-number">07</span> / <span class="head-total">08</span></p>
+        <ul class="tags"><li>3年次 作品協力</li><li class="tag-wip">制作中</li></ul>
+        <h1 class="head-title" id="workTitle">友人作品#1</h1>
+      </div>
+      <div class="head-media">
+        <div class="deck">
+          <figure class="window"><span class="window-empty">IMAGE<br>準備中</span></figure>
+        </div>
+        <div class="player"><button type="button" class="play-button" aria-label="友人作品#1 の動画（準備中）" disabled><span class="play-icon" aria-hidden="true"></span><span class="play-text"><small>動画</small><b>準備中</b></span></button></div>
+      </div>
+    </section>
+
+    <div class="wrap work-body">
+      <article class="note body-note">
+        <section class="body-section">
+          <h2 class="body-heading">概要</h2>
+          <p class="body-text"><span class="todo">準備中</span></p>
+        </section>
+        <section class="body-section">
+          <h2 class="body-heading">こだわり</h2>
+          <section class="point"><h3 class="point-heading"><span class="point-number">01</span><span><span class="todo">こだわり（準備中）</span></span></h3><p><span class="todo">準備中</span></p></section>
+          <section class="point"><h3 class="point-heading"><span class="point-number">02</span><span><span class="todo">こだわり（準備中）</span></span></h3><p><span class="todo">準備中</span></p></section>
+        </section>
+      </article>
+      <aside class="note info-note" aria-labelledby="infoTitle">
+        <h2 class="info-title" id="infoTitle">制作情報</h2>
+        <dl class="table-list">
+          <div><dt>ゲームジャンル</dt><dd><span class="todo">準備中</span></dd></div>
+          <div><dt>制作規模</dt><dd>—</dd></div>
+          <div><dt>担当範囲</dt><dd>サウンド面で協力、<span class="todo">詳しくは準備中</span></dd></div>
+          <div><dt>制作期間</dt><dd>1か月</dd></div>
+          <div><dt>制作環境</dt><dd>DirectX 11／C++17</dd></div>
+        </dl>
+      </aside>
+    </div>
+
+    <nav class="wrap step-nav" aria-label="前の作品・次の作品">
+      <a class="note step-link step-prev" href="ribbond.html" rel="prev"><span class="step-label">前の作品</span><span class="step-title">06 RibBond</span></a>
+      <a class="note note-chip step-list" href="../#works">一覧へ</a>
+      <a class="note step-link step-next" href="friend-2.html" rel="next"><span class="step-label">次の作品</span><span class="step-title">08 友人作品#2</span></a>
+    </nav>
+
+    <section class="wrap others" aria-labelledby="othersTitle">
+      <h2 class="note sub-title" id="othersTitle">ほかの作品</h2>
+      <ul class="other-list">
+      <li class="other-item" style="--work-color:#7DB8D1"><figure class="window other-jacket"><img src="../img/works/idreal.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="idreal.html"><span class="other-number">01</span><span>IdReal</span></a></div></li>
+      <li class="other-item" style="--work-color:#E58A5E"><figure class="window other-jacket"><img src="../img/works/horror.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="horror.html"><span class="other-number">02</span><span>探索型ホラーゲーム</span></a></div></li>
+      <li class="other-item" style="--work-color:#E3C26B"><figure class="window other-jacket"><img src="../img/works/soundmarker.jpg?v=4" width="1400" height="789" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="soundmarker.html"><span class="other-number">03</span><span>SoundMarker</span></a></div></li>
+      <li class="other-item" style="--work-color:#B5C96A"><figure class="window other-jacket"><span class="window-empty">IMAGE 準備中</span></figure><div class="note other-caption"><a class="other-link" href="neiro.html"><span class="other-number">04</span><span>Neiro</span></a></div></li>
+      <li class="other-item has-night-color" style="--work-day-color:#4A4C52;--work-night-color:#868A91"><figure class="window other-jacket"><img src="../img/works/osumitsuki.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="osumitsuki.html"><span class="other-number">05</span><span>御墨付</span></a></div></li>
+      <li class="other-item" style="--work-color:#EE9AC0"><figure class="window other-jacket"><img src="../img/works/ribbond.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="ribbond.html"><span class="other-number">06</span><span>RibBond</span></a></div></li>
+      <li class="other-item is-current" style="--work-color:#E08AA8"><figure class="window other-jacket"><span class="window-empty">IMAGE 準備中</span></figure><div class="note other-caption"><a class="other-link" href="friend-1.html" aria-current="page"><span class="other-number">07</span><span>友人作品#1</span></a></div></li>
+      <li class="other-item" style="--work-color:#6CC4C0"><figure class="window other-jacket"><span class="window-empty">IMAGE 準備中</span></figure><div class="note other-caption"><a class="other-link" href="friend-2.html"><span class="other-number">08</span><span>友人作品#2</span></a></div></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="wrap work-footer">
+    <p class="note note-chip footer-name">© Hiroto Takeuchi</p>
+    <a class="note note-chip footer-top" href="../">ポートフォリオのトップへ</a>
+  </footer>
+</div>
+
+<script src="../assets/common.js?v=25"></script>
+<script src="../assets/sound-off.js?v=25"></script>
+<script src="../assets/engine.js?v=25"></script>
+<script src="../assets/glass.js?v=25"></script>
+<script src="../assets/work-page.js?v=25"></script>
+<script src="../assets/progress.js?v=25"></script>
+</body>
+</html>

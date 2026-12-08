@@ -522,3 +522,34 @@
   .hero-title { font-size: 17vw; }
   .hero-who { margin-top: 14px; }
 }
+
+/* 連絡先の X・YouTube のボタン「開く」（押すと新しいタブでページが開く）。見た目はコピーのボタンにそろえる */
+.open-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  min-width: 64px;
+  padding: 0 16px;
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+.open-button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.open-mark { width: 11px; height: 11px; flex: none; }
+/* 「コピー」と「開く」の幅を同じにして、縦に並んだボタンの左の端をそろえる */
+.copy-button, .open-button { min-width: 80px; }
+
+/* ---- 作品の番号（2026-12-08 本人「数字の色を戻してその後ろの白い曇りを薄くカラーそろえる」） ---- */
+/* 番号の字はふつうの字の色に戻して、作品の色は後ろの曇りの方に薄く混ぜる */
+.row-number { color: var(--ink); }
+.row-number::before { background: color-mix(in oklab, var(--work-color) 30%, var(--fog-note)); opacity: 0.8; }
+/* 夜は地が暗く、30% だと色がほとんど見えないので少し濃くする */
+[data-pal="night"] .row-number::before { background: color-mix(in oklab, var(--work-color) 45%, var(--fog-note)); }
+
+/* 最初の画面の一行（12-08 本人「28卒ゲームエンジニア　サウンドプログラマー志望にしよう」。つなぎはプロフィールの一行と同じ「・」） */
+/* 2 つのかたまりに分けてあり、狭い画面ではかたまりの間でだけ折れる */
+.hero-aim span { display: inline-block; }
