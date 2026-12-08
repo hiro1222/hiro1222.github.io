@@ -398,7 +398,7 @@ for (const button of document.querySelectorAll('.copy-button[data-copy]')) {
 }
 
 // ---- 上の帯: 今見ている節に印を付ける ----
-const barLinks = document.querySelectorAll('.bar-links a');
+const barLinks = document.querySelectorAll('.bar-links a, .menu-links a');
 function markCurrentSection(sectionId) {
   for (const link of barLinks) {
     if (link.dataset.section === sectionId) {

@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=25">
-<link rel="stylesheet" href="assets/top.css?v=25">
+<link rel="stylesheet" href="assets/site.css?v=26">
+<link rel="stylesheet" href="assets/top.css?v=26">
 </head>
 <body>
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -37,6 +37,7 @@
 <div class="page">
   <header class="top-bar">
     <div class="wrap top-bar-inner">
+      <button type="button" class="menu-button" aria-label="メニューを開く" aria-expanded="false" aria-controls="siteMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       <a class="bar-name bar-logo" href="#hero" aria-label="Hiroto Takeuchi Portfolio（いちばん上へ）"><span class="logo-disc" aria-hidden="true"></span><span class="logo-text" aria-hidden="true"><span class="logo-who" lang="en">HIROTO TAKEUCHI</span><span class="logo-mark" lang="en">Portfolio</span></span></a>
       <nav aria-label="ページ内の行き先">
         <ul class="bar-links">
@@ -47,6 +48,16 @@
       </nav>
     </div>
   </header>
+  <div class="menu-scrim"></div>
+  <aside class="site-menu" id="siteMenu" aria-label="メニュー" inert>
+    <button type="button" class="menu-close" aria-label="メニューを閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <ul class="menu-links">
+      <li><a href="#hero" data-section="hero">ホーム</a></li>
+      <li><a href="#works" data-section="works">作品</a></li>
+      <li><a href="#profile" data-section="profile">プロフィール</a></li>
+      <li><a href="#contact" data-section="contact">連絡先</a></li>
+    </ul>
+  </aside>
 
   <main>
     <section class="hero" id="hero" aria-labelledby="heroTitle">
@@ -464,15 +475,16 @@
   </footer>
 </div>
 
-<script src="assets/common.js?v=25"></script>
+<script src="assets/common.js?v=26"></script>
+<script src="assets/menu.js?v=26"></script>
 <!-- DEV-ONLY: 音（混ぜ方 A〜D の試し。耳で決めるまで公開用に出さない） -->
-<script src="assets/fog-sound.js?v=25"></script>
-<script src="assets/soundlink.js?v=25"></script>
+<script src="assets/fog-sound.js?v=26"></script>
+<script src="assets/soundlink.js?v=26"></script>
 <!-- /DEV-ONLY -->
-<!-- PUB: <script src="assets/sound-off.js?v=25"></script> -->
-<script src="assets/engine.js?v=25"></script>
-<script src="assets/glass.js?v=25"></script>
-<script src="assets/top.js?v=25"></script>
-<script src="assets/progress.js?v=25"></script>
+<!-- PUB: <script src="assets/sound-off.js?v=26"></script> -->
+<script src="assets/engine.js?v=26"></script>
+<script src="assets/glass.js?v=26"></script>
+<script src="assets/top.js?v=26"></script>
+<script src="assets/progress.js?v=26"></script>
 </body>
 </html>

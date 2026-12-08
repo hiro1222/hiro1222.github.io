@@ -445,7 +445,121 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
 .logo-text { display: flex; flex-direction: column; line-height: 1.2; }
 .logo-who { font-size: 16px; font-weight: 700; letter-spacing: 0.1em; }
 .logo-mark { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; color: var(--ink-soft); }
-/* スマホでは上の帯に空きが無いので、盤だけにする（名前は最初の画面に大きく出ている） */
+
+/* ---- スマホの左上のメニュー（2026-12-08 本人「スマホ版は前と同じように左上にtabを用意」） ---- */
+/* 前の版（12-07 より前の公開版）と同じ形: 左上の ≡ を押すと、左から行き先の板が出る（動きは menu.js） */
+/* 行き先を板へ移した分、上の帯に名前（HIROTO TAKEUCHI ／ Portfolio）が戻る */
+.menu-button { display: none; }
+@media (max-width: 640px) {
+  .menu-button {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin-left: -10px;   /* ≡ の線の左端を、下の中身の左端にそろえる */
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu-button svg { width: 24px; height: 24px; }
+  .top-bar nav { display: none; }   /* 上のページの行き先（作品・プロフィール・連絡先）は板の方へ */
+  .top-bar .bar-back { display: none; }   /* 作品のページの「作品一覧へ」も板の方へ（work.css が後から読まれるので .top-bar を付けて勝たせる） */
+}
+/* 名前を少し小さくして、≡・名前・色・音を 1 行に収める */
 @media (max-width: 420px) {
+  .logo-who { font-size: 14px; letter-spacing: 0.06em; }
+  .logo-mark { font-size: 10px; }
+}
+/* とても狭い画面（360px より狭い）は、今まで通り盤だけ */
+@media (max-width: 359px) {
   .logo-text { display: none; }
+}
+
+/* 板の後ろの暗い幕。押すと閉じる */
+.menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(8, 12, 16, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.menu-scrim.is-open { opacity: 1; pointer-events: auto; }
+/* 行き先の板。閉じている時は左の外に隠れている */
+.site-menu {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  width: min(82vw, 320px);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bar-ground);
+  color: var(--ink);
+  border-right: 1px solid var(--bar-line);
+  box-shadow: 2px 0 18px rgba(0, 0, 0, 0.18);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateX(-104%);
+  visibility: hidden;
+  transition: transform 0.28s ease, visibility 0s linear 0.28s;
+}
+.site-menu.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.28s ease;
+}
+/* 閉じる × は、開く ≡ と同じ場所に出す */
+.menu-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: calc(var(--pad) - 10px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.menu-close svg { width: 22px; height: 22px; }
+.menu-links { list-style: none; margin: 14px 0 0; padding: 0 0 24px; }
+.menu-links a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 28px 0 calc(var(--pad) + 18px);
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--ink);
+}
+.menu-links a:hover { color: var(--accent); }
+/* 今見ている節に、左の縦線（上の帯の下線と同じ色） */
+.menu-links a[aria-current] { font-weight: 700; }
+.menu-links a[aria-current]::before {
+  content: "";
+  position: absolute;
+  left: var(--pad);
+  top: 13px;
+  bottom: 13px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+/* 広い画面には板を出さない（開いたまま広げた時も） */
+@media (min-width: 641px) {
+  .site-menu,
+  .menu-scrim { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-menu,
+  .menu-scrim { transition: none; }
 }
