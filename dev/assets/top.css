@@ -522,3 +522,23 @@
   .hero-title { font-size: 17vw; }
   .hero-who { margin-top: 14px; }
 }
+
+/* 連絡先の X・YouTube のボタン「開く」（押すと新しいタブでページが開く）。見た目はコピーのボタンにそろえる */
+.open-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  min-width: 64px;
+  padding: 0 16px;
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+.open-button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.open-mark { width: 11px; height: 11px; flex: none; }
+/* 「コピー」と「開く」の幅を同じにして、縦に並んだボタンの左の端をそろえる */
+.copy-button, .open-button { min-width: 80px; }
