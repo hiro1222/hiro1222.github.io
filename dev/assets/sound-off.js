@@ -10,5 +10,6 @@ function tellSoundSection() {}    // top.js・work-page.js: 今いる節が替�
 function setDoorAvailable() {}    // work-page.js: このページに扉の試しがあるか
 
 const FogSound = {
-  needleDown: function () {}      // work-page.js: レコードに針が下りた
+  needleDown: function () {},     // work-page.js: レコードに針が下りた
+  needleUp: function () {}        // work-page.js: レコードから針が上がった
 };

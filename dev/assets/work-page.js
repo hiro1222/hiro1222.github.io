@@ -122,29 +122,50 @@ function buildDeck(deck) {
   const armAngle = armAngleForRadius(DECK.grooveRadius);
   deck.style.setProperty('--arm-play-angle', armAngle.toFixed(2) + 'deg');
 
-  // 盤はすぐに出す。ただ、ページに置かれて隠れた形で一度描かれてから
+  // 盤はすぐに出す（回すのは動画を再生してから）。ただ、ページに置かれて隠れた形で一度描かれてから
   // （同じコマで出すと、動かずに出た形で現れる）
   requestAnimationFrame(function () {
     requestAnimationFrame(function () {
-      playRecord(deck);
+      pullOutRecord(deck);
     });
   });
 }
 
-// 作品を開いた → 盤が横へ出て回り始める → 針の腕が盤の上へ振れて下りる
-function playRecord(deck) {
+// ---- 盤を回す・止める（12-08 本人「動画再生するまではレコード回さないようにしよう」） ----
+// 開いた時は盤が横へ出るだけ。動画を再生したら回り始めて針が下り、止めたら針が上がって盤もその場で止まる
+
+const NEEDLE_LIFT_MS = 350;   // 針が上がってから腕が戻り始めるまで（影が離れる時間と同じ）
+let needleTimer = null;
+
+// 作品を開いた → 盤が横へ出る
+function pullOutRecord(deck) {
   // （動きを減らす設定の時は、CSS がはじめから出た形にしている）
-  deck.classList.add('is-record-out', 'is-spinning');
-  setTimeout(function () {
-    deck.classList.add('is-arm-over');
-  }, RECORD_SLIDE_MS + 100);
-  setTimeout(function () {
+  deck.classList.add('is-record-out');
+}
+
+// 動画を再生した → 盤が回り始め、針の腕が盤の上へ振れて下りる
+function startRecord(deck) {
+  clearTimeout(needleTimer);
+  deck.classList.remove('is-spin-paused');
+  deck.classList.add('is-spinning', 'is-arm-over');
+  needleTimer = setTimeout(function () {
     deck.classList.add('is-needle-down');
-    // 音: 針が下りた（下りる前に作品を替えていたら、古い盤なので鳴らさない）
-    if (deck.isConnected) {
-      FogSound.needleDown();
-    }
-  }, RECORD_SLIDE_MS + 100 + ARM_SWING_MS + 50);
+    FogSound.needleDown();   // 音: 針が下りた
+  }, ARM_SWING_MS + 50);
+}
+
+// 動画を止めた・終わった → 針が上がり、盤はその場で止まり、腕が戻る
+function stopRecord(deck) {
+  clearTimeout(needleTimer);
+  const needleWasDown = deck.classList.contains('is-needle-down');
+  deck.classList.remove('is-needle-down');
+  deck.classList.add('is-spin-paused');
+  if (needleWasDown) {
+    FogSound.needleUp();   // 音: 針が上がった
+  }
+  needleTimer = setTimeout(function () {
+    deck.classList.remove('is-arm-over');
+  }, NEEDLE_LIFT_MS);
 }
 
 // ---- 動画（ファイルがある作品だけ、ボタンが押せる。無い作品は「動画 準備中」のまま） ----
@@ -208,6 +229,16 @@ function setUpVideo(button) {
   video.addEventListener('play', showState);
   video.addEventListener('pause', showState);
   video.addEventListener('ended', showState);
+  // 盤は動画と一緒に回る・止まる
+  video.addEventListener('play', function () {
+    startRecord(deck);
+  });
+  video.addEventListener('pause', function () {
+    stopRecord(deck);
+  });
+  video.addEventListener('ended', function () {
+    stopRecord(deck);
+  });
   video.addEventListener('click', playOrPause);
   button.addEventListener('click', playOrPause);
 }

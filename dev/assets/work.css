@@ -494,3 +494,6 @@
   .row-disc { transition: none; }
   .row-disc-spin { animation: none; }
 }
+
+/* 動画を止めた時は、盤をその場で止める（回り始めからやり直さない。script が is-spin-paused を付ける） */
+.deck.is-spin-paused .record-spin { animation-play-state: paused; }
