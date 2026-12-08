@@ -122,29 +122,125 @@ function buildDeck(deck) {
   const armAngle = armAngleForRadius(DECK.grooveRadius);
   deck.style.setProperty('--arm-play-angle', armAngle.toFixed(2) + 'deg');
 
-  // 盤はすぐに出す。ただ、ページに置かれて隠れた形で一度描かれてから
+  // 盤はすぐに出す（回すのは動画を再生してから）。ただ、ページに置かれて隠れた形で一度描かれてから
   // （同じコマで出すと、動かずに出た形で現れる）
   requestAnimationFrame(function () {
     requestAnimationFrame(function () {
-      playRecord(deck);
+      pullOutRecord(deck);
     });
   });
 }
 
-// 作品を開いた → 盤が横へ出て回り始める → 針の腕が盤の上へ振れて下りる
-function playRecord(deck) {
+// ---- 盤を回す・止める（12-08 本人「動画再生するまではレコード回さないようにしよう」） ----
+// 開いた時は盤が横へ出るだけ。動画を再生したら回り始めて針が下り、止めたら針が上がる。
+// 盤は惰性で回って、ラベルの白い丸が左上に来た所で止まる（12-08 本人「左上で止める」）。
+// 止まる角度を決めたいので、盤は CSS のアニメーションでなく、ここで 1 コマずつ回す。
+
+const NEEDLE_LIFT_MS = 350;   // 針が上がってから腕が戻り始めるまで（影が離れる時間と同じ）
+const SPIN_SPEED = 200;       // 回っている時の速さ（度/秒。1 回り 1.8 秒＝33 回転くらい）
+const SPIN_UP_SECONDS = 3;    // 止まった所から一定の速さになるまで
+const BRAKE_SECONDS = 1.5;    // 一定の速さからブレーキをかけて止まるまで
+const SPIN_UP_RATE = SPIN_SPEED / SPIN_UP_SECONDS;   // 速くなる勢い（度/秒²）
+const BRAKE_RATE = SPIN_SPEED / BRAKE_SECONDS;       // 遅くなる勢い（度/秒²）
+
+let needleTimer = null;
+let spinAngle = 0;        // 盤の角度。0 なら白い丸が左上（CSS の rotate と同じく時計回りが +）
+let spinSpeed = 0;        // 今の速さ（度/秒）
+let spinMode = 'rest';    // 'rest' 止まっている／'play' 回す／'brake' 白い丸が左上に来る所で止まりに行く
+let brakeTarget = 0;      // 止まる角度（360 の倍数＝白い丸が左上）
+let lastFrameTime = 0;
+let spinFrame = 0;        // 頼んである次のコマの番号（0 なら盤は動いていない）
+
+// 作品を開いた → 盤が横へ出る
+function pullOutRecord(deck) {
   // （動きを減らす設定の時は、CSS がはじめから出た形にしている）
-  deck.classList.add('is-record-out', 'is-spinning');
-  setTimeout(function () {
-    deck.classList.add('is-arm-over');
-  }, RECORD_SLIDE_MS + 100);
-  setTimeout(function () {
-    deck.classList.add('is-needle-down');
-    // 音: 針が下りた（下りる前に作品を替えていたら、古い盤なので鳴らさない）
-    if (deck.isConnected) {
-      FogSound.needleDown();
+  deck.classList.add('is-record-out');
+}
+
+// 1 コマぶん盤を回す
+function turnRecord(deck, now) {
+  // 前のコマからの秒（タブが裏にあった後などで飛びすぎないように 0.1 秒まで）
+  const seconds = Math.min(0.1, Math.max(0, (now - lastFrameTime) / 1000));
+  lastFrameTime = now;
+
+  if (spinMode === 'play') {
+    spinSpeed = Math.min(SPIN_SPEED, spinSpeed + SPIN_UP_RATE * seconds);
+  } else if (spinMode === 'brake') {
+    const remaining = Math.max(0, brakeTarget - spinAngle);
+    // 今から一定のブレーキで、ちょうど brakeTarget で止まれる速さ
+    const brakingSpeed = Math.sqrt(2 * BRAKE_RATE * remaining);
+    if (spinSpeed >= brakingSpeed) {
+      spinSpeed = brakingSpeed;   // ブレーキの線に乗ったら、線に沿って遅くする
+    } else {
+      spinSpeed = Math.min(SPIN_SPEED, spinSpeed + SPIN_UP_RATE * seconds);   // まだ遠い時は回り続ける
     }
-  }, RECORD_SLIDE_MS + 100 + ARM_SWING_MS + 50);
+  }
+  spinAngle += spinSpeed * seconds;
+
+  if (spinMode === 'play' && spinAngle >= 360) {
+    spinAngle -= 360;   // 回している間は 0〜360° に収めておく
+  }
+  if (spinMode === 'brake' && spinAngle >= brakeTarget - 0.5) {
+    // 止まる角度に着いた → 白い丸が左上でぴったり止まる
+    spinAngle = 0;
+    spinSpeed = 0;
+    spinMode = 'rest';
+  }
+
+  // 画面の外にある間は描かない（見えない所で毎コマの手間をかけない）。止まった時だけは必ず描く
+  const onScreen = !deck.classList.contains('is-out-of-view');
+  if (onScreen || spinMode === 'rest') {
+    deck.querySelector('.record-spin').style.transform = 'rotate(' + spinAngle.toFixed(2) + 'deg)';
+  }
+
+  if (spinMode === 'rest') {
+    spinFrame = 0;   // 止まったので次のコマは頼まない
+  } else {
+    spinFrame = requestAnimationFrame(function (time) { turnRecord(deck, time); });
+  }
+}
+
+// 盤が止まっていたら、1 コマずつ回すのを始める（もう動いていれば何もしない）
+function keepTurning(deck) {
+  if (spinFrame !== 0) {
+    return;
+  }
+  lastFrameTime = performance.now();
+  spinFrame = requestAnimationFrame(function (time) { turnRecord(deck, time); });
+}
+
+// 動画を再生した → 盤が回り始め、針の腕が盤の上へ振れて下りる
+function startRecord(deck) {
+  clearTimeout(needleTimer);
+  deck.classList.add('is-arm-over');
+  // 動きを減らす設定の時は盤を回さない（reduceMotion は engine.js が持っている）
+  if (!reduceMotion) {
+    spinMode = 'play';   // 止まりに行く途中でも、その速さのまま回し直す
+    keepTurning(deck);
+  }
+  needleTimer = setTimeout(function () {
+    deck.classList.add('is-needle-down');
+    FogSound.needleDown();   // 音: 針が下りた
+  }, ARM_SWING_MS + 50);
+}
+
+// 動画を止めた・終わった → 針が上がり、盤は惰性で回って白い丸が左上の所で止まり、腕が戻る
+function stopRecord(deck) {
+  clearTimeout(needleTimer);
+  const needleWasDown = deck.classList.contains('is-needle-down');
+  deck.classList.remove('is-needle-down');
+  if (needleWasDown) {
+    FogSound.needleUp();   // 音: 針が上がった
+  }
+  if (spinMode === 'play') {
+    // 今の速さから一定のブレーキで止まるまでに回る角度より先にある、最初の「白い丸が左上」の角度
+    const stoppingDistance = spinSpeed * spinSpeed / (2 * BRAKE_RATE);
+    brakeTarget = Math.ceil((spinAngle + stoppingDistance) / 360) * 360;
+    spinMode = 'brake';
+  }
+  needleTimer = setTimeout(function () {
+    deck.classList.remove('is-arm-over');
+  }, NEEDLE_LIFT_MS);
 }
 
 // ---- 動画（ファイルがある作品だけ、ボタンが押せる。無い作品は「動画 準備中」のまま） ----
@@ -208,6 +304,16 @@ function setUpVideo(button) {
   video.addEventListener('play', showState);
   video.addEventListener('pause', showState);
   video.addEventListener('ended', showState);
+  // 盤は動画と一緒に回る・止まる
+  video.addEventListener('play', function () {
+    startRecord(deck);
+  });
+  video.addEventListener('pause', function () {
+    stopRecord(deck);
+  });
+  video.addEventListener('ended', function () {
+    stopRecord(deck);
+  });
   video.addEventListener('click', playOrPause);
   button.addEventListener('click', playOrPause);
 }
