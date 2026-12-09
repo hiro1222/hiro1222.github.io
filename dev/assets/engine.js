@@ -78,8 +78,6 @@ const WET_DRY_STEP = 4;         // 1 回に乾かす量（0〜255 のうち。�
 const WET_DRY_TIME_MS = 9000;   // 最後に筋を付けてから、これだけたてば全部乾いている
 const SLIDE_RADIUS = 4.6;       // これより大きい粒は流れ落ちる
 const MAX_SLIDING = 10;
-const SLIDE_LOOK = 1.25;        // 流れる粒は、止まっている時よりこれだけ大きく見せる（glass.js も使う）
-const SLIDE_TALL = 1.3;         // 流れる粒の縦長（縦がこの倍。glass.js も使う）
 const MERGE_TOUCH = 1.4;        // 止まっている粒どうしが、半径の和のこの倍まで近づいたら 1 つにする（見た目の半径は動きの半径より大きいので）
 const TRAIL_STRENGTH = 0.1;     // 粒の跡は 1 回でうっすら（1 本で 4 分の 1 ほど晴れる）
 const FRAME_MIN_MS = 15;        // 雨の動きは 1 秒 60 コマまで（120Hz の画面でも重さは同じ）
@@ -1625,10 +1623,10 @@ function scatterBeads(count, top, height) {
 // 流れた跡は曇りがうっすら取れる（縁はやわらかく）。
 // 筆は道のりに同じ間隔で置く（コマごとに重ねると濃くなって、暗い絵の上で黒い線になるため）
 function leaveTrail(drop) {
-  // 雨が外側の時は、曇りには触れず、外側に濡れた筋を残す（筋は粒より少し細い。外側の細かい粒もここで無くなる）
+  // 雨が外側の時は、曇りには触れず、外側に濡れた筋を残す（筋は粒より細い）
   let radius = drop.radius * 1.8;
   if (RAIN_OUTSIDE) {
-    radius = drop.radius * 1.1;
+    radius = drop.radius * 0.8;
   }
   const spacing = Math.max(1, radius * 0.35);
   if (drop.trailX === undefined) {
@@ -1750,14 +1748,13 @@ function updateDrops(seconds) {
         addBead(drop.x + (dropRandom() - 0.5) * 3, drop.y - drop.radius * 2, 0.7 + dropRandom() * 0.8);
       }
     }
-    // 途中の粒を飲みこんで大きくなる（流れる粒は大きく縦長に見せているので、届く所もその分広い）
+    // 途中の粒を飲みこんで大きくなる
     for (const other of drops) {
       if (other === drop || other.sliding || other.absorbed) {
         continue;
       }
-      const reachX = drop.radius * SLIDE_LOOK + other.radius * 0.8;
-      const reachY = drop.radius * SLIDE_LOOK * SLIDE_TALL + other.radius * 0.8;
-      if (Math.abs(other.y - drop.y) < reachY && Math.abs(other.x - drop.x) < reachX) {
+      const reach = drop.radius + other.radius * 0.8;
+      if (Math.abs(other.y - drop.y) < reach && Math.abs(other.x - drop.x) < reach) {
         other.absorbed = true;
         drop.radius = Math.min(9, Math.sqrt(drop.radius * drop.radius + other.radius * other.radius));
       }
