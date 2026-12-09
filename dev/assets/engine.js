@@ -1383,10 +1383,9 @@ function catDoodleBox() {
   return { left: viewWidth - rightGap - width, top: barHeight + topGap, width: width };
 }
 
-function wipeCatDoodle() {
-  const box = catDoodleBox();
-  const radius = Math.max(2.5, box.width * CAT_DOODLE_LINE);
-  CAT_DOODLE_STROKES.forEach(function (stroke) {
+// 線画の折れ線を筆でなぞって拭く（猫と弓で同じ）。box は置き場所と横幅、座標は横幅を 1 にした値
+function wipeDoodleStrokes(strokes, box, radius) {
+  strokes.forEach(function (stroke) {
     // 書き始めの点（wipeLine は始まりの点を押さないので、ここで押す）
     wipeAt(box.left + stroke[0] * box.width, box.top + stroke[1] * box.width, radius, 1);
     for (let i = 2; i < stroke.length; i += 2) {
@@ -1396,6 +1395,62 @@ function wipeCatDoodle() {
       const toY = box.top + stroke[i + 1] * box.width;
       wipeLine(fromX, fromY, toX, toY, radius, 1);
     }
+  });
+}
+
+function wipeCatDoodle() {
+  const box = catDoodleBox();
+  const radius = Math.max(2.5, box.width * CAT_DOODLE_LINE);
+  wipeDoodleStrokes(CAT_DOODLE_STROKES, box, radius);
+}
+
+// ---- 窓の左下の弓（本人の線画を、猫と同じく指で曇りに描いたように拭く） ----
+// 12-10 本人「左下にこれを」。猫の対角に置く
+// 線画の線のまん中を通る折れ線。弓の横幅を 1 にした座標で、x, y, x, y … の順
+const BOW_DOODLE_STROKES = [
+  [0.0344, 0.9565, 0.0203, 0.9643],
+  [0.1053, 0.9282, 0.1066, 0.9385, 0.0937, 0.99, 0.0872, 0.9939, 0.0576, 0.9874, 0.0499, 0.9836, 0.0344, 0.954, 0.028, 0.9475, 0.028, 0.9346, 0.0319, 0.9025, 0.0563, 0.8844],
+  [0.0872, 0.9256, 0.0718, 0.9411, 0.0447, 0.9437, 0.0344, 0.9527],
+  [0.6256, 0.793, 0.5869, 0.7968, 0.35, 0.86, 0.3229, 0.8625, 0.3075, 0.8703, 0.2997, 0.8715, 0.2907, 0.8806, 0.256, 0.8844, 0.1555, 0.914, 0.1259, 0.9179, 0.1053, 0.9282, 0.0885, 0.9269, 0.0731, 0.905, 0.0731, 0.8999, 0.0447, 0.8703, 0.0486, 0.8239, 0.0834, 0.6513, 0.1194, 0.4311, 0.1491, 0.2199, 0.1658, 0.0654, 0.1735, 0.0589, 0.2032, 0.0692, 0.2405, 0.1027],
+  [0.2997, 0.8715, 0.2869, 0.8419, 0.2817, 0.8381, 0.2521, 0.8265, 0.2199, 0.8226, 0.1916, 0.8265, 0.086, 0.8638, 0.0757, 0.8651, 0.0576, 0.8818],
+  [0.0924, 0.9913, 0.0911, 0.9965, 0.0975, 1.0081, 0.1349, 1.0158],
+  [0.3036, 0.8715, 0.3049, 0.878, 0.2946, 0.9166, 0.2688, 0.945, 0.2521, 0.9578, 0.2328, 0.9681, 0.1941, 0.9836, 0.1452, 0.999, 0.1413, 1.0029, 0.1362, 1.0158, 0.1465, 1.0351, 0.4414, 1.2012],
+  [0.1722, 0.0589, 0.1607, 0.0203],
+  [0.4427, 1.2012, 0.5187, 1.2437, 0.5522, 1.2643, 0.5625, 1.2759, 0.5676, 1.2772, 0.5908, 1.2708, 0.6178, 1.2476, 0.6372, 1.227, 0.6655, 1.1871, 0.6835, 1.1433, 0.6887, 1.1214, 0.6912, 1.0943, 0.6874, 1.0364, 0.6758, 0.99, 0.6487, 0.9115, 0.6359, 0.8664, 0.6294, 0.8316, 0.6281, 0.7981, 0.6243, 0.7814, 0.6256, 0.7222, 0.6397, 0.5882, 0.6397, 0.5534, 0.6359, 0.5135, 0.6243, 0.4684, 0.6024, 0.4195, 0.5728, 0.3757, 0.5457, 0.3448, 0.5187, 0.3178, 0.4813, 0.2869, 0.3203, 0.1697, 0.2405, 0.104],
+  [0.6256, 0.7827, 0.6629, 0.7788, 0.9025, 0.7196, 0.945, 0.7144, 0.9617, 0.7028, 0.9681, 0.7041, 0.9668, 0.7247],
+  [0.9681, 0.7041, 0.9797, 0.7003]
+];
+const BOW_DOODLE_HEIGHT = 1.2975; // 弓の縦 ÷ 横（縦長）
+const BOW_DOODLE_LINE = 0.026;    // 拭く筆の半径 ÷ 弓の横幅（猫と同じくらいの太さに見えるように）
+// 矢じりの塗り。線だけだと先が細く割れるので、丸く押して埋める。x, y, 半径（どれも弓の横幅を 1 にした値）
+const BOW_ARROWHEAD_DOTS = [
+  [0.9684, 0.7055, 0.0553],
+  [0.9659, 0.7506, 0.0141],
+  [1.0122, 0.6939, 0.0141],
+  [0.953, 0.7481, 0.0106]
+];
+
+// 弓の置き場所と横幅（窓の座標）。窓の左下、窓枠の内側から少し離す
+function bowDoodleBox() {
+  let width = Math.min(240, Math.max(120, viewWidth * 0.14));
+  let leftGap = 56;   // 猫の右の空きと同じ
+  let bottomGap = 52; // 窓枠の下の縁から 40px ほど上
+  if (viewWidth < 640) {
+    width = viewWidth * 0.3;
+    leftGap = 26;
+    bottomGap = 32;
+  }
+  const height = width * BOW_DOODLE_HEIGHT;
+  return { left: leftGap, top: viewHeight - bottomGap - height, width: width };
+}
+
+function wipeBowDoodle() {
+  const box = bowDoodleBox();
+  const radius = Math.max(2.5, box.width * BOW_DOODLE_LINE);
+  wipeDoodleStrokes(BOW_DOODLE_STROKES, box, radius);
+  BOW_ARROWHEAD_DOTS.forEach(function (dot) {
+    const dotRadius = Math.max(2.5, dot[2] * box.width);
+    wipeAt(box.left + dot[0] * box.width, box.top + dot[1] * box.width, dotRadius, 1);
   });
 }
 
@@ -1419,6 +1474,7 @@ function buildSceneryMap() {
   wetChanged = true;
   wipeOpeningArc();
   wipeCatDoodle();
+  wipeBowDoodle();
   stampKeptWipes();
 }
 
