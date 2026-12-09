@@ -566,3 +566,9 @@
 #contact { text-align: center; }
 #contact .section-title { margin-left: 0; }
 .contact-note { margin-inline: auto; text-align: left; }
+
+/* スマホでは行の中の間隔を少し詰めて、メールが 1 行に収まる幅を作る（12-10 本人「直して」） */
+/* それでも入らない狭い画面では「@」の前で折れる（make_dev.py で <wbr> を入れている） */
+@media (max-width: 640px) {
+  .contact-row { column-gap: 12px; }
+}
