@@ -45,7 +45,7 @@
       }
     ],
     "pdf": "docs/idreal.pdf",
-    "video": "video/idreal.mp4"
+    "video": null
   },
   {
     "slug": "horror",
@@ -118,7 +118,7 @@
       }
     ],
     "pdf": null,
-    "video": "video/soundmarker.mp4"
+    "video": null
   },
   {
     "slug": "neiro",
@@ -147,7 +147,7 @@
       }
     ],
     "pdf": null,
-    "video": "video/neiro.mp4"
+    "video": null
   },
   {
     "slug": "osumitsuki",
