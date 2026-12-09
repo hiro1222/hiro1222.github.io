@@ -21,6 +21,7 @@ const GLASS_BEAD_MIN = 40;
 const GLASS_BEAD_MAX = 700;
 const GLASS_MIST_CELL = 11;         // 霧の粒を置くます目の 1 辺（px）。ます目 1 つに粒 1 つまで
 const GLASS_MIST_LENS = 3.0;        // 霧の粒の中に映る景色の広さ（粒の半径の何倍）
+const GLASS_MIST_BLEND = 0.45;      // 霧の粒に、まわりの曇りをどれだけ映すか（0 で景色だけ。景色だけだと曇りの中で暗い穴に見える）
 const GLASS_DROP_FOG_BLUR = 1.0;    // 曇りきった所での雨粒のぼけ（景色の 4.6 よりずっと弱くして、粒の形をぼんやり残す）
 const GLASS_DROP_FOG_SHOW = 1.0;    // 曇りきった所で雨粒をどれだけ残すか（0 で消える、1 で拭いた所と同じ濃さ）
 const GLASS_DROP_FOG_HAZE = 0.4;    // 雨粒にかける曇りの白の割合（景色を 1 として。白で粒が消えないように薄くする）
@@ -29,8 +30,23 @@ const GLASS_MERGE_SETTLE = 0.12;    // 揺れが落ち着く速さ（秒。こ�
 const GLASS_MERGE_SWING = 25;       // 揺れの速さ（1 秒に何ラジアン。25 で 1 秒に 4 往復ほど）
 const GLASS_WET_BEND = 4.0;         // 濡れた筋の縁で景色がずれる量（px。傾き 1 の時）
 const GLASS_WET_EDGE = 2.0;         // 筋の縁の光と影の強さ（傾きに掛ける。まん中の平らな所は 0 で、景色がそのまま見える）
-const GLASS_WET_SHINE = 0.35;       // 左上を向いた縁の光
-const GLASS_WET_DARK = 0.25;        // 反対の縁の暗さ
+const GLASS_WET_SHINE = 0.2;        // 左上を向いた縁の光（流れた道は、細かい粒が無いことで見せる。光は控えめ）
+const GLASS_WET_DARK = 0.15;        // 反対の縁の暗さ
+// 粒を明るい水に（2026-12-09 Codrops の雨から考え方を借りた。コードは写していない）
+const GLASS_DROP_BRIGHT = 1.08;     // 粒の中の明るさ（水のレンズは光を集めるので、まわりより少し明るい）
+const GLASS_RIM_WIDTH_PX = 1.6;     // 縁の暗い帯の幅（px）。粒の大きさによらず細く（小さい粒が黒い玉にならないように）
+const GLASS_RIM_DARK_DAY = 0.75;    // 縁の暗さ（1 で暗くしない）
+const GLASS_RIM_DARK_NIGHT = 0.82;  // 夜は地が暗いので、縁を暗くしすぎると粒が消える
+const GLASS_SHADOW_DAY = 0.2;       // 粒の下の薄い影の濃さ（暗いのはここだけ）
+const GLASS_SHADOW_NIGHT = 0.3;
+const GLASS_SHADOW_SHIFT = 0.22;    // 影を下へずらす量（粒の半径の何倍か）
+const GLASS_TALL_BEAD = 0.12;       // 止まっている粒の縦長（大きい粒ほど重さで縦に伸びる。1 に足す）
+// 外側の細かい粒（ガラスに貼りついた小さな水滴。流れた粒が通った所だけ無くなる）
+const GLASS_FINE_CELL = 5;          // 細かい粒を置くます目の 1 辺（px）。ます目 1 つに粒 1 つまで
+const GLASS_FINE_FILL = 0.75;       // 粒を置くます目の割合（流れた道が見えるくらい詰める）
+const GLASS_FINE_MIN = 0.6;         // 細かい粒の半径の小さい方（px）
+const GLASS_FINE_MAX = 2.0;         // 大きい方（縁のぼかしの 0.5px を足して、ます目の半分 2.5px まで）
+const GLASS_FINE_LENS = 3.0;        // 細かい粒の中に映る景色の広さ（粒の半径の何倍）
 
 // 動かす前に確かめる: WebGL2 が無い・?gl=0 の時は、今までの描き方のまま
 const glassParams = new URLSearchParams(location.search);
@@ -61,6 +77,18 @@ function buildProgram(vertexSource, fragmentSource) {
   return program;
 }
 
+// ます目ごとに決まった乱数 3 つ（0〜1）。同じます目なら毎回同じ値になる（霧の粒と外側の細かい粒で使う）
+const CELL_RANDOM_GLSL = `
+vec3 cellRandom(uvec2 cell, uint salt) {
+  uint h = cell.x * 1597334677u ^ cell.y * 3812015801u ^ salt * 2654435761u;
+  h ^= h >> 16;
+  h *= 2246822519u;
+  h ^= h >> 13;
+  h *= 3266489917u;
+  h ^= h >> 16;
+  return vec3(float(h & 1023u), float((h >> 10) & 1023u), float((h >> 20) & 1023u)) / 1023.0;
+}`;
+
 // ---- 1 枚目: 景色と曇り（画面いっぱい） ----
 const SCENERY_VERTEX = `#version 300 es
 // 画面いっぱいの三角形 1 枚。vUv は左上が (0, 0)
@@ -86,6 +114,8 @@ uniform float uMistCell;
 uniform float uMistLens;
 uniform vec3 uShine;        // 粒の左上の光の色
 uniform vec4 uRim;          // 粒の縁の色
+uniform float uMistBlend;   // 霧の粒に、まわりの曇りをどれだけ映すか
+uniform float uRimDark;     // 縁の暗さ（1 で暗くしない）
 uniform sampler2D uDrops;   // 雨粒だけの絵（RAIN_OUTSIDE の時）。色は濃さを掛けた形で入っている
 uniform float uUseDrops;    // 1 で雨粒の絵を使う（雨が外側）、0 で使わない（前の形）
 uniform vec2 uDropTexel;    // 雨粒の絵の 1px（0〜1）
@@ -99,19 +129,14 @@ uniform float uWetBend;
 uniform float uWetEdge;
 uniform float uWetShine;
 uniform float uWetDark;
+uniform float uFineCell;    // 外側の細かい粒を置くます目の 1 辺（px）
+uniform float uFineFill;    // 粒を置くます目の割合
+uniform vec2 uFineSize;     // 粒の半径の小さい方・大きい方（px）
+uniform float uFineLens;    // 粒の中に映る景色の広さ（粒の半径の何倍）
 in vec2 vUv;
 out vec4 outColor;
 
-// ます目ごとに決まった乱数 3 つ（0〜1）。同じます目なら毎回同じ値になる
-vec3 cellRandom(uvec2 cell, uint salt) {
-  uint h = cell.x * 1597334677u ^ cell.y * 3812015801u ^ salt * 2654435761u;
-  h ^= h >> 16;
-  h *= 2246822519u;
-  h ^= h >> 13;
-  h *= 3266489917u;
-  h ^= h >> 16;
-  return vec3(float(h & 1023u), float((h >> 10) & 1023u), float((h >> 20) & 1023u)) / 1023.0;
-}
+${CELL_RANDOM_GLSL}
 
 // ぼけた景色を読む。mipmap の段をそのまま読むと四角く見えるので、まわりの 4 点も混ぜる
 vec3 blurredScene(vec2 uv, float level) {
@@ -141,6 +166,57 @@ float wetAt(vec2 uv) {
   return 1.0 - texture(uWet, uv).r;
 }
 
+// 細かい粒の色: 粒はレンズで、向こうの景色が逆さに映る。縁は細く暗く、左上に小さな光
+vec4 fineColor(vec2 fromCenterPx, float radius, float edge) {
+  float fromCenter = length(fromCenterPx) / radius;
+  vec2 lookUv = vUv - fromCenterPx * uFineLens / uView;
+  vec3 color = textureLod(uScene, vec2(lookUv.x, uSceneTop + lookUv.y * uSceneSpan), 1.0).rgb;
+  float fromEdgePx = (1.0 - fromCenter) * radius;
+  color *= mix(1.0, uRimDark, smoothstep(min(1.0, radius * 0.35), 0.0, fromEdgePx));
+  color = mix(color, uRim.rgb, uRim.a * 0.5 * smoothstep(0.8, 0.1, fromEdgePx));
+  // 光は大きい粒ほどはっきり（全部の粒に同じ光を付けると、ほこりのように見える）
+  vec2 fromShine = fromCenterPx / radius - vec2(-0.3, -0.35);
+  float shine = 0.8 * smoothstep(0.6, 2.0, radius);
+  color += uShine * shine * smoothstep(0.55, 0.0, length(fromShine));
+  return vec4(color, edge);
+}
+
+// 外側の細かい粒（ガラスに貼りついた小さな水滴）: ます目ごとに乱数で 1 粒。色と濃さを返す（無い所は濃さ 0）
+// 流れた粒が通った所（濡れた筋）には粒が無く、乾いてくると、ます目ごとにばらばらの時に戻る
+vec4 fineDroplet(vec2 glassPx) {
+  vec2 inCells = glassPx / uFineCell;
+  vec2 baseCell = floor(inCells);
+  // 粒はます目の中のどこにでも置く（並んで見えないように）。そのぶん隣のます目の粒がはみ出してくるので、
+  // 自分のます目と、近い側の隣 3 つの、合わせて 4 つの粒を調べる（粒の半径はます目の半分まで）
+  vec2 toNeighbor = sign(inCells - baseCell - 0.5);
+  for (int i = 0; i < 4; i++) {
+    vec2 cellCorner = baseCell + vec2(float(i % 2), float(i / 2)) * toNeighbor;
+    uvec2 cell = uvec2(cellCorner + 4096.0);   // 画面の左端の隣は -1 になるので、正の数にずらしてから乱数にする
+    vec3 place = cellRandom(cell, 7u);
+    if (place.z > uFineFill) {
+      continue;
+    }
+    vec3 shape = cellRandom(cell, 8u);
+    float radius = mix(uFineSize.x, uFineSize.y, shape.x * shape.x);   // 小さい粒が多い
+    vec2 centerPx = (cellCorner + place.xy) * uFineCell;
+    vec2 fromCenterPx = glassPx - centerPx;
+    float fromCenter = length(fromCenterPx) / radius;                  // 粒の縁が 1
+    float edge = clamp((1.0 - fromCenter) * radius + 0.5, 0.0, 1.0);
+    if (edge <= 0.0) {
+      continue;
+    }
+    if (uUseWet > 0.5) {
+      vec2 centerUv = vec2(centerPx.x / uView.x, (centerPx.y - uGlassScroll) / uView.y);
+      float comeBack = mix(0.05, 0.45, shape.z);
+      if (wetAt(centerUv) > comeBack) {
+        continue;
+      }
+    }
+    return fineColor(fromCenterPx, radius, edge);
+  }
+  return vec4(0.0);
+}
+
 void main() {
   float fog = texture(uFog, vUv).a;
   // 外側の濡れた筋: 水の膜は平らな所では透明で、縁だけ弱いレンズになる（景色が少しずれて、左上を向いた縁が光る）
@@ -167,8 +243,15 @@ void main() {
   float wetSeen = 1.0 - fog;
   color += uShine * clamp(wetLight, 0.0, 1.0) * uWetShine * wetSeen;
   color *= 1.0 - clamp(-wetLight, 0.0, 1.0) * uWetDark * wetSeen;
+  // 霧の粒・外側の細かい粒を置くための、ガラスの座標（px）
+  vec2 glassPx = vec2(vUv.x * uView.x, vUv.y * uView.y + uGlassScroll);
   // 雨が外側の時: 景色の上に雨粒を重ねてから曇りの白をかける（雨粒も曇りの向こう側）
   if (uUseDrops > 0.5) {
+    // 外側の細かい粒は小さいので、曇りの向こうでは見えない（曇りが濃いほど消す。消えきる所では調べもしない）
+    if (fog < 0.7) {
+      vec4 fine = fineDroplet(glassPx);
+      color = mix(color, fine.rgb, fine.a * (1.0 - smoothstep(0.2, 0.7, fog)));
+    }
     vec2 dropUv = vec2(vUv.x, 1.0 - vUv.y);   // 描き先に描いた絵は下から上へ並ぶので、上下を逆に読む
     vec4 dropNear = textureLod(uDrops, dropUv, fog * 1.5);
     vec4 dropFar = blurredDrops(dropUv, uDropFogBlur);
@@ -182,7 +265,6 @@ void main() {
   }
 
   // 霧の粒: ガラスの座標をます目に分けて、ます目ごとに乱数で粒を 1 つ置く
-  vec2 glassPx = vec2(vUv.x * uView.x, vUv.y * uView.y + uGlassScroll);
   vec2 inCells = glassPx / uMistCell;
   uvec2 cell = uvec2(floor(inCells));
   vec3 place = cellRandom(cell, 1u);
@@ -199,7 +281,12 @@ void main() {
     // 粒はレンズ: 向こうの景色が逆さに映る
     vec2 lookUv = vUv - fromCenterPx * uMistLens / uView;
     vec3 inside = textureLod(uScene, vec2(lookUv.x, uSceneTop + lookUv.y * uSceneSpan), 1.0).rgb;
-    inside = mix(inside, uRim.rgb, uRim.a * smoothstep(0.4, 1.0, fromCenter));
+    // まわりの曇りも少し映す（景色だけだと、曇りの中で暗い穴に見える）
+    inside = mix(inside, color, uMistBlend);
+    // 縁は細く暗く（暗い帯は 1px まで、小さい粒は半径の 3 分の 1 まで）
+    float fromEdgePx = (1.0 - fromCenter) * radius;
+    inside *= mix(1.0, uRimDark, smoothstep(min(1.0, radius * 0.35), 0.0, fromEdgePx));
+    inside = mix(inside, uRim.rgb, uRim.a * 0.5 * smoothstep(0.8, 0.1, fromEdgePx));
     vec2 fromShine = fromCenterPx / radius - vec2(-0.35, -0.4);
     inside += uShine * smoothstep(0.6, 0.0, length(fromShine));
     color = mix(color, inside, amount);
@@ -212,25 +299,28 @@ void main() {
 const DROP_VERTEX = `#version 300 es
 in vec2 aCorner;            // 四角の角（-1〜1）
 in vec4 aDrop;              // 粒: 画面の x, y（px）・半径（px）・尾の長さ（半径の何倍か。止まっている粒は 0）
-in vec4 aShape;             // 形: いびつさの向き・いびつさの強さ・下ぶくれ・（空き）
+in vec4 aShape;             // 形: いびつさの向き・いびつさの強さ・下ぶくれ・縦長（1 で丸、1.3 で縦が 1.3 倍）
 in vec2 aMerge;             // くっついた直後: つながった向き（ラジアン）・伸び（負の時は縮む）
 uniform vec2 uView;         // 画面の大きさ（px）
+uniform float uShadowShift; // 粒の下の影をずらす量（半径を 1 とした値）
 out vec2 vOffset;           // 粒の頭の中心からのずれ（半径を 1 とした値。画面と同じく下が +）
 out vec2 vCenter;
 out float vRadius;
 out float vTail;
-out vec3 vShape;
+out vec4 vShape;
 out vec2 vMerge;
 void main() {
   float margin = 1.3 * (1.0 + abs(aMerge.y));   // 下ぶくれ・いびつさ・くっついた伸びでふくらむ分、四角は粒より少し大きく
-  float top = -(margin + aDrop.w);         // 尾の分だけ上へ伸ばす
+  float tall = aShape.w;
+  float top = -(margin + aDrop.w) * tall;        // 尾の分だけ上へ伸ばす（縦長の分も）
+  float bottom = margin * tall + uShadowShift;   // 下は影の分も
   float x = aCorner.x * margin;
-  float y = mix(top, margin, aCorner.y * 0.5 + 0.5);
+  float y = mix(top, bottom, aCorner.y * 0.5 + 0.5);
   vOffset = vec2(x, y);
   vCenter = aDrop.xy;
   vRadius = aDrop.z;
   vTail = aDrop.w;
-  vShape = aShape.xyz;
+  vShape = aShape;
   vMerge = aMerge;
   vec2 point = aDrop.xy + vOffset * aDrop.z;
   vec2 clip = point / uView * 2.0 - 1.0;
@@ -245,15 +335,19 @@ uniform float uSceneTop;
 uniform float uSceneSpan;
 uniform float uLensSpan;
 uniform float uDropBlur;
+uniform float uBright;      // 粒の中の明るさ
 uniform vec3 uShine;        // 左上の光の色
 uniform float uRimDark;     // 縁の暗さ（0 で真っ黒、1 で暗くしない）
+uniform float uRimWidthPx;  // 縁の暗い帯の幅（px）
 uniform vec4 uBottom;       // 粒の下側に集まる明るさ（今の雨粒の絵の dropBottom と同じ色）
 uniform vec4 uRim;          // 粒の縁の細い線（今の雨粒の絵の dropRim と同じ色）
+uniform float uShadow;      // 粒の下の薄い影の濃さ
+uniform float uShadowShift; // 影を下へずらす量（半径を 1 とした値）
 in vec2 vOffset;
 in vec2 vCenter;
 in float vRadius;
 in float vTail;
-in vec3 vShape;
+in vec4 vShape;
 in vec2 vMerge;
 out vec4 outColor;
 
@@ -263,8 +357,8 @@ float smoothJoin(float a, float b, float k) {
   return mix(b, a, h) - k * h * (1.0 - h);
 }
 
-void main() {
-  vec2 p = vOffset;
+// 四角の中の場所を、まん丸の粒の中の場所へ戻す（くっついた伸び・縦長・下ぶくれ・いびつさをほどく）
+vec2 toRound(vec2 p) {
   // くっついた直後: つながった向きに伸び、横は少し細る（伸びが負の時は逆）
   if (abs(vMerge.y) > 0.001) {
     vec2 axis = vec2(cos(vMerge.x), sin(vMerge.x));
@@ -272,6 +366,8 @@ void main() {
     vec2 side = p - axis * along;
     p = axis * (along / (1.0 + vMerge.y)) + side * (1.0 + vMerge.y * 0.5);
   }
+  // 縦長: 縦を縮めて読むと、粒は縦に伸びて見える
+  p.y /= vShape.w;
   // 下ぶくれ: 上半分は縮め、下半分は伸ばす
   if (p.y < 0.0) {
     p.y *= 1.0 + vShape.z;
@@ -281,44 +377,63 @@ void main() {
   // いびつさ: 向きによって輪郭の半径を少しだけ変える
   float angle = atan(p.y, p.x);
   float outline = 1.0 + vShape.y * (0.6 * sin(2.0 * angle + vShape.x) + 0.4 * sin(3.0 * angle + 2.0 * vShape.x));
-  vec2 q = p / outline;
+  return p / outline;
+}
 
-  // 頭（丸）: 縁までの距離。半径を 1 とした値で、粒の中は負
+// 粒の縁までの距離（半径を 1 とした値で、粒の中は負）。尾がある時は頭と尾をなめらかにつなぐ。
+// レンズに要る値も一緒に返す: レンズの中心（頭なら頭の中心、尾なら尾の芯）・そこでの粒の半分の幅・レンズの中の場所（縁で長さ 1）
+float dropShape(vec2 q, out vec2 lensCenter, out float lensWidth, out vec2 inDrop) {
   float headDistance = length(q) - 1.0;
-  float distance = headDistance;
-  vec2 lensCenter = vec2(0.0);   // レンズの中心（頭なら頭の中心、尾なら尾の芯）
-  float lensWidth = 1.0;         // その所での粒の半分の幅
-  vec2 inDrop = q;               // レンズの中の場所（縁で長さ 1）
-  if (vTail > 0.01) {
-    // 尾: 頭の中心から上へ vTail の長さ。上へ行くほど細くなる
-    float along = clamp(-q.y / vTail, 0.0, 1.0);
-    float tailWidth = mix(0.5, 0.12, sqrt(along));
-    vec2 tailAxis = vec2(0.0, -along * vTail);
-    float tailDistance = length(q - tailAxis) - tailWidth;
-    distance = smoothJoin(headDistance, tailDistance, 0.35);
-    // 尾の側にいるほど、レンズは尾の芯と幅で考える
-    float inTail = smoothstep(-0.15, 0.15, headDistance - tailDistance);
-    lensCenter = mix(vec2(0.0), tailAxis, inTail);
-    lensWidth = mix(1.0, tailWidth, inTail);
-    inDrop = mix(q, (q - tailAxis) / tailWidth, inTail);
+  lensCenter = vec2(0.0);
+  lensWidth = 1.0;
+  inDrop = q;
+  if (vTail <= 0.01) {
+    return headDistance;
   }
-  float fromEdgePx = -distance * vRadius;   // 縁から中へ何 px 入った所か
-  if (fromEdgePx < 0.0) {
+  // 尾: 頭の中心から上へ vTail の長さ。上へ行くほど細くなる
+  float along = clamp(-q.y / vTail, 0.0, 1.0);
+  float tailWidth = mix(0.5, 0.12, sqrt(along));
+  vec2 tailAxis = vec2(0.0, -along * vTail);
+  float tailDistance = length(q - tailAxis) - tailWidth;
+  // 尾の側にいるほど、レンズは尾の芯と幅で考える
+  float inTail = smoothstep(-0.15, 0.15, headDistance - tailDistance);
+  lensCenter = mix(vec2(0.0), tailAxis, inTail);
+  lensWidth = mix(1.0, tailWidth, inTail);
+  inDrop = mix(q, (q - tailAxis) / tailWidth, inTail);
+  return smoothJoin(headDistance, tailDistance, 0.35);
+}
+
+void main() {
+  vec2 q = toRound(vOffset);
+  vec2 lensCenter;
+  float lensWidth;
+  vec2 inDrop;
+  float fromEdgePx = -dropShape(q, lensCenter, lensWidth, inDrop) * vRadius;   // 縁から中へ何 px 入った所か
+
+  // 粒の下の薄い影: 粒を少し下へずらした形の中（上から来た光を粒がさえぎった所）
+  vec2 unusedCenter;
+  float unusedWidth;
+  vec2 unusedInDrop;
+  vec2 shadowQ = toRound(vOffset - vec2(0.0, uShadowShift));
+  float shadowPx = -dropShape(shadowQ, unusedCenter, unusedWidth, unusedInDrop) * vRadius;
+  float shadow = uShadow * smoothstep(0.0, 1.5, shadowPx);
+  if (fromEdgePx <= 0.0 && shadow <= 0.0) {
     discard;
   }
-  float fromCenter = clamp(length(inDrop), 0.0, 1.0);
 
+  float fromCenter = clamp(length(inDrop), 0.0, 1.0);
   // レンズ: 中心から離れるほど、反対側の遠くの景色が映る（逆さに、広く）
   vec2 lookPx = vCenter + lensCenter * vRadius - inDrop * lensWidth * vRadius * uLensSpan;
   vec2 lookUv = lookPx / uView;
   vec2 sceneUv = vec2(lookUv.x, uSceneTop + lookUv.y * uSceneSpan);
-  vec3 color = textureLod(uScene, sceneUv, uDropBlur).rgb;
-  // 縁は光が曲がりきって届かないので暗い
-  float rim = smoothstep(0.55, 1.0, fromCenter);
+  vec3 color = textureLod(uScene, sceneUv, uDropBlur).rgb * uBright;
+  // 縁は光が曲がりきって届かないので暗い。暗い帯は px で細く（小さい粒は半径の 3 分の 1 まで）
+  float rimWidth = min(uRimWidthPx, vRadius * 0.35);
+  float rim = smoothstep(rimWidth, 0.0, fromEdgePx);
   color *= mix(1.0, uRimDark, rim);
   // 縁の細い線（1px ほど）。小さい粒でも輪郭が残るように、太さは px で決める
-  float rimLine = smoothstep(1.2, 0.2, fromEdgePx);
-  color = mix(color, uRim.rgb, uRim.a * rimLine);
+  float rimLine = smoothstep(1.0, 0.2, fromEdgePx);
+  color = mix(color, uRim.rgb, uRim.a * 0.6 * rimLine);
   // 下側は、上から来た光が粒の中で曲がって集まるので明るい
   float bottom = smoothstep(0.15, 0.9, inDrop.y) * smoothstep(1.0, 0.75, fromCenter);
   color = mix(color, uBottom.rgb, uBottom.a * bottom);
@@ -326,9 +441,11 @@ void main() {
   vec2 fromShinePx = (q - vec2(-0.38, -0.42)) * vRadius * vec2(1.0, 1.7);
   float shineSize = max(vRadius * 0.3, 0.9);
   color += uShine * smoothstep(shineSize, 0.0, length(fromShinePx));
-  // 縁をなめらかに（ぎざぎざを出さない）
-  float edge = smoothstep(0.0, 2.0, fromEdgePx);
-  outColor = vec4(color, edge);
+
+  // 粒を影の上に重ねる。縁はなめらかに（ぎざぎざを出さない）
+  float body = smoothstep(0.0, 2.0, fromEdgePx);
+  float alpha = body + shadow * (1.0 - body);
+  outColor = vec4(color * body / max(alpha, 0.001), alpha);
 }`;
 
 let glassReady = false;
@@ -465,6 +582,20 @@ function collectDrops(scrollTop) {
       drop.tailShown = tailTarget;
     }
     drop.tailShown += (tailTarget - drop.tailShown) * 0.2;
+    // 大きさと縦長: 流れる粒は大きく縦長に見せる。止まっている粒は、大きいほど重さで少し縦に伸びる。
+    // 流れ始め・止まった時に急に変わらないように、少しずつ寄せる
+    let lookTarget = 1;
+    let tallTarget = 1 + GLASS_TALL_BEAD * Math.min(1, drop.radius / SLIDE_RADIUS);
+    if (drop.sliding) {
+      lookTarget = SLIDE_LOOK;
+      tallTarget = SLIDE_TALL;
+    }
+    if (drop.lookShown === undefined) {
+      drop.lookShown = lookTarget;
+      drop.tallShown = tallTarget;
+    }
+    drop.lookShown += (lookTarget - drop.lookShown) * 0.15;
+    drop.tallShown += (tallTarget - drop.tallShown) * 0.15;
     // 形は粒ごとに決まった値（wobble は 0〜10 の乱数で、粒ができた時に決まっている）
     const seed = drop.wobble;
     let roughness = 0.03 + 0.05 * ((seed * 3.7) % 1);
@@ -482,12 +613,12 @@ function collectDrops(scrollTop) {
     const at = count * DROP_FLOATS;
     dropData[at] = drop.x;
     dropData[at + 1] = y;
-    dropData[at + 2] = drop.radius * GLASS_DROP_SIZE;   // 見える粒の半径（px）
+    dropData[at + 2] = drop.radius * GLASS_DROP_SIZE * drop.lookShown;   // 見える粒の半径（px）
     dropData[at + 3] = drop.tailShown;
     dropData[at + 4] = seed;
     dropData[at + 5] = roughness;
     dropData[at + 6] = sag;
-    dropData[at + 7] = 0;
+    dropData[at + 7] = drop.tallShown;
     dropData[at + 8] = drop.mergeAngle || 0;
     dropData[at + 9] = mergeStretch;
     count += 1;
@@ -561,6 +692,12 @@ function drawFog(sceneTop, sceneSpan, scrollTop, withDrops) {
   const mistShine = parseRgba(scene.dropShine);
   gl.uniform3f(gl.getUniformLocation(sceneryProgram, 'uShine'), mistShine[0] * mistShine[3], mistShine[1] * mistShine[3], mistShine[2] * mistShine[3]);
   gl.uniform4fv(gl.getUniformLocation(sceneryProgram, 'uRim'), parseRgba(scene.dropRim));
+  gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uMistBlend'), GLASS_MIST_BLEND);
+  let mistRimDark = GLASS_RIM_DARK_DAY;
+  if (scene === SCENE_COLORS.night) {
+    mistRimDark = GLASS_RIM_DARK_NIGHT;
+  }
+  gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uRimDark'), mistRimDark);
   if (withDrops) {
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, dropLayerTexture);
@@ -570,6 +707,10 @@ function drawFog(sceneTop, sceneSpan, scrollTop, withDrops) {
     gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uDropFogBlur'), GLASS_DROP_FOG_BLUR);
     gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uDropFogShow'), GLASS_DROP_FOG_SHOW);
     gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uDropHaze'), GLASS_DROP_FOG_HAZE);
+    gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uFineCell'), GLASS_FINE_CELL);
+    gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uFineFill'), GLASS_FINE_FILL);
+    gl.uniform2f(gl.getUniformLocation(sceneryProgram, 'uFineSize'), GLASS_FINE_MIN, GLASS_FINE_MAX);
+    gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uFineLens'), GLASS_FINE_LENS);
   } else {
     gl.uniform1i(gl.getUniformLocation(sceneryProgram, 'uDrops'), 0);
     gl.uniform1f(gl.getUniformLocation(sceneryProgram, 'uUseDrops'), 0);
@@ -626,13 +767,19 @@ function drawDrops(scrollTop, sceneTop, sceneSpan, intoLayer) {
   gl.uniform1f(gl.getUniformLocation(dropProgram, 'uDropBlur'), GLASS_DROP_BLUR_LEVEL);
   const shine = parseRgba(scene.dropShine);
   gl.uniform3f(gl.getUniformLocation(dropProgram, 'uShine'), shine[0] * shine[3], shine[1] * shine[3], shine[2] * shine[3]);
-  let rimDark = 0.55;
+  let rimDark = GLASS_RIM_DARK_DAY;
+  let shadow = GLASS_SHADOW_DAY;
   if (scene === SCENE_COLORS.night) {
-    rimDark = 0.7;   // 夜は地が暗いので、縁を暗くしすぎると粒が消える
+    rimDark = GLASS_RIM_DARK_NIGHT;
+    shadow = GLASS_SHADOW_NIGHT;
   }
+  gl.uniform1f(gl.getUniformLocation(dropProgram, 'uBright'), GLASS_DROP_BRIGHT);
   gl.uniform4fv(gl.getUniformLocation(dropProgram, 'uBottom'), parseRgba(scene.dropBottom));
   gl.uniform4fv(gl.getUniformLocation(dropProgram, 'uRim'), parseRgba(scene.dropRim));
   gl.uniform1f(gl.getUniformLocation(dropProgram, 'uRimDark'), rimDark);
+  gl.uniform1f(gl.getUniformLocation(dropProgram, 'uRimWidthPx'), GLASS_RIM_WIDTH_PX);
+  gl.uniform1f(gl.getUniformLocation(dropProgram, 'uShadow'), shadow);
+  gl.uniform1f(gl.getUniformLocation(dropProgram, 'uShadowShift'), GLASS_SHADOW_SHIFT);
   gl.bindVertexArray(dropVertexArray);
   gl.bindBuffer(gl.ARRAY_BUFFER, dropBuffer);
   gl.bufferData(gl.ARRAY_BUFFER, dropData.subarray(0, count * DROP_FLOATS), gl.DYNAMIC_DRAW);
