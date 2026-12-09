@@ -1942,12 +1942,6 @@ function requestDraw() {
 }
 
 // ---- マウスで拭く ----
-// 左ボタンを押している間だけ拭く（12-09 本人「PC版をクリックしてる間だけに。スマホはそうじゃん」）。
-// false にすると前の「マウスを動かすだけで拭く」に戻る
-const MOUSE_WIPE_NEEDS_PRESS = true;
-// 押し始めた所がこの中なら拭かない（リンク・ボタンを押す・文字を選ぶのを邪魔しないため）
-const NO_WIPE_START = 'a, button, input, textarea, select, label, summary, video, audio, [contenteditable], h1, h2, h3, h4, p, li, dd, dt, figcaption, blockquote, pre, code';
-let mouseWiping = false;   // マウスのボタンを押して拭いている間 true
 
 function brushRadius() {
   if (viewWidth < 640) {
@@ -1959,9 +1953,6 @@ function brushRadius() {
 function handlePointer(event) {
   // 指は下の「指で拭く」で扱う（縦のスクロールを邪魔しないため）
   if (event.pointerType === 'touch') {
-    return;
-  }
-  if (MOUSE_WIPE_NEEDS_PRESS && !mouseStrokeGoesOn(event)) {
     return;
   }
   const pageX = event.clientX;
@@ -1976,37 +1967,10 @@ function handlePointer(event) {
   lastPointer = { id: event.pointerId, x: pageX, y: pageY, time: now };
   requestDraw();
 }
-
-// 押している間だけ拭く時: 今のマウスの動きで拭いてよいか
-function mouseStrokeGoesOn(event) {
-  if (event.type === 'pointerdown') {
-    // 左ボタンで、リンクや文字の上でない所を押した時だけ拭き始める
-    mouseWiping = event.button === 0 && !event.target.closest(NO_WIPE_START);
-    return mouseWiping;
-  }
-  // 動いている間は、左ボタンが押されたままの時だけ（窓の外で離した時も、ここで止まる）
-  const leftHeld = (event.buttons & 1) !== 0;
-  if (!leftHeld) {
-    mouseWiping = false;
-  }
-  return mouseWiping;
-}
-
-function endMouseStroke() {
-  lastPointer = null;
-  mouseWiping = false;
-}
-
 window.addEventListener('pointermove', handlePointer, { passive: true });
 window.addEventListener('pointerdown', handlePointer, { passive: true });
-window.addEventListener('pointerup', endMouseStroke);
-window.addEventListener('pointercancel', endMouseStroke);
-// 拭いている間は、なぞった所の文字が選ばれないようにする
-document.addEventListener('selectstart', function (event) {
-  if (mouseWiping) {
-    event.preventDefault();
-  }
-});
+window.addEventListener('pointerup', function () { lastPointer = null; });
+window.addEventListener('pointercancel', function () { lastPointer = null; });
 
 // ---- 指で拭く（スマホ） ----
 // 触ると指の跡が少し残る → 指を止めて長押しすると拭く手に変わり、そのままなぞれる。
