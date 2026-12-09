@@ -560,3 +560,9 @@
 /* 最初の画面の一行（12-08 本人「28卒ゲームエンジニア　サウンドプログラマー志望にしよう」。つなぎはプロフィールの一行と同じ「・」） */
 /* 2 つのかたまりに分けてあり、狭い画面ではかたまりの間でだけ折れる */
 .hero-aim span { display: inline-block; }
+
+/* 連絡先は見出しも札もページの真ん中に（12-09 本人「連絡先真ん中にしよう」） */
+/* 札の中の行（名前・中身・ボタン）は左そろえのまま */
+#contact { text-align: center; }
+#contact .section-title { margin-left: 0; }
+.contact-note { margin-inline: auto; text-align: left; }
