@@ -563,3 +563,8 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
   .site-menu,
   .menu-scrim { transition: none; }
 }
+
+/* ---- 上の帯の幅 ----
+   中身と同じ 1128px に揃えていたので、広い画面では名前と行き先が真ん中に寄っていた（12-09 本人「上のやつら真ん中寄りすぎじゃない？」）。
+   帯の中だけ、窓の幅いっぱいから左右に --pad 空けた所まで広げる（狭い画面は今までと同じ） */
+.top-bar-inner { width: calc(100% - 2 * var(--pad)); }
