@@ -14,14 +14,15 @@
 //   ・座標は画面の px（CSS の px）。地図に描く時だけ waterScale を掛ける
 // 雨粒を動かすのは glass.js（WebGL が使える時だけ）。使えない時は engine.js の前の雨のまま。
 
-// デモの天気「rain」の値（元の決まりの値に、デモで上書きした値を重ねた物）
+// デモの天気「rain」の値（元の決まりの値に、デモで上書きした値を重ねた物）。
+// 雨の量だけ元より 3 割少なくした（12-09 本人「少しだけ雨の量減らして」。元は rainChance 0.35・dropletsRate 50）
 const RAIN_OPTIONS = {
   minR: 20,                // 大きい粒の半径の小さい方（粒の絵の半分の大きさ。見えるのはその 3 割ほど）
   maxR: 50,                // 大きい方
   maxDrops: 900,           // 粒の数の上限（画面の広さで増減）
-  rainChance: 0.35,        // 1 コマに雨が当たる確率
+  rainChance: 0.25,        // 1 コマに雨が当たる確率
   rainLimit: 6,            // 1 コマに当たる粒の数の上限
-  dropletsRate: 50,        // 1 コマに増える細かい粒の数
+  dropletsRate: 35,        // 1 コマに増える細かい粒の数
   dropletsSize: [3, 5.5],  // 細かい粒の半径
   dropletsCleaningRadiusMultiplier: 0.28,   // 動く粒が細かい粒を消す幅（半径の何倍）
   raining: true,
