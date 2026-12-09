@@ -64,8 +64,21 @@ const REGROW_DELAY_MS = 5000;   // 開いてからしばらくは曇りを戻さ
 const REGROW_EVERY_MS = 133;    // この間隔で曇りを少し戻す
 const REGROW_ALPHA = 0.03;      // 1 回に戻す濃さ（残りの 3%）
 const REGROW_FINISH = 0.006;    // 8 ビットで止まらず戻りきるよう、毎回少しだけ足す
+// 人が拭いた所は曇りを戻さない（2026-12-08 本人「窓固定だからさ 曇りの解消を戻らないようにして1度拭ったらもう消えたままにしよう」）
+// 曇りが戻るのは雨粒が流れた跡だけ。false にすると前と同じ（人が拭いた所も 5 秒後から曇り直す）
+const KEEP_USER_WIPES = true;
+// 雨はガラスの外側、曇りは内側（2026-12-09 本人「前にガラスがあるとしてその裏側に雨 表は曇り」）
+// 外を流れる雨粒は、内側の曇りを晴らさない。曇った所では雨粒もぼけて見える（描く所は glass.js）
+// false にすると前と同じ（雨粒と曇りが同じ面。雨粒は曇りの上にくっきり、流れた跡は曇りが晴れる）
+const RAIN_OUTSIDE = true;
+// 外側の濡れた筋（RAIN_OUTSIDE の時）: 流れた雨粒の通り道に残る薄い水の膜。少しずつ乾いて消える（描くのは glass.js）
+const WET_STRENGTH = 0.3;       // 筋を 1 回なぞる濃さ
+const WET_DRY_EVERY_MS = 133;   // この間隔で少し乾かす
+const WET_DRY_STEP = 4;         // 1 回に乾かす量（0〜255 のうち。しっかり濡れた筋が 8 秒ほどで消える）
+const WET_DRY_TIME_MS = 9000;   // 最後に筋を付けてから、これだけたてば全部乾いている
 const SLIDE_RADIUS = 4.6;       // これより大きい粒は流れ落ちる
 const MAX_SLIDING = 10;
+const MERGE_TOUCH = 1.4;        // 止まっている粒どうしが、半径の和のこの倍まで近づいたら 1 つにする（見た目の半径は動きの半径より大きいので）
 const TRAIL_STRENGTH = 0.1;     // 粒の跡は 1 回でうっすら（1 本で 4 分の 1 ほど晴れる）
 const FRAME_MIN_MS = 15;        // 雨の動きは 1 秒 60 コマまで（120Hz の画面でも重さは同じ）
 
@@ -87,6 +100,24 @@ let sceneryKind = 'forest';
 if (document.documentElement.dataset.scenery) {
   sceneryKind = document.documentElement.dataset.scenery;
 }
+// 見比べ用: URL に ?scenery=house を付けると、前の描いた景色に戻せる
+const sceneryFromUrl = new URLSearchParams(location.search).get('scenery');
+if (sceneryFromUrl) {
+  sceneryKind = sceneryFromUrl;
+}
+
+// 写真の景色（sceneryKind が 'photo' の時）。明るい方は梅雨の庭、暗い方は夜の街
+//   src   : 写真の場所（engine.js から見た場所）
+//   focusX: 横が余って切る時、どこを残すか（0 = 左端、0.5 = まん中、1 = 右端）
+//   color : 写真が届くまで塗っておく色（写真全体の平均の色）
+//   wash  : 写真の上に薄く重ねる色（淡くする）。washAlpha がその濃さ（0 で写真のまま）
+const PHOTO_SCENES = {
+  day: { src: '../img/bg/bg-day.webp', focusX: 0.75, color: '#314C4B', wash: '236, 241, 238', washAlpha: 0.25, image: null, ready: false },
+  night: { src: '../img/bg/bg-night.webp', focusX: 0.2, color: '#1E1819', wash: '20, 28, 36', washAlpha: 0, image: null, ready: false }
+};
+// 試作の見比べ用: ?wash=0.3 で淡くする濃さを替える（今の明るさの写真だけ）
+const washFromUrl = new URLSearchParams(location.search).get('wash');
+const engineScriptUrl = document.currentScript ? document.currentScript.src : location.href;
 
 let viewWidth = 0;
 let viewHeight = 0;
@@ -95,6 +126,17 @@ let forestPaintedHeight = 0;
 let forestHeight = 0;           // 森の絵の高さ（画面の px）。森が動く時は画面より高い
 const sceneryMap = document.createElement('canvas');
 const sceneryMapContext = sceneryMap.getContext('2d');
+// 人が拭いた所の地図（曇りの地図と同じ座標。濃いほど、しっかり拭いた所）。KEEP_USER_WIPES の時だけ使う
+// 曇りの地図とは分けて持ち、描く時に曇りから抜く（曇りの地図の方は雨粒の跡だけが戻っていく）
+const userWipeMap = document.createElement('canvas');
+const userWipeMapContext = userWipeMap.getContext('2d');
+// 外側の濡れた筋の地図（曇りの地図と同じ座標）。白が乾いた所、黒いほど濡れている。
+// 乾かす時は白を足していく（掛け算で薄めると、薄い筋が 0 にならずに残るため）
+const wetMap = document.createElement('canvas');
+const wetMapContext = wetMap.getContext('2d');
+let lastDry = 0;
+let wetChanged = true;   // 筋の地図が変わったら true（glass.js が見て GPU へ送り直す）
+let wetDryUntil = 0;     // この時刻までは乾かし続ける
 let blurredForest = null;
 let drops = [];
 let running = false;
@@ -486,6 +528,10 @@ const CITY_COLORS = {
 
 // 景色を描く。森か、家の窓から見る景色（明るい方は庭、暗い方は都会）
 function paintScenery(g, width, height, sizeHeight) {
+  if (sceneryKind === 'photo') {
+    paintPhoto(g, width, height);
+    return;
+  }
   if (sceneryKind === 'forest') {
     paintForest(g, width, height, sizeHeight);
     return;
@@ -494,6 +540,59 @@ function paintScenery(g, width, height, sizeHeight) {
     paintCity(g, width, height, sizeHeight);
   } else {
     paintGarden(g, width, height, sizeHeight);
+  }
+}
+
+// ---- 写真の景色 ----
+
+// 今の明るさで使う写真
+function currentPhoto() {
+  if (scene === SCENE_COLORS.night) {
+    return PHOTO_SCENES.night;
+  }
+  return PHOTO_SCENES.day;
+}
+
+// 写真を読み込み始める。届いたのが今の明るさの写真なら、景色を描き直す
+function loadPhoto(photo) {
+  const image = new Image();
+  image.decoding = 'async';
+  image.addEventListener('load', function () {
+    photo.ready = true;
+    if (sceneryKind === 'photo' && currentPhoto() === photo) {
+      drawForest();
+      requestDraw();
+    }
+  });
+  image.src = new URL(photo.src, engineScriptUrl).href;
+  photo.image = image;
+}
+
+// 写真を、絵の大きさ（width × height）を隙間なく覆うように描く。はみ出た分は切る
+function paintPhoto(g, width, height) {
+  const photo = currentPhoto();
+  g.fillStyle = photo.color;
+  g.fillRect(0, 0, width, height);
+  if (!photo.image) {
+    loadPhoto(photo);
+  }
+  if (!photo.ready) {
+    return;
+  }
+  const image = photo.image;
+  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  const drawWidth = image.naturalWidth * scale;
+  const drawHeight = image.naturalHeight * scale;
+  const left = (width - drawWidth) * photo.focusX;
+  const top = (height - drawHeight) * 0.5;
+  g.drawImage(image, left, top, drawWidth, drawHeight);
+  let washAlpha = photo.washAlpha;
+  if (washFromUrl !== null) {
+    washAlpha = Number(washFromUrl);
+  }
+  if (washAlpha > 0) {
+    g.fillStyle = 'rgba(' + photo.wash + ', ' + washAlpha + ')';
+    g.fillRect(0, 0, width, height);
   }
 }
 
@@ -1021,7 +1120,7 @@ windowFrame.style.cssText = 'position: fixed; inset: 0; z-index: 4; pointer-even
 document.body.append(windowFrame);
 
 function updateWindowFrame() {
-  const showFrame = glassMode === 'fixed' && sceneryKind === 'house';
+  const showFrame = glassMode === 'fixed' && (sceneryKind === 'house' || sceneryKind === 'photo');
   if (!showFrame) {
     windowFrame.style.display = 'none';
     return;
@@ -1109,6 +1208,22 @@ const trailSprite = (function () {
   return sprite;
 })();
 
+// 濡れた筋の筆（黒いほど濡らす。まん中が濃く、縁はやわらかく）
+const wetSprite = (function () {
+  const size = 64;
+  const sprite = document.createElement('canvas');
+  sprite.width = size;
+  sprite.height = size;
+  const g = sprite.getContext('2d');
+  const gradient = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  gradient.addColorStop(0, 'rgba(0, 0, 0, 1)');
+  gradient.addColorStop(0.55, 'rgba(0, 0, 0, 0.85)');
+  gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  g.fillStyle = gradient;
+  g.fillRect(0, 0, size, size);
+  return sprite;
+})();
+
 function stampMap(context, x, y, radius, strength, sprite) {
   context.globalCompositeOperation = 'destination-out';
   context.globalAlpha = strength;
@@ -1145,15 +1260,38 @@ function listenUserWipe(listener) {
   userWipeListeners.push(listener);
 }
 
+// 人が拭いた所を、人が拭いた所の地図に書き足す（座標は窓の座標。筆と歩幅は wipeLine と同じ）
+function rememberUserWipe(fromX, fromY, toX, toY, radius, strength) {
+  const mapRadius = Math.max(0.6, radius * sceneryMapScale);
+  const distance = Math.hypot(toX - fromX, toY - fromY);
+  const steps = Math.max(1, Math.ceil(distance / Math.max(1, radius * 0.35)));
+  userWipeMapContext.globalAlpha = strength;
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    const x = (fromX + (toX - fromX) * t) * sceneryMapScale;
+    const y = (fromY + (toY - fromY) * t) * sceneryMapScale;
+    userWipeMapContext.drawImage(brushSprite, x - mapRadius, y - mapRadius, mapRadius * 2, mapRadius * 2);
+  }
+  userWipeMapContext.globalAlpha = 1;
+}
+
 function userWipeLine(fromX, fromY, toX, toY, radius, strength) {
-  wipeLine(fromX, pageToGlassY(fromY), toX, pageToGlassY(toY), radius, strength);
+  if (KEEP_USER_WIPES) {
+    rememberUserWipe(fromX, pageToGlassY(fromY), toX, pageToGlassY(toY), radius, strength);
+  } else {
+    wipeLine(fromX, pageToGlassY(fromY), toX, pageToGlassY(toY), radius, strength);
+  }
   userWipeListeners.forEach(function (listener) {
     listener(fromX, fromY, toX, toY, radius, strength);
   });
 }
 
 function userWipeAt(x, y, radius, strength) {
-  wipeAt(x, pageToGlassY(y), radius, strength);
+  if (KEEP_USER_WIPES) {
+    rememberUserWipe(x, pageToGlassY(y), x, pageToGlassY(y), radius, strength);
+  } else {
+    wipeAt(x, pageToGlassY(y), radius, strength);
+  }
   userWipeListeners.forEach(function (listener) {
     listener(x, y, x, y, radius, strength);
   });
@@ -1208,6 +1346,59 @@ function wipeOpeningArc() {
   }
 }
 
+// ---- 窓の右上の猫（本人の線画を、指で曇りに描いたように拭く） ----
+// 12-09 本人「この線画に沿って窓右上の曇りを除去して」
+// 線画の線のまん中を通る折れ線。猫の横幅を 1 にした座標で、x, y, x, y … の順
+const CAT_DOODLE_STROKES = [
+  [0.1201, 0.4921, 0.0941, 0.4953, 0.0602, 0.4937, 0.05, 0.4913, 0.0366, 0.4858, 0.0263, 0.4764, 0.0248, 0.4732, 0.0224, 0.4614, 0.0248, 0.4472, 0.0295, 0.4385, 0.0484, 0.4212, 0.0523, 0.4125, 0.0484, 0.4023, 0.0326, 0.3865, 0.024, 0.3731, 0.0185, 0.3597, 0.0145, 0.3424, 0.0137, 0.3156, 0.0169, 0.2927, 0.0263, 0.258, 0.0342, 0.2423],
+  [0.1469, 0.1304, 0.1414, 0.1122, 0.1343, 0.0965, 0.1209, 0.0807, 0.113, 0.0776, 0.1036, 0.0768, 0.0957, 0.0783, 0.0894, 0.0815, 0.0776, 0.0933, 0.0713, 0.1028, 0.0571, 0.1312, 0.0445, 0.1706, 0.0382, 0.206],
+  [0.0523, 0.4109, 0.0689, 0.4094],
+  [0.2305, 0.3179, 0.1643, 0.3195],
+  [0.1887, 0.1233, 0.1966, 0.1193, 0.2234, 0.1107, 0.2722, 0.1004, 0.2943, 0.0917, 0.3132, 0.0791, 0.3266, 0.0657, 0.3416, 0.046, 0.3644, 0.024, 0.3794, 0.0153, 0.392, 0.0137, 0.4015, 0.0161, 0.407, 0.0216, 0.4109, 0.0287, 0.4141, 0.0389, 0.4172, 0.0744, 0.4172, 0.1304],
+  [0.3006, 0.4243, 0.2738, 0.4275, 0.2478, 0.4354, 0.2344, 0.4425, 0.2242, 0.4519, 0.2226, 0.4551, 0.221, 0.4677, 0.2234, 0.4756, 0.2297, 0.4819, 0.2391, 0.4874, 0.2691, 0.4961, 0.2998, 0.4992, 0.3337, 0.4992, 0.355, 0.4968],
+  [0.3463, 0.2919, 0.3857, 0.2659, 0.4015, 0.2573],
+  [0.3826, 0.4023, 0.4109, 0.3889, 0.4385, 0.3692, 0.4559, 0.3518, 0.4645, 0.3408, 0.474, 0.3235, 0.4795, 0.3085, 0.4827, 0.2951, 0.4842, 0.2707, 0.4827, 0.2533, 0.4787, 0.236, 0.4645, 0.2021, 0.4417, 0.169],
+  [0.5315, 0.4243, 0.5142, 0.4259, 0.5055, 0.4283, 0.4937, 0.4322, 0.4756, 0.4417, 0.459, 0.4567, 0.4567, 0.4614, 0.4551, 0.474, 0.4574, 0.4827, 0.4637, 0.489, 0.4819, 0.4961, 0.5032, 0.4984, 0.5221, 0.4976, 0.5378, 0.4953, 0.5473, 0.4921],
+  [0.7057, 0.5386, 0.7278, 0.5457, 0.7561, 0.5497, 0.8137, 0.5497, 0.8523, 0.5433, 0.8822, 0.5355, 0.9169, 0.5221, 0.9335, 0.5134, 0.95, 0.5016, 0.9658, 0.4858, 0.9745, 0.474, 0.9823, 0.4574, 0.9863, 0.4393, 0.9863, 0.4243, 0.9839, 0.4109, 0.976, 0.3928, 0.9674, 0.381, 0.9524, 0.366, 0.9414, 0.3589, 0.9201, 0.3487, 0.9043, 0.3432, 0.8964, 0.3408, 0.8759, 0.3392, 0.8744, 0.3376, 0.8752, 0.3108, 0.8704, 0.2699, 0.8602, 0.2328, 0.8444, 0.1966, 0.8334, 0.1777, 0.8223, 0.1627, 0.7885, 0.1272, 0.7688, 0.1122, 0.7435, 0.0965, 0.7191, 0.0847, 0.6844, 0.0736, 0.6553, 0.0681, 0.6379, 0.0665, 0.6025, 0.0665, 0.5757, 0.0697, 0.5378, 0.0783, 0.4961, 0.0925, 0.4677, 0.1067],
+  [0.5465, 0.3897, 0.5623, 0.3534, 0.5867, 0.3156, 0.6096, 0.2927, 0.6253, 0.2817, 0.66, 0.2628, 0.671, 0.2604, 0.6773, 0.2573],
+  [0.8744, 0.3376, 0.872, 0.3432, 0.8712, 0.3534, 0.8649, 0.3778, 0.8578, 0.3952, 0.8491, 0.4109, 0.8373, 0.4267, 0.8239, 0.4409, 0.7924, 0.4645, 0.7711, 0.4756, 0.7498, 0.4842, 0.7033, 0.4961, 0.6758, 0.5, 0.6379, 0.5024, 0.6032, 0.5024, 0.582, 0.4984]
+];
+const CAT_DOODLE_LINE = 0.019; // 拭く筆の半径 ÷ 猫の横幅（線画の線より少し太め。曇りの縁はぼけて細く見えるので）
+
+// 猫の置き場所と横幅（窓の座標）。窓の右上、上の帯のすぐ下
+function catDoodleBox() {
+  let width = Math.min(320, Math.max(150, viewWidth * 0.18));
+  let rightGap = 56; // 窓枠の内側から少し離す（枠の太さ込み）
+  let topGap = 40;
+  if (viewWidth < 640) {
+    width = viewWidth * 0.44;
+    rightGap = 26;
+    topGap = 24;
+  }
+  let barHeight = 0;
+  const topBar = document.querySelector('.top-bar');
+  if (topBar) {
+    barHeight = topBar.offsetHeight;
+  }
+  return { left: viewWidth - rightGap - width, top: barHeight + topGap, width: width };
+}
+
+function wipeCatDoodle() {
+  const box = catDoodleBox();
+  const radius = Math.max(2.5, box.width * CAT_DOODLE_LINE);
+  CAT_DOODLE_STROKES.forEach(function (stroke) {
+    // 書き始めの点（wipeLine は始まりの点を押さないので、ここで押す）
+    wipeAt(box.left + stroke[0] * box.width, box.top + stroke[1] * box.width, radius, 1);
+    for (let i = 2; i < stroke.length; i += 2) {
+      const fromX = box.left + stroke[i - 2] * box.width;
+      const fromY = box.top + stroke[i - 1] * box.width;
+      const toX = box.left + stroke[i] * box.width;
+      const toY = box.top + stroke[i + 1] * box.width;
+      wipeLine(fromX, fromY, toX, toY, radius, 1);
+    }
+  });
+}
+
 // ---- 景色の曇りの地図（ページ全体。白いほど濃い） ----
 
 function buildSceneryMap() {
@@ -1217,8 +1408,48 @@ function buildSceneryMap() {
   sceneryMap.height = Math.max(1, Math.ceil(pageHeight * sceneryMapScale));
   sceneryMapContext.fillStyle = '#FFFFFF';
   sceneryMapContext.fillRect(0, 0, sceneryMap.width, sceneryMap.height);
+  // 人が拭いた所の地図も同じ大きさで空にする（画面の幅が変わった時は、曇りも雨も最初からなので）
+  userWipeMap.width = sceneryMap.width;
+  userWipeMap.height = sceneryMap.height;
+  // 濡れた筋の地図も同じ大きさで、全部乾いた状態から
+  wetMap.width = sceneryMap.width;
+  wetMap.height = sceneryMap.height;
+  wetMapContext.fillStyle = '#FFFFFF';
+  wetMapContext.fillRect(0, 0, wetMap.width, wetMap.height);
+  wetChanged = true;
   wipeOpeningArc();
+  wipeCatDoodle();
   stampKeptWipes();
+}
+
+// 人が拭いた所の地図を、曇りの地図の高さまで伸ばす（今までに拭いた所は残す）
+// 縮めはしない（スマホのアドレスバーで画面の高さが行き来しても、下の方の拭いた所が消えないように）
+function growUserWipeMap() {
+  if (userWipeMap.height >= sceneryMap.height) {
+    return;
+  }
+  const oldMap = document.createElement('canvas');
+  oldMap.width = userWipeMap.width;
+  oldMap.height = userWipeMap.height;
+  oldMap.getContext('2d').drawImage(userWipeMap, 0, 0);
+  userWipeMap.height = sceneryMap.height;
+  userWipeMapContext.drawImage(oldMap, 0, 0);
+}
+
+// 濡れた筋の地図も、ページが長くなったら中身を残して伸ばす（伸ばした所は乾いた白）
+function growWetMap() {
+  if (wetMap.height >= sceneryMap.height) {
+    return;
+  }
+  const oldMap = document.createElement('canvas');
+  oldMap.width = wetMap.width;
+  oldMap.height = wetMap.height;
+  oldMap.getContext('2d').drawImage(wetMap, 0, 0);
+  wetMap.height = sceneryMap.height;
+  wetMapContext.fillStyle = '#FFFFFF';
+  wetMapContext.fillRect(0, 0, wetMap.width, wetMap.height);
+  wetMapContext.drawImage(oldMap, 0, 0);
+  wetChanged = true;
 }
 
 // ページの高さが変わった時（字の読み込みなど）、拭いた跡を残したまま地図を伸ばす
@@ -1240,6 +1471,8 @@ function fitSceneryMapToPage() {
     sceneryMapContext.fillStyle = '#FFFFFF';
     sceneryMapContext.fillRect(0, oldHeight, sceneryMap.width, newHeight - oldHeight);
   }
+  growUserWipeMap();
+  growWetMap();
   stampKeptWipes();
 }
 
@@ -1264,11 +1497,19 @@ function listenRegrow(listener) {
 
 // 見えている所の景色の曇りを少しずつ戻す
 function regrowFog() {
+  // 雨が外側で、人が拭いた所も戻さない時は、曇りが減る所が無いので戻す物も無い
+  if (RAIN_OUTSIDE && KEEP_USER_WIPES) {
+    return;
+  }
   const scrollTop = glassScroll();
   const top = Math.floor(scrollTop * sceneryMapScale) - 4;
   const height = Math.ceil(viewHeight * sceneryMapScale) + 8;
   regrowArea(sceneryMapContext, 0, top, sceneryMap.width, height);
   stampKeptWipes();
+  // 絵の上の曇りは人が拭いた所だけなので、拭いたままにする時は戻さない
+  if (KEEP_USER_WIPES) {
+    return;
+  }
   regrowListeners.forEach(function (listener) {
     listener();
   });
@@ -1387,6 +1628,45 @@ function addBead(pageX, pageY, radius) {
   });
 }
 
+let mergeCount = 0;   // 確かめ用: くっついた回数
+
+// 止まっている粒が、触れている粒と 1 つになる。大きい方が小さい方を飲みこみ、2 つの重さの真ん中へ寄る
+//   1 つになった粒が SLIDE_RADIUS より大きくなれば、次のコマから流れ始める
+function mergeTouching(drop) {
+  for (const other of drops) {
+    if (drop.absorbed) {
+      return;
+    }
+    if (other === drop || other.sliding || other.absorbed) {
+      continue;
+    }
+    const reach = (drop.radius + other.radius) * MERGE_TOUCH;
+    const dx = other.x - drop.x;
+    const dy = other.y - drop.y;
+    if (Math.abs(dx) > reach || Math.abs(dy) > reach) {
+      continue;
+    }
+    if (dx * dx + dy * dy > reach * reach) {
+      continue;
+    }
+    let big = drop;
+    let small = other;
+    if (other.radius > drop.radius) {
+      big = other;
+      small = drop;
+    }
+    const bigArea = big.radius * big.radius;
+    const smallArea = small.radius * small.radius;
+    big.mergeAngle = Math.atan2(small.y - big.y, small.x - big.x);   // つながった向き
+    big.x = (big.x * bigArea + small.x * smallArea) / (bigArea + smallArea);
+    big.y = (big.y * bigArea + small.y * smallArea) / (bigArea + smallArea);
+    big.radius = Math.min(9, Math.sqrt(bigArea + smallArea));
+    big.mergeAge = 0;
+    small.absorbed = true;
+    mergeCount += 1;
+  }
+}
+
 function scatterBeads(count, top, height) {
   for (let i = 0; i < count; i++) {
     const size = dropRandom();
@@ -1397,12 +1677,16 @@ function scatterBeads(count, top, height) {
 // 流れた跡は曇りがうっすら取れる（縁はやわらかく）。
 // 筆は道のりに同じ間隔で置く（コマごとに重ねると濃くなって、暗い絵の上で黒い線になるため）
 function leaveTrail(drop) {
-  const radius = drop.radius * 1.8;
+  // 雨が外側の時は、曇りには触れず、外側に濡れた筋を残す（筋は粒より細い）
+  let radius = drop.radius * 1.8;
+  if (RAIN_OUTSIDE) {
+    radius = drop.radius * 0.8;
+  }
   const spacing = Math.max(1, radius * 0.35);
   if (drop.trailX === undefined) {
     drop.trailX = drop.x;
     drop.trailY = drop.y;
-    wipeAt(drop.x, drop.y, radius, TRAIL_STRENGTH, trailSprite);
+    stampTrail(drop.x, drop.y, radius);
     return;
   }
   let distance = Math.hypot(drop.x - drop.trailX, drop.y - drop.trailY);
@@ -1410,9 +1694,33 @@ function leaveTrail(drop) {
     const t = spacing / distance;
     drop.trailX += (drop.x - drop.trailX) * t;
     drop.trailY += (drop.y - drop.trailY) * t;
-    wipeAt(drop.trailX, drop.trailY, radius, TRAIL_STRENGTH, trailSprite);
+    stampTrail(drop.trailX, drop.trailY, radius);
     distance -= spacing;
   }
+}
+
+// 跡を 1 つ置く: 雨が外側なら濡れた筋の地図へ、同じ面なら曇りを薄く晴らす
+function stampTrail(x, y, radius) {
+  if (!RAIN_OUTSIDE) {
+    wipeAt(x, y, radius, TRAIL_STRENGTH, trailSprite);
+    return;
+  }
+  const mapRadius = Math.max(0.6, radius * sceneryMapScale);
+  wetMapContext.globalAlpha = WET_STRENGTH;
+  wetMapContext.drawImage(wetSprite, x * sceneryMapScale - mapRadius, y * sceneryMapScale - mapRadius, mapRadius * 2, mapRadius * 2);
+  wetMapContext.globalAlpha = 1;
+  wetChanged = true;
+  wetDryUntil = performance.now() + WET_DRY_TIME_MS;
+}
+
+// 濡れた筋を少し乾かす（地図全体に白を少し足す。見えていない所の筋も同じ速さで乾く）
+function dryWetMap() {
+  const step = WET_DRY_STEP;
+  wetMapContext.globalCompositeOperation = 'lighter';
+  wetMapContext.fillStyle = 'rgb(' + step + ', ' + step + ', ' + step + ')';
+  wetMapContext.fillRect(0, 0, wetMap.width, wetMap.height);
+  wetMapContext.globalCompositeOperation = 'source-over';
+  wetChanged = true;
 }
 
 function updateDrops(seconds) {
@@ -1433,7 +1741,9 @@ function updateDrops(seconds) {
   }
   if (beadCount < beadTarget() && dropRandom() < 0.6) {
     scatterBeads(1, scrollTop, viewHeight);
-    soundDropHit(drops[drops.length - 1]);   // 音: 雨粒がガラスに当たって新しい粒ができた（soundlink.js）
+    const newBead = drops[drops.length - 1];
+    soundDropHit(newBead);   // 音: 雨粒がガラスに当たって新しい粒ができた（soundlink.js）
+    mergeTouching(newBead);
   }
   // 雨が当たった粒は少し育つ
   if (drops.length > 0 && dropRandom() < seconds * 7) {
@@ -1441,10 +1751,18 @@ function updateDrops(seconds) {
     if (!drop.sliding && drop.y > visibleTop && drop.y < visibleBottom) {
       drop.radius += 0.5 + dropRandom() * 0.9;
       soundDropHit(drop);   // 音: 雨粒がガラスの粒に当たった（soundlink.js）
+      mergeTouching(drop);
     }
   }
 
   for (const drop of drops) {
+    // くっついてからの時間（glass.js が、伸びて揺れながら丸に戻る形に使う）
+    if (drop.mergeAge !== undefined) {
+      drop.mergeAge += seconds;
+      if (drop.mergeAge > 1) {
+        drop.mergeAge = undefined;
+      }
+    }
     if (!drop.sliding) {
       if (drop.radius > SLIDE_RADIUS && slidingCount < MAX_SLIDING) {
         drop.sliding = true;
@@ -1541,6 +1859,15 @@ function drawSceneryFog(scrollTop) {
     0, scrollTop * sceneryMapScale, sceneryMap.width, viewHeight * sceneryMapScale,
     0, 0, fogCanvas.width, fogCanvas.height
   );
+  // 人が拭いた所を抜く（こちらの地図は曇りが戻らないので、拭いた所は晴れたまま）
+  if (KEEP_USER_WIPES) {
+    g.globalCompositeOperation = 'destination-out';
+    drawSlice(
+      g, userWipeMap,
+      0, scrollTop * sceneryMapScale, sceneryMap.width, viewHeight * sceneryMapScale,
+      0, 0, fogCanvas.width, fogCanvas.height
+    );
+  }
   g.globalCompositeOperation = 'source-over';
   if (glassMode === 'fixed') {
     cutKeptWipesOnScreen(g);
@@ -1634,6 +1961,10 @@ function frame(now) {
     if (now - startTime > REGROW_DELAY_MS && now - lastRegrow > REGROW_EVERY_MS) {
       lastRegrow = now;
       regrowFog();
+    }
+    if (RAIN_OUTSIDE && now < wetDryUntil && now - lastDry > WET_DRY_EVERY_MS) {
+      lastDry = now;
+      dryWetMap();
     }
   }
   drawAll();

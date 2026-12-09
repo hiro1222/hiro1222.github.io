@@ -401,9 +401,16 @@
 .license-kind { color: var(--c); font-weight: 500; }
 [data-pal="rain"] .license-kind { color: color-mix(in oklab, var(--c) 45%, #1E302B); }
 
-/* いちばん下: 名前と最終更新を並べる */
-.footer-name { gap: 18px; padding-inline: 14px; }
+/* いちばん下: 最終更新だけを、ページのいちばん右下に（12-09 本人「一番下の竹内寛登はいらない、最終更新だけ完全な右下に置こう」）
+   横は中身の幅（1128px）でなく上の帯と同じ幅にして、右端を上の帯の右端（音のボタン）とそろえる */
+.footer-line {
+  width: calc(100% - 2 * var(--pad));
+  display: flex;
+  justify-content: flex-end;
+}
+.footer-name { gap: 18px; padding-inline: 14px; margin-left: 0; margin-right: -14px; }
 .footer-name time { font-variant-numeric: tabular-nums; }
+.contact-area { padding-bottom: 20px; }
 
 /* ---- プロフィールの並び（2026-12-07 本人の指定） ----
    上の段: 写真（ベース）と名前の表。その下: 「なぜ」と「何」を 1 枚のカードに横に並べて矢印でつなぎ、右に弓道の写真 */
@@ -553,3 +560,15 @@
 /* 最初の画面の一行（12-08 本人「28卒ゲームエンジニア　サウンドプログラマー志望にしよう」。つなぎはプロフィールの一行と同じ「・」） */
 /* 2 つのかたまりに分けてあり、狭い画面ではかたまりの間でだけ折れる */
 .hero-aim span { display: inline-block; }
+
+/* 連絡先は見出しも札もページの真ん中に（12-09 本人「連絡先真ん中にしよう」） */
+/* 札の中の行（名前・中身・ボタン）は左そろえのまま */
+#contact { text-align: center; }
+#contact .section-title { margin-left: 0; }
+.contact-note { margin-inline: auto; text-align: left; }
+
+/* スマホでは行の中の間隔を少し詰めて、メールが 1 行に収まる幅を作る（12-10 本人「直して」） */
+/* それでも入らない狭い画面では「@」の前で折れる（make_dev.py で <wbr> を入れている） */
+@media (max-width: 640px) {
+  .contact-row { column-gap: 12px; }
+}
