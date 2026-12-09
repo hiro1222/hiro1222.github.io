@@ -1346,24 +1346,15 @@ function wipeOpeningArc() {
   }
 }
 
-// ---- 窓の右上の猫（本人の線画を、指で曇りに描いたように拭く） ----
-// 12-09 本人「この線画に沿って窓右上の曇りを除去して」
-// 線画の線のまん中を通る折れ線。猫の横幅を 1 にした座標で、x, y, x, y … の順
-const CAT_DOODLE_STROKES = [
-  [0.1201, 0.4921, 0.0941, 0.4953, 0.0602, 0.4937, 0.05, 0.4913, 0.0366, 0.4858, 0.0263, 0.4764, 0.0248, 0.4732, 0.0224, 0.4614, 0.0248, 0.4472, 0.0295, 0.4385, 0.0484, 0.4212, 0.0523, 0.4125, 0.0484, 0.4023, 0.0326, 0.3865, 0.024, 0.3731, 0.0185, 0.3597, 0.0145, 0.3424, 0.0137, 0.3156, 0.0169, 0.2927, 0.0263, 0.258, 0.0342, 0.2423],
-  [0.1469, 0.1304, 0.1414, 0.1122, 0.1343, 0.0965, 0.1209, 0.0807, 0.113, 0.0776, 0.1036, 0.0768, 0.0957, 0.0783, 0.0894, 0.0815, 0.0776, 0.0933, 0.0713, 0.1028, 0.0571, 0.1312, 0.0445, 0.1706, 0.0382, 0.206],
-  [0.0523, 0.4109, 0.0689, 0.4094],
-  [0.2305, 0.3179, 0.1643, 0.3195],
-  [0.1887, 0.1233, 0.1966, 0.1193, 0.2234, 0.1107, 0.2722, 0.1004, 0.2943, 0.0917, 0.3132, 0.0791, 0.3266, 0.0657, 0.3416, 0.046, 0.3644, 0.024, 0.3794, 0.0153, 0.392, 0.0137, 0.4015, 0.0161, 0.407, 0.0216, 0.4109, 0.0287, 0.4141, 0.0389, 0.4172, 0.0744, 0.4172, 0.1304],
-  [0.3006, 0.4243, 0.2738, 0.4275, 0.2478, 0.4354, 0.2344, 0.4425, 0.2242, 0.4519, 0.2226, 0.4551, 0.221, 0.4677, 0.2234, 0.4756, 0.2297, 0.4819, 0.2391, 0.4874, 0.2691, 0.4961, 0.2998, 0.4992, 0.3337, 0.4992, 0.355, 0.4968],
-  [0.3463, 0.2919, 0.3857, 0.2659, 0.4015, 0.2573],
-  [0.3826, 0.4023, 0.4109, 0.3889, 0.4385, 0.3692, 0.4559, 0.3518, 0.4645, 0.3408, 0.474, 0.3235, 0.4795, 0.3085, 0.4827, 0.2951, 0.4842, 0.2707, 0.4827, 0.2533, 0.4787, 0.236, 0.4645, 0.2021, 0.4417, 0.169],
-  [0.5315, 0.4243, 0.5142, 0.4259, 0.5055, 0.4283, 0.4937, 0.4322, 0.4756, 0.4417, 0.459, 0.4567, 0.4567, 0.4614, 0.4551, 0.474, 0.4574, 0.4827, 0.4637, 0.489, 0.4819, 0.4961, 0.5032, 0.4984, 0.5221, 0.4976, 0.5378, 0.4953, 0.5473, 0.4921],
-  [0.7057, 0.5386, 0.7278, 0.5457, 0.7561, 0.5497, 0.8137, 0.5497, 0.8523, 0.5433, 0.8822, 0.5355, 0.9169, 0.5221, 0.9335, 0.5134, 0.95, 0.5016, 0.9658, 0.4858, 0.9745, 0.474, 0.9823, 0.4574, 0.9863, 0.4393, 0.9863, 0.4243, 0.9839, 0.4109, 0.976, 0.3928, 0.9674, 0.381, 0.9524, 0.366, 0.9414, 0.3589, 0.9201, 0.3487, 0.9043, 0.3432, 0.8964, 0.3408, 0.8759, 0.3392, 0.8744, 0.3376, 0.8752, 0.3108, 0.8704, 0.2699, 0.8602, 0.2328, 0.8444, 0.1966, 0.8334, 0.1777, 0.8223, 0.1627, 0.7885, 0.1272, 0.7688, 0.1122, 0.7435, 0.0965, 0.7191, 0.0847, 0.6844, 0.0736, 0.6553, 0.0681, 0.6379, 0.0665, 0.6025, 0.0665, 0.5757, 0.0697, 0.5378, 0.0783, 0.4961, 0.0925, 0.4677, 0.1067],
-  [0.5465, 0.3897, 0.5623, 0.3534, 0.5867, 0.3156, 0.6096, 0.2927, 0.6253, 0.2817, 0.66, 0.2628, 0.671, 0.2604, 0.6773, 0.2573],
-  [0.8744, 0.3376, 0.872, 0.3432, 0.8712, 0.3534, 0.8649, 0.3778, 0.8578, 0.3952, 0.8491, 0.4109, 0.8373, 0.4267, 0.8239, 0.4409, 0.7924, 0.4645, 0.7711, 0.4756, 0.7498, 0.4842, 0.7033, 0.4961, 0.6758, 0.5, 0.6379, 0.5024, 0.6032, 0.5024, 0.582, 0.4984]
-];
-const CAT_DOODLE_LINE = 0.019; // 拭く筆の半径 ÷ 猫の横幅（線画の線より少し太め。曇りの縁はぼけて細く見えるので）
+// ---- 窓の曇りに描いた線画（本人の絵）。右上に猫、左下に弓 ----
+// 12-09 本人「この線画に沿って窓右上の曇りを除去して」、12-10「左下にこれを」
+// 12-10 本人「なぞりではなくこの部分だけ曇りを除去するみたいな感じでデザインそのままつかえない？」「猫もそれでお願い」
+// 線画の線の所だけが不透明な画像を、曇りの地図から抜き取る（線の太さのむらも絵のまま）
+//   src           : 画像の場所（engine.js から見た場所）
+//   heightPerWidth: 画像の縦 ÷ 横
+//   place         : 窓のどこに、どの横幅で置くかを返す関数
+const CAT_DOODLE = { src: '../img/doodle/cat.png', heightPerWidth: 0.5687, place: catDoodleBox, image: null, ready: false };
+const BOW_DOODLE = { src: '../img/doodle/bow.png', heightPerWidth: 1.2604, place: bowDoodleBox, image: null, ready: false };
 
 // 猫の置き場所と横幅（窓の座標）。窓の右上、上の帯のすぐ下
 function catDoodleBox() {
@@ -1383,20 +1374,55 @@ function catDoodleBox() {
   return { left: viewWidth - rightGap - width, top: barHeight + topGap, width: width };
 }
 
-function wipeCatDoodle() {
-  const box = catDoodleBox();
-  const radius = Math.max(2.5, box.width * CAT_DOODLE_LINE);
-  CAT_DOODLE_STROKES.forEach(function (stroke) {
-    // 書き始めの点（wipeLine は始まりの点を押さないので、ここで押す）
-    wipeAt(box.left + stroke[0] * box.width, box.top + stroke[1] * box.width, radius, 1);
-    for (let i = 2; i < stroke.length; i += 2) {
-      const fromX = box.left + stroke[i - 2] * box.width;
-      const fromY = box.top + stroke[i - 1] * box.width;
-      const toX = box.left + stroke[i] * box.width;
-      const toY = box.top + stroke[i + 1] * box.width;
-      wipeLine(fromX, fromY, toX, toY, radius, 1);
+// 弓の置き場所と横幅（窓の座標）。窓の左下、猫の対角
+function bowDoodleBox() {
+  let width = Math.min(240, Math.max(120, viewWidth * 0.14));
+  let leftGap = 56;   // 猫の右の空きと同じ
+  let bottomGap = 52; // 窓枠の下の縁から 40px ほど上
+  if (viewWidth < 640) {
+    width = viewWidth * 0.3;
+    leftGap = 26;
+    bottomGap = 32;
+  }
+  const height = width * BOW_DOODLE.heightPerWidth;
+  return { left: leftGap, top: viewHeight - bottomGap - height, width: width };
+}
+
+// 線画の画像を読み込む。届いた時に曇りの地図がもうできていたら、そこへ押す
+function loadDoodle(doodle) {
+  const image = new Image();
+  image.decoding = 'async';
+  image.addEventListener('load', function () {
+    doodle.ready = true;
+    if (viewWidth > 0) {
+      wipeDoodle(doodle);
+      requestDraw();
     }
   });
+  image.src = new URL(doodle.src, engineScriptUrl).href;
+  doodle.image = image;
+}
+
+// 曇りの地図から、線画の線の形を抜く（画像の不透明な所ほど曇りが消える）
+function wipeDoodle(doodle) {
+  if (!doodle.image) {
+    loadDoodle(doodle);
+  }
+  if (!doodle.ready) {
+    return;
+  }
+  const box = doodle.place();
+  const height = box.width * doodle.heightPerWidth;
+  const g = sceneryMapContext;
+  g.globalCompositeOperation = 'destination-out';
+  g.imageSmoothingQuality = 'high'; // 大きな画像を小さく描くので、細い線が欠けないように
+  g.drawImage(
+    doodle.image,
+    box.left * sceneryMapScale, box.top * sceneryMapScale,
+    box.width * sceneryMapScale, height * sceneryMapScale
+  );
+  g.imageSmoothingQuality = 'low';
+  g.globalCompositeOperation = 'source-over';
 }
 
 // ---- 景色の曇りの地図（ページ全体。白いほど濃い） ----
@@ -1418,7 +1444,8 @@ function buildSceneryMap() {
   wetMapContext.fillRect(0, 0, wetMap.width, wetMap.height);
   wetChanged = true;
   wipeOpeningArc();
-  wipeCatDoodle();
+  wipeDoodle(CAT_DOODLE);
+  wipeDoodle(BOW_DOODLE);
   stampKeptWipes();
 }
 
