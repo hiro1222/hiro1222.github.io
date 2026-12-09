@@ -71,6 +71,11 @@ const KEEP_USER_WIPES = true;
 // 外を流れる雨粒は、内側の曇りを晴らさない。曇った所では雨粒もぼけて見える（描く所は glass.js）
 // false にすると前と同じ（雨粒と曇りが同じ面。雨粒は曇りの上にくっきり、流れた跡は曇りが晴れる）
 const RAIN_OUTSIDE = true;
+// 外側の濡れた筋（RAIN_OUTSIDE の時）: 流れた雨粒の通り道に残る薄い水の膜。少しずつ乾いて消える（描くのは glass.js）
+const WET_STRENGTH = 0.3;       // 筋を 1 回なぞる濃さ
+const WET_DRY_EVERY_MS = 133;   // この間隔で少し乾かす
+const WET_DRY_STEP = 4;         // 1 回に乾かす量（0〜255 のうち。しっかり濡れた筋が 8 秒ほどで消える）
+const WET_DRY_TIME_MS = 9000;   // 最後に筋を付けてから、これだけたてば全部乾いている
 const SLIDE_RADIUS = 4.6;       // これより大きい粒は流れ落ちる
 const MAX_SLIDING = 10;
 const TRAIL_STRENGTH = 0.1;     // 粒の跡は 1 回でうっすら（1 本で 4 分の 1 ほど晴れる）
@@ -124,6 +129,13 @@ const sceneryMapContext = sceneryMap.getContext('2d');
 // 曇りの地図とは分けて持ち、描く時に曇りから抜く（曇りの地図の方は雨粒の跡だけが戻っていく）
 const userWipeMap = document.createElement('canvas');
 const userWipeMapContext = userWipeMap.getContext('2d');
+// 外側の濡れた筋の地図（曇りの地図と同じ座標）。白が乾いた所、黒いほど濡れている。
+// 乾かす時は白を足していく（掛け算で薄めると、薄い筋が 0 にならずに残るため）
+const wetMap = document.createElement('canvas');
+const wetMapContext = wetMap.getContext('2d');
+let lastDry = 0;
+let wetChanged = true;   // 筋の地図が変わったら true（glass.js が見て GPU へ送り直す）
+let wetDryUntil = 0;     // この時刻までは乾かし続ける
 let blurredForest = null;
 let drops = [];
 let running = false;
@@ -1195,6 +1207,22 @@ const trailSprite = (function () {
   return sprite;
 })();
 
+// 濡れた筋の筆（黒いほど濡らす。まん中が濃く、縁はやわらかく）
+const wetSprite = (function () {
+  const size = 64;
+  const sprite = document.createElement('canvas');
+  sprite.width = size;
+  sprite.height = size;
+  const g = sprite.getContext('2d');
+  const gradient = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  gradient.addColorStop(0, 'rgba(0, 0, 0, 1)');
+  gradient.addColorStop(0.55, 'rgba(0, 0, 0, 0.85)');
+  gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  g.fillStyle = gradient;
+  g.fillRect(0, 0, size, size);
+  return sprite;
+})();
+
 function stampMap(context, x, y, radius, strength, sprite) {
   context.globalCompositeOperation = 'destination-out';
   context.globalAlpha = strength;
@@ -1329,6 +1357,12 @@ function buildSceneryMap() {
   // 人が拭いた所の地図も同じ大きさで空にする（画面の幅が変わった時は、曇りも雨も最初からなので）
   userWipeMap.width = sceneryMap.width;
   userWipeMap.height = sceneryMap.height;
+  // 濡れた筋の地図も同じ大きさで、全部乾いた状態から
+  wetMap.width = sceneryMap.width;
+  wetMap.height = sceneryMap.height;
+  wetMapContext.fillStyle = '#FFFFFF';
+  wetMapContext.fillRect(0, 0, wetMap.width, wetMap.height);
+  wetChanged = true;
   wipeOpeningArc();
   stampKeptWipes();
 }
@@ -1345,6 +1379,22 @@ function growUserWipeMap() {
   oldMap.getContext('2d').drawImage(userWipeMap, 0, 0);
   userWipeMap.height = sceneryMap.height;
   userWipeMapContext.drawImage(oldMap, 0, 0);
+}
+
+// 濡れた筋の地図も、ページが長くなったら中身を残して伸ばす（伸ばした所は乾いた白）
+function growWetMap() {
+  if (wetMap.height >= sceneryMap.height) {
+    return;
+  }
+  const oldMap = document.createElement('canvas');
+  oldMap.width = wetMap.width;
+  oldMap.height = wetMap.height;
+  oldMap.getContext('2d').drawImage(wetMap, 0, 0);
+  wetMap.height = sceneryMap.height;
+  wetMapContext.fillStyle = '#FFFFFF';
+  wetMapContext.fillRect(0, 0, wetMap.width, wetMap.height);
+  wetMapContext.drawImage(oldMap, 0, 0);
+  wetChanged = true;
 }
 
 // ページの高さが変わった時（字の読み込みなど）、拭いた跡を残したまま地図を伸ばす
@@ -1367,6 +1417,7 @@ function fitSceneryMapToPage() {
     sceneryMapContext.fillRect(0, oldHeight, sceneryMap.width, newHeight - oldHeight);
   }
   growUserWipeMap();
+  growWetMap();
   stampKeptWipes();
 }
 
@@ -1532,16 +1583,16 @@ function scatterBeads(count, top, height) {
 // 流れた跡は曇りがうっすら取れる（縁はやわらかく）。
 // 筆は道のりに同じ間隔で置く（コマごとに重ねると濃くなって、暗い絵の上で黒い線になるため）
 function leaveTrail(drop) {
-  // 雨が外側の時、外を流れる粒は内側の曇りに触れないので跡を付けない
+  // 雨が外側の時は、曇りには触れず、外側に濡れた筋を残す（筋は粒より細い）
+  let radius = drop.radius * 1.8;
   if (RAIN_OUTSIDE) {
-    return;
+    radius = drop.radius * 0.8;
   }
-  const radius = drop.radius * 1.8;
   const spacing = Math.max(1, radius * 0.35);
   if (drop.trailX === undefined) {
     drop.trailX = drop.x;
     drop.trailY = drop.y;
-    wipeAt(drop.x, drop.y, radius, TRAIL_STRENGTH, trailSprite);
+    stampTrail(drop.x, drop.y, radius);
     return;
   }
   let distance = Math.hypot(drop.x - drop.trailX, drop.y - drop.trailY);
@@ -1549,9 +1600,33 @@ function leaveTrail(drop) {
     const t = spacing / distance;
     drop.trailX += (drop.x - drop.trailX) * t;
     drop.trailY += (drop.y - drop.trailY) * t;
-    wipeAt(drop.trailX, drop.trailY, radius, TRAIL_STRENGTH, trailSprite);
+    stampTrail(drop.trailX, drop.trailY, radius);
     distance -= spacing;
   }
+}
+
+// 跡を 1 つ置く: 雨が外側なら濡れた筋の地図へ、同じ面なら曇りを薄く晴らす
+function stampTrail(x, y, radius) {
+  if (!RAIN_OUTSIDE) {
+    wipeAt(x, y, radius, TRAIL_STRENGTH, trailSprite);
+    return;
+  }
+  const mapRadius = Math.max(0.6, radius * sceneryMapScale);
+  wetMapContext.globalAlpha = WET_STRENGTH;
+  wetMapContext.drawImage(wetSprite, x * sceneryMapScale - mapRadius, y * sceneryMapScale - mapRadius, mapRadius * 2, mapRadius * 2);
+  wetMapContext.globalAlpha = 1;
+  wetChanged = true;
+  wetDryUntil = performance.now() + WET_DRY_TIME_MS;
+}
+
+// 濡れた筋を少し乾かす（地図全体に白を少し足す。見えていない所の筋も同じ速さで乾く）
+function dryWetMap() {
+  const step = WET_DRY_STEP;
+  wetMapContext.globalCompositeOperation = 'lighter';
+  wetMapContext.fillStyle = 'rgb(' + step + ', ' + step + ', ' + step + ')';
+  wetMapContext.fillRect(0, 0, wetMap.width, wetMap.height);
+  wetMapContext.globalCompositeOperation = 'source-over';
+  wetChanged = true;
 }
 
 function updateDrops(seconds) {
@@ -1782,6 +1857,10 @@ function frame(now) {
     if (now - startTime > REGROW_DELAY_MS && now - lastRegrow > REGROW_EVERY_MS) {
       lastRegrow = now;
       regrowFog();
+    }
+    if (RAIN_OUTSIDE && now < wetDryUntil && now - lastDry > WET_DRY_EVERY_MS) {
+      lastDry = now;
+      dryWetMap();
     }
   }
   drawAll();

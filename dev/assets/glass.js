@@ -25,6 +25,11 @@ const GLASS_MIST_LENS = 3.0;        // 霧の粒の中に映る景色の広さ�
 const GLASS_DROP_FOG_BLUR = 1.0;    // 曇りきった所での雨粒のぼけ（景色の 4.6 よりずっと弱くして、粒の形をぼんやり残す）
 const GLASS_DROP_FOG_SHOW = 1.0;    // 曇りきった所で雨粒をどれだけ残すか（0 で消える、1 で拭いた所と同じ濃さ）
 const GLASS_DROP_FOG_HAZE = 0.4;    // 雨粒にかける曇りの白の割合（景色を 1 として。白で粒が消えないように薄くする）
+const GLASS_WET_BEND = 6.0;         // 濡れた筋の縁で景色がずれる量（px。傾き 1 の時）
+const GLASS_WET_EDGE = 2.0;         // 筋の縁の濃さ（傾きに掛ける。まん中の平らな所は 0 で、景色がそのまま見える）
+const GLASS_WET_SHOW = 0.6;         // 筋の縁をどれだけ描くか
+const GLASS_WET_SHINE = 0.35;        // 左上を向いた縁の光
+const GLASS_WET_DARK = 0.25;        // 反対の縁の暗さ
 
 // 動かす前に確かめる: WebGL2 が無い・?gl=0 の時は、今までの描き方のまま
 const glassParams = new URLSearchParams(location.search);
@@ -172,6 +177,51 @@ void main() {
   outColor = vec4(color, 1.0);
 }`;
 
+// ---- 外側の濡れた筋（雨粒の絵に、雨粒より先に描く） ----
+// 水の膜は平らな所では透明で、縁だけ弱いレンズになる。なので描くのは縁だけ
+const WET_FRAGMENT = `#version 300 es
+precision highp float;
+uniform sampler2D uScene;
+uniform sampler2D uWet;     // 濡れた筋の地図（白が乾いた所、黒いほど濡れている）
+uniform float uSceneTop;
+uniform float uSceneSpan;
+uniform vec2 uView;
+uniform vec2 uWetTexel;     // 筋の地図の 1 マス（0〜1）
+uniform float uBend;
+uniform float uEdge;
+uniform float uShow;
+uniform float uDropBlur;
+uniform vec3 uShine;
+uniform float uShineAmount;
+uniform float uDark;
+in vec2 vUv;
+out vec4 outColor;
+
+float wetAt(vec2 uv) {
+  return 1.0 - texture(uWet, uv).r;
+}
+
+void main() {
+  // 濡れ具合の傾き（右へ・下へ）。筋の縁ほど大きく、まん中の平らな所は 0
+  float left = wetAt(vUv - vec2(uWetTexel.x, 0.0));
+  float right = wetAt(vUv + vec2(uWetTexel.x, 0.0));
+  float up = wetAt(vUv - vec2(0.0, uWetTexel.y));
+  float down = wetAt(vUv + vec2(0.0, uWetTexel.y));
+  vec2 slope = vec2(right - left, down - up);
+  float edge = clamp(length(slope) * uEdge, 0.0, 1.0);
+  if (edge < 0.01) {
+    discard;
+  }
+  // 縁では景色が少しずれて見える（雨粒と同じく、筋のまん中の側の景色が映る）
+  vec2 lookUv = vUv + slope * uBend / uView;
+  vec3 color = textureLod(uScene, vec2(lookUv.x, uSceneTop + lookUv.y * uSceneSpan), uDropBlur).rgb;
+  // 光は左上から: 左上を向いた縁は光り、反対の縁は少し暗い
+  float light = dot(slope, vec2(0.7071, 0.7071)) * uEdge;
+  color += uShine * clamp(light, 0.0, 1.0) * uShineAmount;
+  color *= 1.0 - clamp(-light, 0.0, 1.0) * uDark;
+  outColor = vec4(color, edge * uShow);
+}`;
+
 // ---- 2 枚目: 雨粒（粒ごとに四角を 1 つ描いて、中を丸いレンズにする） ----
 const DROP_VERTEX = `#version 300 es
 in vec2 aCorner;            // 四角の角（-1〜1）
@@ -240,6 +290,11 @@ void main() {
 let glassReady = false;
 let sceneryProgram = null;
 let dropProgram = null;
+let wetProgram = null;            // 濡れた筋（RAIN_OUTSIDE の時だけ）
+let wetTexture = null;
+const wetCanvas = document.createElement('canvas');   // 濡れた筋の地図のうち、今見えている所の写し
+const wetCanvasContext = wetCanvas.getContext('2d');
+let wetUploadedScroll = -1;
 let dropLayerTexture = null;      // 雨粒だけの絵（RAIN_OUTSIDE の時だけ）
 let dropLayerFramebuffer = null;  // dropLayerTexture に描くための描き先
 let dropLayerWidth = 0;
@@ -280,6 +335,8 @@ function setupGlass() {
   if (RAIN_OUTSIDE) {
     dropLayerTexture = makeTexture();
     dropLayerFramebuffer = gl.createFramebuffer();
+    wetProgram = buildProgram(SCENERY_VERTEX, WET_FRAGMENT);
+    wetTexture = makeTexture();
   }
 
   // 雨粒の四角: 角 6 つ（三角形 2 枚）は全部の粒で同じ。粒ごとの値は 1 粒 1 回ずつ読む
@@ -371,6 +428,61 @@ function sizeDropLayer() {
   gl.bindFramebuffer(gl.FRAMEBUFFER, dropLayerFramebuffer);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, dropLayerTexture, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+
+// 濡れた筋の地図のうち今見えている所を写して GPU へ送る（変わった時・動いた時だけ）
+function uploadWet(scrollTop) {
+  const width = Math.max(1, wetMap.width);
+  const height = Math.max(1, Math.ceil(viewHeight * sceneryMapScale));
+  if (wetCanvas.width !== width || wetCanvas.height !== height) {
+    wetCanvas.width = width;
+    wetCanvas.height = height;
+    wetChanged = true;
+  }
+  if (!wetChanged && scrollTop === wetUploadedScroll) {
+    return;
+  }
+  wetCanvasContext.fillStyle = '#FFFFFF';
+  wetCanvasContext.fillRect(0, 0, width, height);
+  drawSlice(
+    wetCanvasContext, wetMap,
+    0, scrollTop * sceneryMapScale, wetMap.width, viewHeight * sceneryMapScale,
+    0, 0, width, height
+  );
+  gl.activeTexture(gl.TEXTURE3);
+  gl.bindTexture(gl.TEXTURE_2D, wetTexture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wetCanvas);
+  gl.activeTexture(gl.TEXTURE0);
+  wetChanged = false;
+  wetUploadedScroll = scrollTop;
+}
+
+// 濡れた筋を雨粒の絵に描く（色は濃さを掛けた形で残す。雨粒と同じ描き方）
+function drawWet(sceneTop, sceneSpan) {
+  gl.enable(gl.BLEND);
+  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(wetProgram);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, sceneTexture);
+  gl.activeTexture(gl.TEXTURE3);
+  gl.bindTexture(gl.TEXTURE_2D, wetTexture);
+  gl.uniform1i(gl.getUniformLocation(wetProgram, 'uScene'), 0);
+  gl.uniform1i(gl.getUniformLocation(wetProgram, 'uWet'), 3);
+  gl.uniform1f(gl.getUniformLocation(wetProgram, 'uSceneTop'), sceneTop);
+  gl.uniform1f(gl.getUniformLocation(wetProgram, 'uSceneSpan'), sceneSpan);
+  gl.uniform2f(gl.getUniformLocation(wetProgram, 'uView'), viewWidth, viewHeight);
+  gl.uniform2f(gl.getUniformLocation(wetProgram, 'uWetTexel'), 1 / wetCanvas.width, 1 / wetCanvas.height);
+  gl.uniform1f(gl.getUniformLocation(wetProgram, 'uBend'), GLASS_WET_BEND);
+  gl.uniform1f(gl.getUniformLocation(wetProgram, 'uEdge'), GLASS_WET_EDGE);
+  gl.uniform1f(gl.getUniformLocation(wetProgram, 'uShow'), GLASS_WET_SHOW);
+  gl.uniform1f(gl.getUniformLocation(wetProgram, 'uDropBlur'), GLASS_DROP_BLUR_LEVEL);
+  const shine = parseRgba(scene.dropShine);
+  gl.uniform3f(gl.getUniformLocation(wetProgram, 'uShine'), shine[0] * shine[3], shine[1] * shine[3], shine[2] * shine[3]);
+  gl.uniform1f(gl.getUniformLocation(wetProgram, 'uShineAmount'), GLASS_WET_SHINE);
+  gl.uniform1f(gl.getUniformLocation(wetProgram, 'uDark'), GLASS_WET_DARK);
+  gl.bindVertexArray(null);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.activeTexture(gl.TEXTURE0);
 }
 
 // 景色と曇り（画面いっぱい）。withDrops が true の時は、雨粒の絵も一緒に曇りでぼかす
@@ -479,6 +591,11 @@ function drawGlass(scrollTop) {
     gl.viewport(0, 0, dropLayerWidth, dropLayerHeight);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    // 濡れた筋が残っている間だけ、雨粒より先に筋を描く（筋の上を粒が流れる）
+    if (performance.now() < wetDryUntil) {
+      uploadWet(scrollTop);
+      drawWet(sceneTop, sceneSpan);
+    }
     drawDrops(scrollTop, sceneTop, sceneSpan, true);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.activeTexture(gl.TEXTURE0);
