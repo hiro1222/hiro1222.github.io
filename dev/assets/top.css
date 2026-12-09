@@ -401,9 +401,16 @@
 .license-kind { color: var(--c); font-weight: 500; }
 [data-pal="rain"] .license-kind { color: color-mix(in oklab, var(--c) 45%, #1E302B); }
 
-/* いちばん下: 名前と最終更新を並べる */
-.footer-name { gap: 18px; padding-inline: 14px; }
+/* いちばん下: 最終更新だけを、ページのいちばん右下に（12-09 本人「一番下の竹内寛登はいらない、最終更新だけ完全な右下に置こう」）
+   横は中身の幅（1128px）でなく上の帯と同じ幅にして、右端を上の帯の右端（音のボタン）とそろえる */
+.footer-line {
+  width: calc(100% - 2 * var(--pad));
+  display: flex;
+  justify-content: flex-end;
+}
+.footer-name { gap: 18px; padding-inline: 14px; margin-left: 0; margin-right: -14px; }
 .footer-name time { font-variant-numeric: tabular-nums; }
+.contact-area { padding-bottom: 20px; }
 
 /* ---- プロフィールの並び（2026-12-07 本人の指定） ----
    上の段: 写真（ベース）と名前の表。その下: 「なぜ」と「何」を 1 枚のカードに横に並べて矢印でつなぎ、右に弓道の写真 */
