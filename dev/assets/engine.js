@@ -78,6 +78,7 @@ const WET_DRY_STEP = 4;         // 1 回に乾かす量（0〜255 のうち。�
 const WET_DRY_TIME_MS = 9000;   // 最後に筋を付けてから、これだけたてば全部乾いている
 const SLIDE_RADIUS = 4.6;       // これより大きい粒は流れ落ちる
 const MAX_SLIDING = 10;
+const MERGE_TOUCH = 1.4;        // 止まっている粒どうしが、半径の和のこの倍まで近づいたら 1 つにする（見た目の半径は動きの半径より大きいので）
 const TRAIL_STRENGTH = 0.1;     // 粒の跡は 1 回でうっすら（1 本で 4 分の 1 ほど晴れる）
 const FRAME_MIN_MS = 15;        // 雨の動きは 1 秒 60 コマまで（120Hz の画面でも重さは同じ）
 
@@ -1573,6 +1574,45 @@ function addBead(pageX, pageY, radius) {
   });
 }
 
+let mergeCount = 0;   // 確かめ用: くっついた回数
+
+// 止まっている粒が、触れている粒と 1 つになる。大きい方が小さい方を飲みこみ、2 つの重さの真ん中へ寄る
+//   1 つになった粒が SLIDE_RADIUS より大きくなれば、次のコマから流れ始める
+function mergeTouching(drop) {
+  for (const other of drops) {
+    if (drop.absorbed) {
+      return;
+    }
+    if (other === drop || other.sliding || other.absorbed) {
+      continue;
+    }
+    const reach = (drop.radius + other.radius) * MERGE_TOUCH;
+    const dx = other.x - drop.x;
+    const dy = other.y - drop.y;
+    if (Math.abs(dx) > reach || Math.abs(dy) > reach) {
+      continue;
+    }
+    if (dx * dx + dy * dy > reach * reach) {
+      continue;
+    }
+    let big = drop;
+    let small = other;
+    if (other.radius > drop.radius) {
+      big = other;
+      small = drop;
+    }
+    const bigArea = big.radius * big.radius;
+    const smallArea = small.radius * small.radius;
+    big.mergeAngle = Math.atan2(small.y - big.y, small.x - big.x);   // つながった向き
+    big.x = (big.x * bigArea + small.x * smallArea) / (bigArea + smallArea);
+    big.y = (big.y * bigArea + small.y * smallArea) / (bigArea + smallArea);
+    big.radius = Math.min(9, Math.sqrt(bigArea + smallArea));
+    big.mergeAge = 0;
+    small.absorbed = true;
+    mergeCount += 1;
+  }
+}
+
 function scatterBeads(count, top, height) {
   for (let i = 0; i < count; i++) {
     const size = dropRandom();
@@ -1647,7 +1687,9 @@ function updateDrops(seconds) {
   }
   if (beadCount < beadTarget() && dropRandom() < 0.6) {
     scatterBeads(1, scrollTop, viewHeight);
-    soundDropHit(drops[drops.length - 1]);   // 音: 雨粒がガラスに当たって新しい粒ができた（soundlink.js）
+    const newBead = drops[drops.length - 1];
+    soundDropHit(newBead);   // 音: 雨粒がガラスに当たって新しい粒ができた（soundlink.js）
+    mergeTouching(newBead);
   }
   // 雨が当たった粒は少し育つ
   if (drops.length > 0 && dropRandom() < seconds * 7) {
@@ -1655,10 +1697,18 @@ function updateDrops(seconds) {
     if (!drop.sliding && drop.y > visibleTop && drop.y < visibleBottom) {
       drop.radius += 0.5 + dropRandom() * 0.9;
       soundDropHit(drop);   // 音: 雨粒がガラスの粒に当たった（soundlink.js）
+      mergeTouching(drop);
     }
   }
 
   for (const drop of drops) {
+    // くっついてからの時間（glass.js が、伸びて揺れながら丸に戻る形に使う）
+    if (drop.mergeAge !== undefined) {
+      drop.mergeAge += seconds;
+      if (drop.mergeAge > 1) {
+        drop.mergeAge = undefined;
+      }
+    }
     if (!drop.sliding) {
       if (drop.radius > SLIDE_RADIUS && slidingCount < MAX_SLIDING) {
         drop.sliding = true;

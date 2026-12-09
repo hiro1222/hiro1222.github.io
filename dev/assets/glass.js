@@ -24,6 +24,9 @@ const GLASS_MIST_LENS = 3.0;        // 霧の粒の中に映る景色の広さ�
 const GLASS_DROP_FOG_BLUR = 1.0;    // 曇りきった所での雨粒のぼけ（景色の 4.6 よりずっと弱くして、粒の形をぼんやり残す）
 const GLASS_DROP_FOG_SHOW = 1.0;    // 曇りきった所で雨粒をどれだけ残すか（0 で消える、1 で拭いた所と同じ濃さ）
 const GLASS_DROP_FOG_HAZE = 0.4;    // 雨粒にかける曇りの白の割合（景色を 1 として。白で粒が消えないように薄くする）
+const GLASS_MERGE_STRETCH = 0.3;    // くっついた直後の伸び（半径の何割か）。揺れながら丸に戻る
+const GLASS_MERGE_SETTLE = 0.12;    // 揺れが落ち着く速さ（秒。これだけで伸びが 3 分の 1 ほどに）
+const GLASS_MERGE_SWING = 25;       // 揺れの速さ（1 秒に何ラジアン。25 で 1 秒に 4 往復ほど）
 const GLASS_WET_BEND = 4.0;         // 濡れた筋の縁で景色がずれる量（px。傾き 1 の時）
 const GLASS_WET_EDGE = 2.0;         // 筋の縁の光と影の強さ（傾きに掛ける。まん中の平らな所は 0 で、景色がそのまま見える）
 const GLASS_WET_SHINE = 0.35;       // 左上を向いた縁の光
@@ -210,14 +213,16 @@ const DROP_VERTEX = `#version 300 es
 in vec2 aCorner;            // 四角の角（-1〜1）
 in vec4 aDrop;              // 粒: 画面の x, y（px）・半径（px）・尾の長さ（半径の何倍か。止まっている粒は 0）
 in vec4 aShape;             // 形: いびつさの向き・いびつさの強さ・下ぶくれ・（空き）
+in vec2 aMerge;             // くっついた直後: つながった向き（ラジアン）・伸び（負の時は縮む）
 uniform vec2 uView;         // 画面の大きさ（px）
 out vec2 vOffset;           // 粒の頭の中心からのずれ（半径を 1 とした値。画面と同じく下が +）
 out vec2 vCenter;
 out float vRadius;
 out float vTail;
 out vec3 vShape;
+out vec2 vMerge;
 void main() {
-  float margin = 1.3;                      // 下ぶくれ・いびつさでふくらむ分、四角は粒より少し大きく
+  float margin = 1.3 * (1.0 + abs(aMerge.y));   // 下ぶくれ・いびつさ・くっついた伸びでふくらむ分、四角は粒より少し大きく
   float top = -(margin + aDrop.w);         // 尾の分だけ上へ伸ばす
   float x = aCorner.x * margin;
   float y = mix(top, margin, aCorner.y * 0.5 + 0.5);
@@ -226,6 +231,7 @@ void main() {
   vRadius = aDrop.z;
   vTail = aDrop.w;
   vShape = aShape.xyz;
+  vMerge = aMerge;
   vec2 point = aDrop.xy + vOffset * aDrop.z;
   vec2 clip = point / uView * 2.0 - 1.0;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
@@ -248,6 +254,7 @@ in vec2 vCenter;
 in float vRadius;
 in float vTail;
 in vec3 vShape;
+in vec2 vMerge;
 out vec4 outColor;
 
 // 2 つの形をなめらかにつなぐ（k が大きいほど、つなぎ目がなだらかで太くなる）
@@ -258,6 +265,13 @@ float smoothJoin(float a, float b, float k) {
 
 void main() {
   vec2 p = vOffset;
+  // くっついた直後: つながった向きに伸び、横は少し細る（伸びが負の時は逆）
+  if (abs(vMerge.y) > 0.001) {
+    vec2 axis = vec2(cos(vMerge.x), sin(vMerge.x));
+    float along = dot(p, axis);
+    vec2 side = p - axis * along;
+    p = axis * (along / (1.0 + vMerge.y)) + side * (1.0 + vMerge.y * 0.5);
+  }
   // 下ぶくれ: 上半分は縮め、下半分は伸ばす
   if (p.y < 0.0) {
     p.y *= 1.0 + vShape.z;
@@ -335,7 +349,7 @@ let cornerBuffer = null;
 let dropVertexArray = null;
 let sceneDirty = true;
 let dropData = new Float32Array(8 * 256);
-const DROP_FLOATS = 8;            // 1 粒の値の数（x, y, 半径, 尾の長さ, いびつさの向き, いびつさの強さ, 下ぶくれ, 空き）
+const DROP_FLOATS = 10;           // 1 粒の値の数（x, y, 半径, 尾の長さ, いびつさの向き, いびつさの強さ, 下ぶくれ, 空き, くっついた向き, 伸び）
 
 // 色の文字（'rgba(236, 241, 238, 0.5)'）を 0〜1 の数 4 つに
 function parseRgba(text) {
@@ -379,7 +393,7 @@ function setupGlass() {
   gl.vertexAttribPointer(cornerPlace, 2, gl.FLOAT, false, 0, 0);
   dropBuffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, dropBuffer);
-  // 1 粒 8 つの値を並べた中から、前の 4 つを aDrop、後ろの 4 つを aShape として読む
+  // 1 粒 10 個の値を並べた中から、前の 4 つを aDrop、次の 4 つを aShape、最後の 2 つを aMerge として読む
   const stride = DROP_FLOATS * 4;
   const dropPlace = gl.getAttribLocation(dropProgram, 'aDrop');
   gl.enableVertexAttribArray(dropPlace);
@@ -389,6 +403,10 @@ function setupGlass() {
   gl.enableVertexAttribArray(shapePlace);
   gl.vertexAttribPointer(shapePlace, 4, gl.FLOAT, false, stride, 16);
   gl.vertexAttribDivisor(shapePlace, 1);
+  const mergePlace = gl.getAttribLocation(dropProgram, 'aMerge');
+  gl.enableVertexAttribArray(mergePlace);
+  gl.vertexAttribPointer(mergePlace, 2, gl.FLOAT, false, stride, 32);
+  gl.vertexAttribDivisor(mergePlace, 1);
   gl.bindVertexArray(null);
 
   // 今の 3 枚の canvas は隠す。森と曇りの canvas は、絵の元として描き続ける。
@@ -423,7 +441,7 @@ function sizeGlass() {
   glassCanvas.style.height = viewHeight + 'px';
 }
 
-// 粒の値を並べる: 画面の x, y・半径・尾の長さ・形（いびつさの向きと強さ・下ぶくれ）
+// 粒の値を並べる: 画面の x, y・半径・尾の長さ・形（いびつさの向きと強さ・下ぶくれ）・くっついた直後の伸び
 function collectDrops(scrollTop) {
   if (dropData.length < drops.length * DROP_FLOATS) {
     dropData = new Float32Array(drops.length * DROP_FLOATS * 2);
@@ -455,6 +473,12 @@ function collectDrops(scrollTop) {
       roughness = 0.015;
       sag = 0.1;
     }
+    // くっついた直後の伸び: はじめはつながった向きに伸び、揺れながら小さくなる
+    let mergeStretch = 0;
+    if (drop.mergeAge !== undefined) {
+      const age = drop.mergeAge;
+      mergeStretch = GLASS_MERGE_STRETCH * Math.exp(-age / GLASS_MERGE_SETTLE) * Math.cos(age * GLASS_MERGE_SWING);
+    }
     const at = count * DROP_FLOATS;
     dropData[at] = drop.x;
     dropData[at + 1] = y;
@@ -464,6 +488,8 @@ function collectDrops(scrollTop) {
     dropData[at + 5] = roughness;
     dropData[at + 6] = sag;
     dropData[at + 7] = 0;
+    dropData[at + 8] = drop.mergeAngle || 0;
+    dropData[at + 9] = mergeStretch;
     count += 1;
   }
   return count;
