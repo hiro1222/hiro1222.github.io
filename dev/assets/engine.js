@@ -1922,21 +1922,24 @@ function drawDrops(scrollTop) {
   drawHoldRing(g);
 }
 
-// 長押しで拭き始めた合図: 指のまわりに輪が広がる
+// 拭く手に変わった合図: 指のまわりに、拭ける範囲の丸を出す（拭いている間ずっと指についてくる）
+// 12-10 本人「0.3秒長押しで丸い範囲表示するようにしたら解説なくてもわかりやすい」
+// → 丸の大きさを拭く筆（brushRadius）にそろえた。少し小さい所から広がって、拭ける大きさで止まる
 function drawHoldRing(g) {
   if (!touchStroke || touchStroke.mode !== 'wipe') {
     return;
   }
   let grow = 1;
   if (!reduceMotion) {
-    grow = Math.min(1, (performance.now() - touchStroke.wipeSince) / 220);
+    grow = Math.min(1, (performance.now() - touchStroke.wipeSince) / 180);
   }
+  const radius = brushRadius() * (0.7 + 0.3 * grow);
   g.save();
   g.strokeStyle = scene.ring;
   g.lineWidth = 2;
-  g.globalAlpha = 0.5 + 0.5 * (1 - grow);
+  g.globalAlpha = 0.9;
   g.beginPath();
-  g.arc(touchStroke.clientX, touchStroke.clientY, 22 + 14 * grow, 0, Math.PI * 2);
+  g.arc(touchStroke.clientX, touchStroke.clientY, radius, 0, Math.PI * 2);
   g.stroke();
   g.restore();
 }
@@ -2054,10 +2057,11 @@ window.addEventListener('pointerup', function () { lastPointer = null; });
 window.addEventListener('pointercancel', function () { lastPointer = null; });
 
 // ---- 指で拭く（スマホ） ----
-// 触ると指の跡が少し残る → 指を止めて長押しすると拭く手に変わり、そのままなぞれる。
+// 触ると指の跡が少し残る → 指を止めて長押しすると拭く手に変わり（指のまわりに拭ける範囲の丸が出る）、そのままなぞれる。
 // すぐに縦へ動かした時はふつうにスクロール。横へ動かした時はすぐ拭く。
+// 12-10 までは最初の画面だけだった → 本人「スマホ版だと曇りを消そうとしてもページの移動に入力が消える」で、ページ全体（作品のページも）に広げた
 
-const HOLD_MS = 280;           // これだけ指を止めると拭く手に変わる
+const HOLD_MS = 300;           // これだけ指を止めると拭く手に変わる（12-10 本人「0.3秒長押し」）
 const HOLD_SLOP = 8;           // 押している間に動いてもよい幅
 const FINGER_MARK_RADIUS = 13; // 触った所に残る指の跡
 
@@ -2097,7 +2101,11 @@ function onTouchStart(event) {
     return;
   }
   // 字・リンク・ボタンの上は拭かない（字を選ぶ・押す邪魔をしない）
-  if (event.target.closest('.note, a, button')) {
+  // ページ全体で見るので、上の帯とメニュー、作品の絵、横にすべらせる「ほかの作品」の列、PDF の窓の中も外す
+  if (!(event.target instanceof Element)) {
+    return;
+  }
+  if (event.target.closest('.note, a, button, figure, img, .top-bar, .site-menu, .menu-scrim, .other-list, dialog, video, iframe')) {
     return;
   }
   const touch = event.changedTouches[0];
@@ -2190,9 +2198,8 @@ function watchTouches(area) {
   area.addEventListener('touchcancel', onTouchEnd, { passive: true });
   area.addEventListener('contextmenu', onContextMenu);
 }
-if (heroElement) {
-  watchTouches(heroElement);
-}
+// ページ全体で指を見る（最初の画面・ほかの節・作品のページ）
+watchTouches(document);
 
 // 画面の外（一覧の中で見えていない時・別のタブ）では止める
 const screenWatcher = new IntersectionObserver(function (entries) {
