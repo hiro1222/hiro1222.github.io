@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=58">
-<link rel="stylesheet" href="../assets/work.css?v=58">
+<link rel="stylesheet" href="../assets/site.css?v=59">
+<link rel="stylesheet" href="../assets/work.css?v=59">
 </head>
 <body data-slug="idreal">
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -76,9 +76,17 @@
         </section>
         <section class="body-section">
           <h2 class="body-heading">こだわり</h2>
-          <section class="point"><h3 class="point-heading"><span class="point-number">01</span><span>ゲームだからこそできる、<wbr>リアルよりも伝わる体験</span></h3><p>今のゲームのサウンドでは、材質による足音の変化などに比べて、ドアの開き具合や部屋の移動による音の変化は、正確に作ろうとするとコストの割に伝わりにくいです。</p><p>就職作品では、まず自分が聞いてみたい体験、好きで印象に残っている体験として、「部屋での音の響き方」と「ドアの開き具合」の 2 つに絞って制作しました。聞こえ方のための技術選定では、連続性・即時性・方向性の 3 つを優先する要件に決めました。</p></section>
-          <section class="point"><h3 class="point-heading"><span class="point-number">02</span><span>全体の制作背景</span></h3><p>授業ではサウンドを扱う機会があまりなかったため、講演資料や論文をもとに、自分の作りたい体験を実現する仕組みを考えていきました。</p><p>制作を進める中では、体験とパフォーマンスのどちらを優先するかを特に重視しました。元の作品コンセプトに立ち返って体験を軸に置き、その体験を損なってしまう場合には、どの体験を優先するかを考えて決めていきました。</p><p>また、自分の耳だけではなく、他の人にも聞いてもらい、こまめにフィードバックをもらうことを心掛けました。</p></section>
-          <section class="point"><h3 class="point-heading"><span class="point-number">03</span><span>伝えたい体験のための<wbr>アプローチ</span></h3><p>今回の作品では、プレイヤーに音で伝わるという体験と、ホラーゲームという点から、見える音源と見えない音源の差や、空間の壁が近いかどうかなどが伝わるゲームを目指して制作しました。</p><p>そこで、プレイヤーの周囲の壁の近さによってその方向からの残響音を持ち上げたり、わざと回折をなくすことで、今その音源が見える位置にあるのかを伝えやすくしたりと、体験をベースに、それぞれの表現に意味を持たせるように作りました。</p></section>
+          <div class="points-carousel">
+            <div class="points-nav">
+              <div class="points-tabs"><button type="button" class="points-tab" aria-controls="point-1">01</button><button type="button" class="points-tab" aria-controls="point-2">02</button><button type="button" class="points-tab" aria-controls="point-3">03</button></div>
+              <div class="points-arrows"><button type="button" class="points-arrow" data-step="-1" aria-label="前のこだわり"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" /></svg></button><button type="button" class="points-arrow" data-step="1" aria-label="次のこだわり"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" /></svg></button></div>
+            </div>
+            <div class="points-track">
+          <section class="point" id="point-1" aria-label="こだわり 1 / 3"><h3 class="point-heading"><span class="point-number">01</span><span>ゲームだからこそできる、<wbr>リアルよりも伝わる体験</span></h3><p>今のゲームのサウンドでは、材質による足音の変化などに比べて、ドアの開き具合や部屋の移動による音の変化は、正確に作ろうとするとコストの割に伝わりにくいです。</p><p>就職作品では、まず自分が聞いてみたい体験、好きで印象に残っている体験として、「部屋での音の響き方」と「ドアの開き具合」の 2 つに絞って制作しました。聞こえ方のための技術選定では、連続性・即時性・方向性の 3 つを優先する要件に決めました。</p></section>
+          <section class="point" id="point-2" aria-label="こだわり 2 / 3"><h3 class="point-heading"><span class="point-number">02</span><span>全体の制作背景</span></h3><p>授業ではサウンドを扱う機会があまりなかったため、講演資料や論文をもとに、自分の作りたい体験を実現する仕組みを考えていきました。</p><p>制作を進める中では、体験とパフォーマンスのどちらを優先するかを特に重視しました。元の作品コンセプトに立ち返って体験を軸に置き、その体験を損なってしまう場合には、どの体験を優先するかを考えて決めていきました。</p><p>また、自分の耳だけではなく、他の人にも聞いてもらい、こまめにフィードバックをもらうことを心掛けました。</p></section>
+          <section class="point" id="point-3" aria-label="こだわり 3 / 3"><h3 class="point-heading"><span class="point-number">03</span><span>伝えたい体験のための<wbr>アプローチ</span></h3><p>今回の作品では、プレイヤーに音で伝わるという体験と、ホラーゲームという点から、見える音源と見えない音源の差や、空間の壁が近いかどうかなどが伝わるゲームを目指して制作しました。</p><p>そこで、プレイヤーの周囲の壁の近さによってその方向からの残響音を持ち上げたり、わざと回折をなくすことで、今その音源が見える位置にあるのかを伝えやすくしたりと、体験をベースに、それぞれの表現に意味を持たせるように作りました。</p></section>
+            </div>
+          </div>
         </section>
       </article>
       <aside class="note info-note" aria-labelledby="infoTitle">
@@ -122,13 +130,13 @@
 </div>
 <dialog class="pdf-dialog" id="pdfDialog" aria-label="作品資料"><div class="pdf-dialog-bar"><a href="../docs/idreal.pdf" target="_blank" rel="noopener">新しいタブで開く</a><button type="button" data-close>閉じる ×</button></div><iframe id="pdfFrame" title="作品資料（PDF）"></iframe></dialog>
 
-<script src="../assets/common.js?v=58"></script>
-<script src="../assets/menu.js?v=58"></script>
-<script src="../assets/sound-off.js?v=58"></script>
-<script src="../assets/engine.js?v=58"></script>
-<script src="../assets/raindrops.js?v=58"></script>
-<script src="../assets/glass.js?v=58"></script>
-<script src="../assets/work-page.js?v=58"></script>
-<script src="../assets/progress.js?v=58"></script>
+<script src="../assets/common.js?v=59"></script>
+<script src="../assets/menu.js?v=59"></script>
+<script src="../assets/sound-off.js?v=59"></script>
+<script src="../assets/engine.js?v=59"></script>
+<script src="../assets/raindrops.js?v=59"></script>
+<script src="../assets/glass.js?v=59"></script>
+<script src="../assets/work-page.js?v=59"></script>
+<script src="../assets/progress.js?v=59"></script>
 </body>
 </html>

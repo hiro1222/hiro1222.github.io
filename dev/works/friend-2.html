@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=58">
-<link rel="stylesheet" href="../assets/work.css?v=58">
+<link rel="stylesheet" href="../assets/site.css?v=59">
+<link rel="stylesheet" href="../assets/work.css?v=59">
 </head>
 <body data-slug="friend-2">
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -76,8 +76,16 @@
         </section>
         <section class="body-section">
           <h2 class="body-heading">こだわり</h2>
-          <section class="point"><h3 class="point-heading"><span class="point-number">01</span><span><span class="todo">こだわり（準備中）</span></span></h3><p><span class="todo">準備中</span></p></section>
-          <section class="point"><h3 class="point-heading"><span class="point-number">02</span><span><span class="todo">こだわり（準備中）</span></span></h3><p><span class="todo">準備中</span></p></section>
+          <div class="points-carousel">
+            <div class="points-nav">
+              <div class="points-tabs"><button type="button" class="points-tab" aria-controls="point-1">01</button><button type="button" class="points-tab" aria-controls="point-2">02</button></div>
+              <div class="points-arrows"><button type="button" class="points-arrow" data-step="-1" aria-label="前のこだわり"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" /></svg></button><button type="button" class="points-arrow" data-step="1" aria-label="次のこだわり"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" /></svg></button></div>
+            </div>
+            <div class="points-track">
+          <section class="point" id="point-1" aria-label="こだわり 1 / 2"><h3 class="point-heading"><span class="point-number">01</span><span><span class="todo">こだわり（準備中）</span></span></h3><p><span class="todo">準備中</span></p></section>
+          <section class="point" id="point-2" aria-label="こだわり 2 / 2"><h3 class="point-heading"><span class="point-number">02</span><span><span class="todo">こだわり（準備中）</span></span></h3><p><span class="todo">準備中</span></p></section>
+            </div>
+          </div>
         </section>
       </article>
       <aside class="note info-note" aria-labelledby="infoTitle">
@@ -119,13 +127,13 @@
   </footer>
 </div>
 
-<script src="../assets/common.js?v=58"></script>
-<script src="../assets/menu.js?v=58"></script>
-<script src="../assets/sound-off.js?v=58"></script>
-<script src="../assets/engine.js?v=58"></script>
-<script src="../assets/raindrops.js?v=58"></script>
-<script src="../assets/glass.js?v=58"></script>
-<script src="../assets/work-page.js?v=58"></script>
-<script src="../assets/progress.js?v=58"></script>
+<script src="../assets/common.js?v=59"></script>
+<script src="../assets/menu.js?v=59"></script>
+<script src="../assets/sound-off.js?v=59"></script>
+<script src="../assets/engine.js?v=59"></script>
+<script src="../assets/raindrops.js?v=59"></script>
+<script src="../assets/glass.js?v=59"></script>
+<script src="../assets/work-page.js?v=59"></script>
+<script src="../assets/progress.js?v=59"></script>
 </body>
 </html>

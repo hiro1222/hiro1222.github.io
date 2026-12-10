@@ -1346,7 +1346,7 @@ function wipeOpeningArc() {
   }
 }
 
-// ---- 窓の曇りに描いた線画（本人の絵）。右上に猫、左下に弓 ----
+// ---- 窓の曇りに描いた線画（本人の絵）。猫と弓を対角に（置く角は DOODLES_SWAPPED） ----
 // 12-09 本人「この線画に沿って窓右上の曇りを除去して」、12-10「左下にこれを」
 // 12-10 本人「なぞりではなくこの部分だけ曇りを除去するみたいな感じでデザインそのままつかえない？」「猫もそれでお願い」
 // 線画の線の所だけが不透明な画像を、曇りの地図から抜き取る（線の太さのむらも絵のまま）
@@ -1356,33 +1356,53 @@ function wipeOpeningArc() {
 const CAT_DOODLE = { src: '../img/doodle/cat.png', heightPerWidth: 0.5687, place: catDoodleBox, image: null, ready: false };
 const BOW_DOODLE = { src: '../img/doodle/bow.png', heightPerWidth: 1.2604, place: bowDoodleBox, image: null, ready: false };
 
-// 猫の置き場所と横幅（窓の座標）。窓の右上、上の帯のすぐ下
+// 猫と弓をどの角に置くか
+// 12-10 本人「試しになんだけど猫を右下、弓を左上にしてみて」→ true。false に戻すと前の形（猫は右上、弓は左下）
+const DOODLES_SWAPPED = true;
+
+// 上の帯の高さ（線画を上の帯の下に置くため）
+function topBarHeight() {
+  const topBar = document.querySelector('.top-bar');
+  if (topBar) {
+    return topBar.offsetHeight;
+  }
+  return 0;
+}
+
+// 猫の置き場所と横幅（窓の座標）。前は窓の右上（上の帯のすぐ下）、入れ替えた時は右下
 function catDoodleBox() {
   let width = Math.min(320, Math.max(150, viewWidth * 0.18));
   let rightGap = 56; // 窓枠の内側から少し離す（枠の太さ込み）
   let topGap = 40;
+  let bottomGap = 52; // 窓枠の下の縁から 40px ほど上（弓と同じ）
   if (viewWidth < 640) {
     width = viewWidth * 0.44;
     rightGap = 26;
     topGap = 24;
+    bottomGap = 130;  // スマホは画面の下の真ん中の「下へ」の印（曇りの丸）に重ならないように、その上に置く
   }
-  let barHeight = 0;
-  const topBar = document.querySelector('.top-bar');
-  if (topBar) {
-    barHeight = topBar.offsetHeight;
+  const left = viewWidth - rightGap - width;
+  if (DOODLES_SWAPPED) {
+    const height = width * CAT_DOODLE.heightPerWidth;
+    return { left: left, top: viewHeight - bottomGap - height, width: width };
   }
-  return { left: viewWidth - rightGap - width, top: barHeight + topGap, width: width };
+  return { left: left, top: topBarHeight() + topGap, width: width };
 }
 
-// 弓の置き場所と横幅（窓の座標）。窓の左下、猫の対角
+// 弓の置き場所と横幅（窓の座標）。前は窓の左下、入れ替えた時は左上（上の帯のすぐ下）。どちらも猫の対角
 function bowDoodleBox() {
   let width = Math.min(240, Math.max(120, viewWidth * 0.14));
   let leftGap = 56;   // 猫の右の空きと同じ
   let bottomGap = 52; // 窓枠の下の縁から 40px ほど上
+  let topGap = 40;    // 猫を右上に置いていた時と同じ
   if (viewWidth < 640) {
     width = viewWidth * 0.3;
     leftGap = 26;
     bottomGap = 32;
+    topGap = 24;
+  }
+  if (DOODLES_SWAPPED) {
+    return { left: leftGap, top: topBarHeight() + topGap, width: width };
   }
   const height = width * BOW_DOODLE.heightPerWidth;
   return { left: leftGap, top: viewHeight - bottomGap - height, width: width };
