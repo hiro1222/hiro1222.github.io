@@ -65,18 +65,24 @@ function changeSceneColors(name) {
   requestDraw();
 }
 
-// 月（夜の時に出す）と太陽（雨の時に出す）。どちらを出すかは CSS が data-pal で決める
-const PALETTE_ICON =
-  '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">' +
-  '<path class="icon-moon" d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" />' +
-  '<g class="icon-sun"><circle cx="12" cy="12" r="4" />' +
-  '<path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></g>' +
+// 太陽・バー・月を最初から横に並べる（12-10 本人「太陽と月を最初からおいて真ん中のバーで切り替えとかどうだろうか」）
+// 全体で 1 つのスイッチ。押すとバーの丸が、太陽の側（明るい）⇄ 月の側（暗い）へ動く。丸の位置と濃さは CSS が data-pal で決める
+const SUN_ICON =
+  '<svg class="palette-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+  '<circle cx="12" cy="12" r="4" />' +
+  '<path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />' +
   '</svg>';
+const MOON_ICON =
+  '<svg class="palette-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+  '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" />' +
+  '</svg>';
+const PALETTE_TRACK = '<span class="palette-track" aria-hidden="true"><span class="palette-knob"></span></span>';
 
 const paletteToggle = makeElement('button', 'palette-toggle');
 paletteToggle.type = 'button';
+paletteToggle.setAttribute('role', 'switch');          // 読み上げでは「ダークモード スイッチ オン／オフ」
 paletteToggle.setAttribute('aria-label', 'ダークモード');
-paletteToggle.innerHTML = PALETTE_ICON;
+paletteToggle.innerHTML = SUN_ICON + PALETTE_TRACK + MOON_ICON;
 document.querySelector('.top-bar-inner').append(paletteToggle);
 
 function currentPalette() {
@@ -86,9 +92,9 @@ function currentPalette() {
   return 'night';
 }
 
-// ボタンの「押されている」を今の色に合わせる（押されている＝ダークモード）
+// スイッチの「オン」を今の色に合わせる（オン＝ダークモード）
 function updatePaletteToggle() {
-  paletteToggle.setAttribute('aria-pressed', String(currentPalette() === 'night'));
+  paletteToggle.setAttribute('aria-checked', String(currentPalette() === 'night'));
 }
 
 function applyPalette(name) {
