@@ -83,7 +83,31 @@ paletteToggle.type = 'button';
 paletteToggle.setAttribute('role', 'switch');          // 読み上げでは「ダークモード スイッチ オン／オフ」
 paletteToggle.setAttribute('aria-label', 'ダークモード');
 paletteToggle.innerHTML = SUN_ICON + PALETTE_TRACK + MOON_ICON;
-document.querySelector('.top-bar-inner').append(paletteToggle);
+
+// 曇りを戻す印（12-10 本人「太陽月の横に何かもう一つマークを用意して曇りを戻す機能足したりする？」）
+// 押すと、人が拭いた所が 1 秒ほどで曇り直す（engine.js の refogUserWipes）。印は天気の「霧」＝雲の下に横線
+const REFOG_ICON =
+  '<svg class="refog-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+  '<path d="M6.5 14a3 3 0 0 1-.3-6 5.5 5.5 0 0 1 10.6-1A3.5 3.5 0 0 1 17 14z" />' +
+  '<path d="M4.5 17.5h15M7 21h10" />' +
+  '</svg>';
+const refogButton = makeElement('button', 'refog-button');
+refogButton.type = 'button';
+refogButton.setAttribute('aria-label', '曇りを戻す');
+refogButton.title = '曇りを戻す';
+refogButton.innerHTML = REFOG_ICON;
+refogButton.addEventListener('click', function () {
+  if (typeof refogUserWipes === 'function') {
+    refogUserWipes();
+  }
+});
+
+// 上の帯の右端に、曇りを戻す印・細い線・太陽と月のスイッチをまとめて置く
+const barTools = makeElement('div', 'bar-tools');
+const barToolsLine = makeElement('span', 'bar-tools-line');
+barToolsLine.setAttribute('aria-hidden', 'true');
+barTools.append(refogButton, barToolsLine, paletteToggle);
+document.querySelector('.top-bar-inner').append(barTools);
 
 function currentPalette() {
   if (document.documentElement.dataset.pal === 'rain') {

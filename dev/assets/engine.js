@@ -2056,36 +2056,42 @@ window.addEventListener('pointerdown', handlePointer, { passive: true });
 window.addEventListener('pointerup', function () { lastPointer = null; });
 window.addEventListener('pointercancel', function () { lastPointer = null; });
 
-// ---- マウスの円（拭ける範囲） ----
-// 12-10 本人「常にマウスカーソルに円を追従させてクリックできるところでは少し大きくするとかどうだろうか」→「両方入れて」
-// 円の大きさは、マウスを動かした時に拭ける筆（brushRadius）と同じ。スマホの長押しの丸と同じ合図
-// 押せる所（カーソルが指の形になる所）では、CSS の .is-pressable で少し大きく・線を太くする
-// いつもの矢印は消さない。マウスの時だけ出す（指・ペンでは出さない）。見た目は site_add.css の .cursor-ring
+// ---- マウスの丸（カーソルの代わり） ----
+// 12-10 本人「常にマウスカーソルに円を追従させてクリックできるところでは少し大きくする」→「両方入れて」
+// 12-10 本人「マウスカーソル自体を〇にした方がむしろ見やすい？」「最初もっと小さくて拡大後に今の標準サイズでもいいかも」
+// → いつもの矢印は消して、丸と真ん中の点だけにした。押す所は真ん中の点
+// 普段は小さい丸、押せる所では、マウスで拭ける筆（brushRadius）と同じ大きさまで広がる
+// マウスの時だけ出す（指・ペンでは出さない）。見た目は site_add.css の .cursor-ring
 const cursorRing = document.createElement('div');
 cursorRing.className = 'cursor-ring';
 cursorRing.setAttribute('aria-hidden', 'true');
 document.body.append(cursorRing);
-let cursorRingSize = 0;        // 今の円の直径（変わった時だけ書き直す）
+// 押せる所（前はカーソルが指の形になっていた所）
+const PRESSABLE_PLACES = 'a, button, label, summary, [role="button"], [role="switch"], .work-row, .other-item, .deck.is-video-on .jacket-video';
+let cursorRingBig = 0;         // 広がった時の丸の直径（画面の幅で筆の大きさが変わった時だけ書き直す）
 let cursorRingTarget = null;   // 前に調べた要素（同じ要素の上では、押せるかを調べ直さない）
 
 function placeCursorRing(event) {
   if (event.pointerType !== 'mouse') {
+    // 指・ペンの時は丸を消して、いつもの矢印に戻す
     cursorRing.classList.remove('is-on');
+    document.documentElement.classList.remove('uses-cursor-ring');
     return;
   }
-  const size = brushRadius() * 2;
-  if (size !== cursorRingSize) {
-    cursorRingSize = size;
-    cursorRing.style.width = size + 'px';
-    cursorRing.style.height = size + 'px';
+  // マウスを使っている間は、いつもの矢印を消す（CSS の .uses-cursor-ring）
+  document.documentElement.classList.add('uses-cursor-ring');
+  const big = brushRadius() * 2;
+  if (big !== cursorRingBig) {
+    cursorRingBig = big;
+    cursorRing.style.setProperty('--cursor-big', big + 'px');
   }
-  // 円の真ん中をマウスの先に合わせる（遅れずにぴったりついていく）
-  cursorRing.style.translate = (event.clientX - size / 2) + 'px ' + (event.clientY - size / 2) + 'px';
+  // 丸の真ん中をマウスの先に合わせる（遅れずにぴったりついていく）
+  cursorRing.style.translate = event.clientX + 'px ' + event.clientY + 'px';
   if (event.target !== cursorRingTarget) {
     cursorRingTarget = event.target;
     let canPress = false;
     if (cursorRingTarget instanceof Element) {
-      canPress = getComputedStyle(cursorRingTarget).cursor === 'pointer';
+      canPress = cursorRingTarget.closest(PRESSABLE_PLACES) !== null;
     }
     cursorRing.classList.toggle('is-pressable', canPress);
   }
@@ -2097,6 +2103,53 @@ window.addEventListener('pointerdown', placeCursorRing, { passive: true });
 document.documentElement.addEventListener('mouseleave', function () {
   cursorRing.classList.remove('is-on');
 });
+
+// ---- 曇りを戻す（上の帯の、太陽・月の左の印から） ----
+// 12-10 本人「太陽月の横に何かもう一つマークを用意して曇りを戻す機能足したりする？」
+// 人が拭いた所だけを、1 秒ほどかけて曇らせ直す。猫と弓の線・絵のまわりの跡・雨粒の跡は、曇りの地図の方にあるので残る
+const REFOG_FRAMES = 60;      // 何コマかけて戻すか（60 コマで約 1 秒）
+const REFOG_FADE = 0.08;      // 1 コマで、拭いた跡を何割薄くするか（60 コマで 0.7% まで薄くなり、最後に消す）
+let refogFramesLeft = 0;
+
+function refogUserWipes() {
+  const alreadyRunning = refogFramesLeft > 0;
+  refogFramesLeft = REFOG_FRAMES;
+  if (!alreadyRunning) {
+    requestAnimationFrame(refogStep);
+  }
+}
+
+function refogStep() {
+  refogFramesLeft -= 1;
+  const g = userWipeMapContext;
+  if (refogFramesLeft > 0) {
+    // 拭いた跡を少しずつ薄くする（薄くなった分だけ曇りが戻る）
+    g.globalCompositeOperation = 'destination-out';
+    g.globalAlpha = REFOG_FADE;
+    g.fillStyle = '#000000';
+    g.fillRect(0, 0, userWipeMap.width, userWipeMap.height);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+  } else {
+    g.clearRect(0, 0, userWipeMap.width, userWipeMap.height);
+  }
+  // 上のページの絵の上の拭いた所も、同じコマ数で戻す（top.js の regrowPictureFog。70 回で戻りきる）
+  regrowListeners.forEach(function (listener) {
+    listener();
+  });
+  requestDraw();
+  if (refogFramesLeft > 0) {
+    requestAnimationFrame(refogStep);
+  } else {
+    // 最後のコマ: 絵の上も確実に戻しきる
+    for (let i = 0; i < 12; i++) {
+      regrowListeners.forEach(function (listener) {
+        listener();
+      });
+    }
+    requestDraw();
+  }
+}
 
 // ---- 指で拭く（スマホ） ----
 // 触ると指の跡が少し残る → 指を止めて長押しすると拭く手に変わり（指のまわりに拭ける範囲の丸が出る）、そのままなぞれる。

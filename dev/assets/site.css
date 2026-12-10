@@ -601,32 +601,102 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
 [data-pal="rain"] .row-summary,
 [data-pal="rain"] .table-list dt { font-weight: 500; }
 
-/* ---- マウスの円（拭ける範囲）。engine.js が動かす ----
+/* ---- マウスの丸（カーソルの代わり）。engine.js が動かす ----
    12-10 本人「常にマウスカーソルに円を追従させてクリックできるところでは少し大きくする」→「両方入れて」
-   色はスマホの長押しの丸（engine.js の scene.ring）と同じ。押せる所では 1.2 倍にして線を太く */
-[data-pal="rain"] { --cursor-ring: rgba(30, 48, 43, 0.6); }
-[data-pal="night"] { --cursor-ring: rgba(227, 233, 238, 0.7); }
+   12-10 本人「マウスカーソル自体を〇にした方がむしろ見やすい？」「最初もっと小さくて拡大後に今の標準サイズでもいいかも」
+   いつもの矢印は消して、丸と真ん中の点だけ。普段は直径 32px、押せる所ではマウスで拭ける筆と同じ大きさ（--cursor-big、広い画面で 88px）
+   色はスマホの長押しの丸（engine.js の scene.ring）と同じ */
+[data-pal="rain"] { --cursor-ring: rgba(30, 48, 43, 0.6); --cursor-dot: rgba(30, 48, 43, 0.85); }
+[data-pal="night"] { --cursor-ring: rgba(227, 233, 238, 0.7); --cursor-dot: rgba(227, 233, 238, 0.9); }
+/* 本体はマウスの先の 1 点。丸（::before）と点（::after）は、この点を真ん中にして描く */
 .cursor-ring {
   position: fixed;
   left: 0;
   top: 0;
   z-index: 70;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.cursor-ring::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  translate: -50% -50%;
   box-sizing: border-box;
   border: 2px solid var(--cursor-ring);
   border-radius: 50%;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s ease, scale 0.15s ease, border-width 0.15s ease;
+  transition: width 0.18s ease, height 0.18s ease, border-width 0.18s ease;
+}
+.cursor-ring::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--cursor-dot);
 }
 .cursor-ring.is-on { opacity: 1; }
-.cursor-ring.is-pressable { scale: 1.2; border-width: 3px; }
+.cursor-ring.is-pressable::before {
+  width: var(--cursor-big, 88px);
+  height: var(--cursor-big, 88px);
+  border-width: 3px;
+}
+/* マウスを使っている間は、いつもの矢印（と指の形）を消す。PDF の窓を開いている間は、いつもの矢印に戻す */
+html.uses-cursor-ring:not(:has(dialog[open])),
+html.uses-cursor-ring:not(:has(dialog[open])) * {
+  cursor: none !important;
+}
+html:has(dialog[open]) .cursor-ring { display: none; }
 /* マウスの無い端末（スマホ・タブレット）では出さない */
 @media (hover: none) {
   .cursor-ring { display: none; }
 }
 /* 動きを減らす設定の人には、大きさを動かさずにすぐ切り替える */
 @media (prefers-reduced-motion: reduce) {
-  .cursor-ring { transition: opacity 0.2s ease; }
+  .cursor-ring::before { transition: none; }
+}
+
+/* ---- 曇りを戻す印（太陽・月のスイッチの左）。palette.js が置き、engine.js の refogUserWipes が戻す ----
+   12-10 本人「太陽月の横に何かもう一つマークを用意して曇りを戻す機能足したりする？」
+   印は天気の「霧」（雲の下に横線）。スイッチとまとめて .bar-tools に入れ、間に細い線を引いて別の物だと分かるように */
+.bar-tools {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.refog-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.refog-icon { width: 20px; height: 20px; }
+.refog-icon path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.refog-button:hover { background: color-mix(in oklab, var(--accent) 18%, transparent); }
+.refog-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 印とスイッチの間の細い線 */
+.bar-tools-line {
+  width: 1px;
+  height: 18px;
+  margin: 0 2px;
+  background: var(--line);
 }
 
 /* ---- スマホでは、長押しで字が選ばれたり、コピーなどのメニューが出たりしないように ----
@@ -643,4 +713,16 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
     user-select: text;
     -webkit-touch-callout: default;
   }
+}
+/* 狭いスマホ（420px まで）: 曇りを戻す印が増えた分、上の帯の間を少しずつ詰めて、360px の幅でも 1 行に収める */
+@media (max-width: 420px) {
+  .refog-button { width: 34px; }
+  .bar-tools-line { margin: 0 1px; }
+  .palette-toggle { gap: 4px; padding: 0 2px; }
+  .bar-logo { gap: 8px; }
+  .bar-name { font-size: 13px; letter-spacing: 0; }
+}
+/* 360px ほどの幅: 上の帯だけ、左右の空きを 20px → 14px にして 1 行に収める（本文の左右の空きは変えない） */
+@media (max-width: 380px) {
+  .top-bar-inner { width: calc(100% - 28px); }
 }
