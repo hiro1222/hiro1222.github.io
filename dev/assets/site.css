@@ -600,3 +600,47 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
 /* 淡い地の上の細い丸ゴシックは線がかすれて見えるので 400 → 500。暗い方は字が明るく、今のままで読めるので変えない */
 [data-pal="rain"] .row-summary,
 [data-pal="rain"] .table-list dt { font-weight: 500; }
+
+/* ---- マウスの円（拭ける範囲）。engine.js が動かす ----
+   12-10 本人「常にマウスカーソルに円を追従させてクリックできるところでは少し大きくする」→「両方入れて」
+   色はスマホの長押しの丸（engine.js の scene.ring）と同じ。押せる所では 1.2 倍にして線を太く */
+[data-pal="rain"] { --cursor-ring: rgba(30, 48, 43, 0.6); }
+[data-pal="night"] { --cursor-ring: rgba(227, 233, 238, 0.7); }
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  box-sizing: border-box;
+  border: 2px solid var(--cursor-ring);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, scale 0.15s ease, border-width 0.15s ease;
+}
+.cursor-ring.is-on { opacity: 1; }
+.cursor-ring.is-pressable { scale: 1.2; border-width: 3px; }
+/* マウスの無い端末（スマホ・タブレット）では出さない */
+@media (hover: none) {
+  .cursor-ring { display: none; }
+}
+/* 動きを減らす設定の人には、大きさを動かさずにすぐ切り替える */
+@media (prefers-reduced-motion: reduce) {
+  .cursor-ring { transition: opacity 0.2s ease; }
+}
+
+/* ---- スマホでは、長押しで字が選ばれたり、コピーなどのメニューが出たりしないように ----
+   長押しは曇りを拭く操作に使うため（12-10 本人「文字コピーとかが長押しで発生するの防げたりはするの？」→「両方入れて」）
+   電話番号・メール・GitHub の字だけは選べるまま（コピーのボタンもある） */
+@media (hover: none) and (pointer: coarse) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .contact-value {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+}

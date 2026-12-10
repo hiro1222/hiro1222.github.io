@@ -2056,6 +2056,48 @@ window.addEventListener('pointerdown', handlePointer, { passive: true });
 window.addEventListener('pointerup', function () { lastPointer = null; });
 window.addEventListener('pointercancel', function () { lastPointer = null; });
 
+// ---- マウスの円（拭ける範囲） ----
+// 12-10 本人「常にマウスカーソルに円を追従させてクリックできるところでは少し大きくするとかどうだろうか」→「両方入れて」
+// 円の大きさは、マウスを動かした時に拭ける筆（brushRadius）と同じ。スマホの長押しの丸と同じ合図
+// 押せる所（カーソルが指の形になる所）では、CSS の .is-pressable で少し大きく・線を太くする
+// いつもの矢印は消さない。マウスの時だけ出す（指・ペンでは出さない）。見た目は site_add.css の .cursor-ring
+const cursorRing = document.createElement('div');
+cursorRing.className = 'cursor-ring';
+cursorRing.setAttribute('aria-hidden', 'true');
+document.body.append(cursorRing);
+let cursorRingSize = 0;        // 今の円の直径（変わった時だけ書き直す）
+let cursorRingTarget = null;   // 前に調べた要素（同じ要素の上では、押せるかを調べ直さない）
+
+function placeCursorRing(event) {
+  if (event.pointerType !== 'mouse') {
+    cursorRing.classList.remove('is-on');
+    return;
+  }
+  const size = brushRadius() * 2;
+  if (size !== cursorRingSize) {
+    cursorRingSize = size;
+    cursorRing.style.width = size + 'px';
+    cursorRing.style.height = size + 'px';
+  }
+  // 円の真ん中をマウスの先に合わせる（遅れずにぴったりついていく）
+  cursorRing.style.translate = (event.clientX - size / 2) + 'px ' + (event.clientY - size / 2) + 'px';
+  if (event.target !== cursorRingTarget) {
+    cursorRingTarget = event.target;
+    let canPress = false;
+    if (cursorRingTarget instanceof Element) {
+      canPress = getComputedStyle(cursorRingTarget).cursor === 'pointer';
+    }
+    cursorRing.classList.toggle('is-pressable', canPress);
+  }
+  cursorRing.classList.add('is-on');
+}
+window.addEventListener('pointermove', placeCursorRing, { passive: true });
+window.addEventListener('pointerdown', placeCursorRing, { passive: true });
+// マウスがページの外へ出た時は消す
+document.documentElement.addEventListener('mouseleave', function () {
+  cursorRing.classList.remove('is-on');
+});
+
 // ---- 指で拭く（スマホ） ----
 // 触ると指の跡が少し残る → 指を止めて長押しすると拭く手に変わり（指のまわりに拭ける範囲の丸が出る）、そのままなぞれる。
 // すぐに縦へ動かした時はふつうにスクロール。横へ動かした時はすぐ拭く。
