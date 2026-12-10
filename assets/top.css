@@ -530,25 +530,31 @@
   .hero-who { margin-top: 14px; }
 }
 
-/* 連絡先の X・YouTube のボタン「開く」（押すと新しいタブでページが開く）。見た目はコピーのボタンにそろえる */
-.open-button {
+/* 「コピー」のボタンの幅をそろえて、縦に並んだボタンの左の端をそろえる */
+.copy-button { min-width: 80px; }
+
+/* 連絡先の X・YouTube は、行の下に丸いアイコンを横に並べる（12-10 本人「アイコンにして横に並べて、押したら飛ぶようにしない？」） */
+/* 枠の線と字の色はコピーのボタンにそろえる。押せる大きさは指でも押しやすい 48px */
+.sns-links {
+  display: flex;
+  gap: 14px;
+  margin: 14px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.sns-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 44px;
-  min-width: 64px;
-  padding: 0 16px;
+  width: 48px;
+  height: 48px;
   border: 1.5px solid var(--accent);
-  border-radius: 8px;
+  border-radius: 50%;
   color: var(--ink);
-  font-size: 14px;
-  text-decoration: none;
 }
-.open-button:hover { text-decoration: underline; text-underline-offset: 4px; }
-.open-mark { width: 11px; height: 11px; flex: none; }
-/* 「コピー」と「開く」の幅を同じにして、縦に並んだボタンの左の端をそろえる */
-.copy-button, .open-button { min-width: 80px; }
+.sns-link:hover { background: color-mix(in oklab, var(--accent) 18%, transparent); }
+.sns-icon { width: 20px; height: 20px; }
 
 /* ---- 作品の番号（2026-12-08 本人「数字の色を戻してその後ろの白い曇りを薄くカラーそろえる」） ---- */
 /* 番号の字はふつうの字の色に戻して、作品の色は後ろの曇りの方に薄く混ぜる */

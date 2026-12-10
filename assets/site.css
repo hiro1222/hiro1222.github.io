@@ -335,28 +335,55 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
    確認用サイトで足した所（2 枚のページ共通）
    ========================================================= */
 
-/* ---- 色の切り替え（上の帯の、音のボタンの左） ----
-   見た目は音のボタンと同じ。夜の時は月、雨の時は太陽を出す */
+/* ---- 色の切り替え（上の帯の右端） ----
+   太陽・バー・月を横に並べた 1 つのスイッチ（12-10 本人「太陽と月を最初からおいて真ん中のバーで切り替えとかどうだろうか」）
+   バーの丸は、明るい時は太陽の側、暗い時は月の側。今の側のマークは濃く、反対の側は薄く */
 .palette-toggle {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 6px;
   flex: none;
-  width: 44px;
   height: 44px;
-  padding: 0;
+  padding: 0 6px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 22px;
   background: transparent;
   color: var(--ink-soft);
   cursor: pointer;
 }
-.palette-toggle:hover { color: var(--accent); }
-.palette-toggle path, .palette-toggle circle { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-[data-pal="night"] .palette-toggle .icon-sun { display: none; }
-[data-pal="rain"] .palette-toggle .icon-moon { display: none; }
+.palette-icon { width: 18px; height: 18px; flex: none; }
+.palette-icon path, .palette-icon circle { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* バー（中の幅 31px）。丸は左右に 2px ずつ空けて 16px 動く */
+.palette-track {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 18px;
+  border: 1.5px solid currentColor;
+  border-radius: 9px;
+}
+.palette-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: transform 0.25s ease;
+}
+[data-pal="night"] .palette-knob { transform: translateX(16px); }
+/* 今の側のマークは字の色で濃く、反対の側は薄く */
+[data-pal="rain"] .palette-toggle .icon-sun { color: var(--ink); }
+[data-pal="rain"] .palette-toggle .icon-moon { opacity: 0.45; }
+[data-pal="night"] .palette-toggle .icon-moon { color: var(--ink); }
+[data-pal="night"] .palette-toggle .icon-sun { opacity: 0.45; }
+.palette-toggle:hover .palette-track { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .palette-knob { transition: none; }
+}
 
-/* ---- 絵がまだ無い作品の「IMAGE 準備中」 ----
+/* ---- 絵がまだ無い作品の「画像 準備中」（12-10 までは「IMAGE 準備中」） ----
    絵と同じ横長の箱。後ろの盤が透けないよう、地の色で塗る */
 [data-pal="night"] { --empty-ground: #16222C; --empty-line: rgba(227, 233, 238, 0.22); }
 [data-pal="rain"] { --empty-ground: #E4ECE7; --empty-line: rgba(30, 48, 43, 0.24); }
@@ -568,3 +595,134 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
    中身と同じ 1128px に揃えていたので、広い画面では名前と行き先が真ん中に寄っていた（12-09 本人「上のやつら真ん中寄りすぎじゃない？」）。
    帯の中だけ、窓の幅いっぱいから左右に --pad 空けた所まで広げる（狭い画面は今までと同じ） */
 .top-bar-inner { width: calc(100% - 2 * var(--pad)); }
+
+/* 明るい方では、作品の一文と表の見出し（所属・制作情報など）を少し太くする（12-10 見直しで「細く淡く見える」と出た → 本人「そこから直して」） */
+/* 淡い地の上の細い丸ゴシックは線がかすれて見えるので 400 → 500。暗い方は字が明るく、今のままで読めるので変えない */
+[data-pal="rain"] .row-summary,
+[data-pal="rain"] .table-list dt { font-weight: 500; }
+
+/* ---- マウスの丸（カーソルの代わり）。engine.js が動かす ----
+   12-10 本人「常にマウスカーソルに円を追従させてクリックできるところでは少し大きくする」→「両方入れて」
+   12-10 本人「マウスカーソル自体を〇にした方がむしろ見やすい？」「最初もっと小さくて拡大後に今の標準サイズでもいいかも」
+   いつもの矢印は消して、丸と真ん中の点だけ。普段は直径 32px、押せる所ではマウスで拭ける筆と同じ大きさ（--cursor-big、広い画面で 88px）
+   色はスマホの長押しの丸（engine.js の scene.ring）と同じ */
+[data-pal="rain"] { --cursor-ring: rgba(30, 48, 43, 0.6); --cursor-dot: rgba(30, 48, 43, 0.85); }
+[data-pal="night"] { --cursor-ring: rgba(227, 233, 238, 0.7); --cursor-dot: rgba(227, 233, 238, 0.9); }
+/* 本体はマウスの先の 1 点。丸（::before）と点（::after）は、この点を真ん中にして描く */
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.cursor-ring::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  border: 2px solid var(--cursor-ring);
+  border-radius: 50%;
+  transition: width 0.18s ease, height 0.18s ease, border-width 0.18s ease;
+}
+.cursor-ring::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--cursor-dot);
+}
+.cursor-ring.is-on { opacity: 1; }
+.cursor-ring.is-pressable::before {
+  width: var(--cursor-big, 88px);
+  height: var(--cursor-big, 88px);
+  border-width: 3px;
+}
+/* マウスを使っている間は、いつもの矢印（と指の形）を消す。PDF の窓を開いている間は、いつもの矢印に戻す */
+html.uses-cursor-ring:not(:has(dialog[open])),
+html.uses-cursor-ring:not(:has(dialog[open])) * {
+  cursor: none !important;
+}
+html:has(dialog[open]) .cursor-ring { display: none; }
+/* マウスの無い端末（スマホ・タブレット）では出さない */
+@media (hover: none) {
+  .cursor-ring { display: none; }
+}
+/* 動きを減らす設定の人には、大きさを動かさずにすぐ切り替える */
+@media (prefers-reduced-motion: reduce) {
+  .cursor-ring::before { transition: none; }
+}
+
+/* ---- 曇りを戻す印（太陽・月のスイッチの左）。palette.js が置き、engine.js の refogUserWipes が戻す ----
+   12-10 本人「太陽月の横に何かもう一つマークを用意して曇りを戻す機能足したりする？」
+   印は天気の「霧」（雲の下に横線）。スイッチとまとめて .bar-tools に入れ、間に細い線を引いて別の物だと分かるように */
+.bar-tools {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.refog-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.refog-icon { width: 20px; height: 20px; }
+.refog-icon path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.refog-button:hover { background: color-mix(in oklab, var(--accent) 18%, transparent); }
+.refog-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 印とスイッチの間の細い線 */
+.bar-tools-line {
+  width: 1px;
+  height: 18px;
+  margin: 0 2px;
+  background: var(--line);
+}
+
+/* ---- スマホでは、長押しで字が選ばれたり、コピーなどのメニューが出たりしないように ----
+   長押しは曇りを拭く操作に使うため（12-10 本人「文字コピーとかが長押しで発生するの防げたりはするの？」→「両方入れて」）
+   電話番号・メール・GitHub の字だけは選べるまま（コピーのボタンもある） */
+@media (hover: none) and (pointer: coarse) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .contact-value {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+}
+/* 狭いスマホ（420px まで）: 曇りを戻す印が増えた分、上の帯の間を少しずつ詰めて、360px の幅でも 1 行に収める */
+@media (max-width: 420px) {
+  .refog-button { width: 34px; }
+  .bar-tools-line { margin: 0 1px; }
+  .palette-toggle { gap: 4px; padding: 0 2px; }
+  .bar-logo { gap: 8px; }
+  .bar-name { font-size: 13px; letter-spacing: 0; }
+}
+/* 360px ほどの幅: 上の帯だけ、左右の空きを 20px → 14px にして 1 行に収める（本文の左右の空きは変えない） */
+@media (max-width: 380px) {
+  .top-bar-inner { width: calc(100% - 28px); }
+}

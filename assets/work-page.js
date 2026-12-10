@@ -358,6 +358,82 @@ for (const item of document.querySelectorAll('.other-item')) {
   });
 }
 
+// ---- こだわりの 01・02・03 を横に切り替える ----
+// 12-10 本人「こだわりの部分をまとめて横スライドor→タップで01，02、03を切り替えていける感じにしない？」
+// 中身は横に並べた列（.points-track）で、スマホは指で横にすべらせる。番号と ← → を押すと、その番へすべって移る
+// 番号の印（aria-current）と ← → の押せる・押せないは、列のすべった位置から決める
+const reduceMotionForPoints = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function setupPointsCarousel(carousel) {
+  const track = carousel.querySelector('.points-track');
+  const slides = Array.from(track.querySelectorAll('.point'));
+  const tabs = Array.from(carousel.querySelectorAll('.points-tab'));
+  const previousButton = carousel.querySelector('.points-arrow[data-step="-1"]');
+  const nextButton = carousel.querySelector('.points-arrow[data-step="1"]');
+  let current = 0;
+
+  // 今の番を印に出す
+  function showCurrent(index) {
+    current = index;
+    tabs.forEach(function (tab, tabIndex) {
+      if (tabIndex === index) {
+        tab.setAttribute('aria-current', 'true');
+      } else {
+        tab.removeAttribute('aria-current');
+      }
+    });
+    previousButton.disabled = index === 0;
+    nextButton.disabled = index === slides.length - 1;
+  }
+
+  // index 番のこだわりへすべって移る
+  function goTo(index) {
+    if (index < 0 || index >= slides.length) {
+      return;
+    }
+    let behavior = 'smooth';
+    if (reduceMotionForPoints) {
+      behavior = 'auto';
+    }
+    track.scrollTo({ left: slides[index].offsetLeft, behavior: behavior });
+    showCurrent(index);
+  }
+
+  tabs.forEach(function (tab, tabIndex) {
+    tab.addEventListener('click', function () {
+      goTo(tabIndex);
+    });
+  });
+  previousButton.addEventListener('click', function () {
+    goTo(current - 1);
+  });
+  nextButton.addEventListener('click', function () {
+    goTo(current + 1);
+  });
+
+  // 指ですべらせた時: 列の左の端に一番近いこだわりを、今の番にする
+  track.addEventListener('scroll', function () {
+    let nearest = 0;
+    let nearestDistance = Infinity;
+    slides.forEach(function (slide, slideIndex) {
+      const distance = Math.abs(slide.offsetLeft - track.scrollLeft);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = slideIndex;
+      }
+    });
+    if (nearest !== current) {
+      showCurrent(nearest);
+    }
+  }, { passive: true });
+
+  showCurrent(0);
+}
+
+for (const carousel of document.querySelectorAll('.points-carousel')) {
+  setupPointsCarousel(carousel);
+}
+
 // ---- 音と盤 ----
 tellSoundSection('work');   // 音: 作品のページの響き
 // 音: 扉の試しは IdReal の作品のページだけ（D の時に扉の切り替えが出る）

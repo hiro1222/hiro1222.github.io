@@ -1346,7 +1346,7 @@ function wipeOpeningArc() {
   }
 }
 
-// ---- 窓の曇りに描いた線画（本人の絵）。右上に猫、左下に弓 ----
+// ---- 窓の曇りに描いた線画（本人の絵）。猫と弓を対角に（置く角は DOODLES_SWAPPED） ----
 // 12-09 本人「この線画に沿って窓右上の曇りを除去して」、12-10「左下にこれを」
 // 12-10 本人「なぞりではなくこの部分だけ曇りを除去するみたいな感じでデザインそのままつかえない？」「猫もそれでお願い」
 // 線画の線の所だけが不透明な画像を、曇りの地図から抜き取る（線の太さのむらも絵のまま）
@@ -1356,33 +1356,53 @@ function wipeOpeningArc() {
 const CAT_DOODLE = { src: '../img/doodle/cat.png', heightPerWidth: 0.5687, place: catDoodleBox, image: null, ready: false };
 const BOW_DOODLE = { src: '../img/doodle/bow.png', heightPerWidth: 1.2604, place: bowDoodleBox, image: null, ready: false };
 
-// 猫の置き場所と横幅（窓の座標）。窓の右上、上の帯のすぐ下
+// 猫と弓をどの角に置くか
+// 12-10 本人「試しになんだけど猫を右下、弓を左上にしてみて」→ true。false に戻すと前の形（猫は右上、弓は左下）
+const DOODLES_SWAPPED = true;
+
+// 上の帯の高さ（線画を上の帯の下に置くため）
+function topBarHeight() {
+  const topBar = document.querySelector('.top-bar');
+  if (topBar) {
+    return topBar.offsetHeight;
+  }
+  return 0;
+}
+
+// 猫の置き場所と横幅（窓の座標）。前は窓の右上（上の帯のすぐ下）、入れ替えた時は右下
 function catDoodleBox() {
   let width = Math.min(320, Math.max(150, viewWidth * 0.18));
   let rightGap = 56; // 窓枠の内側から少し離す（枠の太さ込み）
   let topGap = 40;
+  let bottomGap = 52; // 窓枠の下の縁から 40px ほど上（弓と同じ）
   if (viewWidth < 640) {
     width = viewWidth * 0.44;
     rightGap = 26;
     topGap = 24;
+    bottomGap = 130;  // スマホは画面の下の真ん中の「下へ」の印（曇りの丸）に重ならないように、その上に置く
   }
-  let barHeight = 0;
-  const topBar = document.querySelector('.top-bar');
-  if (topBar) {
-    barHeight = topBar.offsetHeight;
+  const left = viewWidth - rightGap - width;
+  if (DOODLES_SWAPPED) {
+    const height = width * CAT_DOODLE.heightPerWidth;
+    return { left: left, top: viewHeight - bottomGap - height, width: width };
   }
-  return { left: viewWidth - rightGap - width, top: barHeight + topGap, width: width };
+  return { left: left, top: topBarHeight() + topGap, width: width };
 }
 
-// 弓の置き場所と横幅（窓の座標）。窓の左下、猫の対角
+// 弓の置き場所と横幅（窓の座標）。前は窓の左下、入れ替えた時は左上（上の帯のすぐ下）。どちらも猫の対角
 function bowDoodleBox() {
   let width = Math.min(240, Math.max(120, viewWidth * 0.14));
   let leftGap = 56;   // 猫の右の空きと同じ
   let bottomGap = 52; // 窓枠の下の縁から 40px ほど上
+  let topGap = 40;    // 猫を右上に置いていた時と同じ
   if (viewWidth < 640) {
     width = viewWidth * 0.3;
     leftGap = 26;
     bottomGap = 32;
+    topGap = 24;
+  }
+  if (DOODLES_SWAPPED) {
+    return { left: leftGap, top: topBarHeight() + topGap, width: width };
   }
   const height = width * BOW_DOODLE.heightPerWidth;
   return { left: leftGap, top: viewHeight - bottomGap - height, width: width };
@@ -1922,21 +1942,24 @@ function drawDrops(scrollTop) {
   drawHoldRing(g);
 }
 
-// 長押しで拭き始めた合図: 指のまわりに輪が広がる
+// 拭く手に変わった合図: 指のまわりに、拭ける範囲の丸を出す（拭いている間ずっと指についてくる）
+// 12-10 本人「0.3秒長押しで丸い範囲表示するようにしたら解説なくてもわかりやすい」
+// → 丸の大きさを拭く筆（brushRadius）にそろえた。少し小さい所から広がって、拭ける大きさで止まる
 function drawHoldRing(g) {
   if (!touchStroke || touchStroke.mode !== 'wipe') {
     return;
   }
   let grow = 1;
   if (!reduceMotion) {
-    grow = Math.min(1, (performance.now() - touchStroke.wipeSince) / 220);
+    grow = Math.min(1, (performance.now() - touchStroke.wipeSince) / 180);
   }
+  const radius = brushRadius() * (0.7 + 0.3 * grow);
   g.save();
   g.strokeStyle = scene.ring;
   g.lineWidth = 2;
-  g.globalAlpha = 0.5 + 0.5 * (1 - grow);
+  g.globalAlpha = 0.9;
   g.beginPath();
-  g.arc(touchStroke.clientX, touchStroke.clientY, 22 + 14 * grow, 0, Math.PI * 2);
+  g.arc(touchStroke.clientX, touchStroke.clientY, radius, 0, Math.PI * 2);
   g.stroke();
   g.restore();
 }
@@ -2053,11 +2076,107 @@ window.addEventListener('pointerdown', handlePointer, { passive: true });
 window.addEventListener('pointerup', function () { lastPointer = null; });
 window.addEventListener('pointercancel', function () { lastPointer = null; });
 
-// ---- 指で拭く（スマホ） ----
-// 触ると指の跡が少し残る → 指を止めて長押しすると拭く手に変わり、そのままなぞれる。
-// すぐに縦へ動かした時はふつうにスクロール。横へ動かした時はすぐ拭く。
+// ---- マウスの丸（カーソルの代わり） ----
+// 12-10 本人「常にマウスカーソルに円を追従させてクリックできるところでは少し大きくする」→「両方入れて」
+// 12-10 本人「マウスカーソル自体を〇にした方がむしろ見やすい？」「最初もっと小さくて拡大後に今の標準サイズでもいいかも」
+// → いつもの矢印は消して、丸と真ん中の点だけにした。押す所は真ん中の点
+// 普段は小さい丸、押せる所では、マウスで拭ける筆（brushRadius）と同じ大きさまで広がる
+// マウスの時だけ出す（指・ペンでは出さない）。見た目は site_add.css の .cursor-ring
+const cursorRing = document.createElement('div');
+cursorRing.className = 'cursor-ring';
+cursorRing.setAttribute('aria-hidden', 'true');
+document.body.append(cursorRing);
+// 押せる所（前はカーソルが指の形になっていた所）
+const PRESSABLE_PLACES = 'a, button, label, summary, [role="button"], [role="switch"], .work-row, .other-item, .deck.is-video-on .jacket-video';
+let cursorRingBig = 0;         // 広がった時の丸の直径（画面の幅で筆の大きさが変わった時だけ書き直す）
+let cursorRingTarget = null;   // 前に調べた要素（同じ要素の上では、押せるかを調べ直さない）
 
-const HOLD_MS = 280;           // これだけ指を止めると拭く手に変わる
+function placeCursorRing(event) {
+  if (event.pointerType !== 'mouse') {
+    // 指・ペンの時は丸を消して、いつもの矢印に戻す
+    cursorRing.classList.remove('is-on');
+    document.documentElement.classList.remove('uses-cursor-ring');
+    return;
+  }
+  // マウスを使っている間は、いつもの矢印を消す（CSS の .uses-cursor-ring）
+  document.documentElement.classList.add('uses-cursor-ring');
+  const big = brushRadius() * 2;
+  if (big !== cursorRingBig) {
+    cursorRingBig = big;
+    cursorRing.style.setProperty('--cursor-big', big + 'px');
+  }
+  // 丸の真ん中をマウスの先に合わせる（遅れずにぴったりついていく）
+  cursorRing.style.translate = event.clientX + 'px ' + event.clientY + 'px';
+  if (event.target !== cursorRingTarget) {
+    cursorRingTarget = event.target;
+    let canPress = false;
+    if (cursorRingTarget instanceof Element) {
+      canPress = cursorRingTarget.closest(PRESSABLE_PLACES) !== null;
+    }
+    cursorRing.classList.toggle('is-pressable', canPress);
+  }
+  cursorRing.classList.add('is-on');
+}
+window.addEventListener('pointermove', placeCursorRing, { passive: true });
+window.addEventListener('pointerdown', placeCursorRing, { passive: true });
+// マウスがページの外へ出た時は消す
+document.documentElement.addEventListener('mouseleave', function () {
+  cursorRing.classList.remove('is-on');
+});
+
+// ---- 曇りを戻す（上の帯の、太陽・月の左の印から） ----
+// 12-10 本人「太陽月の横に何かもう一つマークを用意して曇りを戻す機能足したりする？」
+// 人が拭いた所だけを、1 秒ほどかけて曇らせ直す。猫と弓の線・絵のまわりの跡・雨粒の跡は、曇りの地図の方にあるので残る
+const REFOG_FRAMES = 60;      // 何コマかけて戻すか（60 コマで約 1 秒）
+const REFOG_FADE = 0.08;      // 1 コマで、拭いた跡を何割薄くするか（60 コマで 0.7% まで薄くなり、最後に消す）
+let refogFramesLeft = 0;
+
+function refogUserWipes() {
+  const alreadyRunning = refogFramesLeft > 0;
+  refogFramesLeft = REFOG_FRAMES;
+  if (!alreadyRunning) {
+    requestAnimationFrame(refogStep);
+  }
+}
+
+function refogStep() {
+  refogFramesLeft -= 1;
+  const g = userWipeMapContext;
+  if (refogFramesLeft > 0) {
+    // 拭いた跡を少しずつ薄くする（薄くなった分だけ曇りが戻る）
+    g.globalCompositeOperation = 'destination-out';
+    g.globalAlpha = REFOG_FADE;
+    g.fillStyle = '#000000';
+    g.fillRect(0, 0, userWipeMap.width, userWipeMap.height);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+  } else {
+    g.clearRect(0, 0, userWipeMap.width, userWipeMap.height);
+  }
+  // 上のページの絵の上の拭いた所も、同じコマ数で戻す（top.js の regrowPictureFog。70 回で戻りきる）
+  regrowListeners.forEach(function (listener) {
+    listener();
+  });
+  requestDraw();
+  if (refogFramesLeft > 0) {
+    requestAnimationFrame(refogStep);
+  } else {
+    // 最後のコマ: 絵の上も確実に戻しきる
+    for (let i = 0; i < 12; i++) {
+      regrowListeners.forEach(function (listener) {
+        listener();
+      });
+    }
+    requestDraw();
+  }
+}
+
+// ---- 指で拭く（スマホ） ----
+// 触ると指の跡が少し残る → 指を止めて長押しすると拭く手に変わり（指のまわりに拭ける範囲の丸が出る）、そのままなぞれる。
+// すぐに縦へ動かした時はふつうにスクロール。横へ動かした時はすぐ拭く。
+// 12-10 までは最初の画面だけだった → 本人「スマホ版だと曇りを消そうとしてもページの移動に入力が消える」で、ページ全体（作品のページも）に広げた
+
+const HOLD_MS = 300;           // これだけ指を止めると拭く手に変わる（12-10 本人「0.3秒長押し」）
 const HOLD_SLOP = 8;           // 押している間に動いてもよい幅
 const FINGER_MARK_RADIUS = 13; // 触った所に残る指の跡
 
@@ -2097,7 +2216,11 @@ function onTouchStart(event) {
     return;
   }
   // 字・リンク・ボタンの上は拭かない（字を選ぶ・押す邪魔をしない）
-  if (event.target.closest('.note, a, button')) {
+  // ページ全体で見るので、上の帯とメニュー、作品の絵、横にすべらせる「ほかの作品」の列、PDF の窓の中も外す
+  if (!(event.target instanceof Element)) {
+    return;
+  }
+  if (event.target.closest('.note, a, button, figure, img, .top-bar, .site-menu, .menu-scrim, .other-list, dialog, video, iframe')) {
     return;
   }
   const touch = event.changedTouches[0];
@@ -2190,9 +2313,8 @@ function watchTouches(area) {
   area.addEventListener('touchcancel', onTouchEnd, { passive: true });
   area.addEventListener('contextmenu', onContextMenu);
 }
-if (heroElement) {
-  watchTouches(heroElement);
-}
+// ページ全体で指を見る（最初の画面・ほかの節・作品のページ）
+watchTouches(document);
 
 // 画面の外（一覧の中で見えていない時・別のタブ）では止める
 const screenWatcher = new IntersectionObserver(function (entries) {

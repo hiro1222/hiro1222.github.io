@@ -510,3 +510,70 @@
   background: #FFFFFF;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);  /* 明るいラベルの色でも丸が消えないように */
 }
+
+/* ---- こだわりの 01・02・03 の切り替え（work_dev.js が動かす） ----
+   12-10 本人「こだわりの部分をまとめて横スライドor→タップで01，02、03を切り替えていける感じにしない？」
+   上に番号と ← →、下に横に並べたこだわり。1 枚ずつ止まる（scroll-snap）。番号と ← → は連絡先のボタンと同じ線の色 */
+.points-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+.points-tabs { display: flex; gap: 6px; }
+.points-tab {
+  min-width: 52px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.points-tab[aria-current="true"] {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: color-mix(in oklab, var(--accent) 18%, transparent);
+}
+.points-arrows { display: flex; gap: 6px; }
+.points-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.points-arrow svg { width: 18px; height: 18px; }
+.points-arrow path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.points-arrow:disabled { opacity: 0.35; cursor: default; }
+.points-tab:hover, .points-arrow:not(:disabled):hover { background: color-mix(in oklab, var(--accent) 18%, transparent); }
+.points-tab:focus-visible, .points-arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 横に並べた列。帯（スクロールバー）は出さず、1 枚ずつ止まる */
+.points-track {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.points-track::-webkit-scrollbar { display: none; }
+.points-track > .point {
+  flex: 0 0 100%;
+  margin-top: 20px;
+  scroll-snap-align: start;
+}

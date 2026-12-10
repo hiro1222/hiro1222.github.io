@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=50">
-<link rel="stylesheet" href="../assets/work.css?v=50">
+<link rel="stylesheet" href="../assets/site.css?v=59">
+<link rel="stylesheet" href="../assets/work.css?v=59">
 </head>
 <body data-slug="horror">
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -76,8 +76,16 @@
         </section>
         <section class="body-section">
           <h2 class="body-heading">こだわり</h2>
-          <section class="point"><h3 class="point-heading"><span class="point-number">01</span><span>作品としてのコンセプト</span></h3><p>今回の作品は、自分の好きな、音を聞く体験や聞こえ方を軸に作りたかったため、ジャンプスケアを無くし、足音や環境音で空間や行動が伝わるゲームを目指して制作しました。</p></section>
-          <section class="point"><h3 class="point-heading"><span class="point-number">02</span><span>動線と作品意図</span></h3><p>今回伝えたい、壁の近さなどの距離感、見える音源と見えない音源の差、ドアを開いた際の音の変化の 3 つをわかりやすくするため、1 アイテムにつき 1 ギミックを基本として設計しました。</p><p>また、空間の広さや距離感は、今回メインで伝えたいもので、ゲーム体験全体に関わるものと考えていたため、部屋の構造などから常に体感できるようにしました。遮蔽された音は、わかりやすい伝え方を目指し、ギミックとして体験できるように設計しました。</p></section>
+          <div class="points-carousel">
+            <div class="points-nav">
+              <div class="points-tabs"><button type="button" class="points-tab" aria-controls="point-1">01</button><button type="button" class="points-tab" aria-controls="point-2">02</button></div>
+              <div class="points-arrows"><button type="button" class="points-arrow" data-step="-1" aria-label="前のこだわり"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" /></svg></button><button type="button" class="points-arrow" data-step="1" aria-label="次のこだわり"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" /></svg></button></div>
+            </div>
+            <div class="points-track">
+          <section class="point" id="point-1" aria-label="こだわり 1 / 2"><h3 class="point-heading"><span class="point-number">01</span><span>作品としてのコンセプト</span></h3><p>今回の作品は、自分の好きな、音を聞く体験や聞こえ方を軸に作りたかったため、ジャンプスケアを無くし、足音や環境音で空間や行動が伝わるゲームを目指して制作しました。</p></section>
+          <section class="point" id="point-2" aria-label="こだわり 2 / 2"><h3 class="point-heading"><span class="point-number">02</span><span>動線と作品意図</span></h3><p>今回伝えたい、壁の近さなどの距離感、見える音源と見えない音源の差、ドアを開いた際の音の変化の 3 つをわかりやすくするため、1 アイテムにつき 1 ギミックを基本として設計しました。</p><p>また、空間の広さや距離感は、今回メインで伝えたいもので、ゲーム体験全体に関わるものと考えていたため、部屋の構造などから常に体感できるようにしました。遮蔽された音は、わかりやすい伝え方を目指し、ギミックとして体験できるように設計しました。</p></section>
+            </div>
+          </div>
         </section>
       </article>
       <aside class="note info-note" aria-labelledby="infoTitle">
@@ -104,11 +112,11 @@
       <li class="other-item" style="--work-color:#7DB8D1"><figure class="window other-jacket"><img src="../img/works/idreal.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="idreal.html"><span class="other-number">01</span><span>IdReal</span></a></div></li>
       <li class="other-item is-current" style="--work-color:#E58A5E"><figure class="window other-jacket"><img src="../img/works/horror.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="horror.html" aria-current="page"><span class="other-number">02</span><span>探索型ホラーゲーム</span></a></div></li>
       <li class="other-item" style="--work-color:#E3C26B"><figure class="window other-jacket"><img src="../img/works/soundmarker.jpg?v=4" width="1400" height="789" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="soundmarker.html"><span class="other-number">03</span><span>SoundMarker</span></a></div></li>
-      <li class="other-item" style="--work-color:#B5C96A"><figure class="window other-jacket"><span class="window-empty">IMAGE 準備中</span></figure><div class="note other-caption"><a class="other-link" href="neiro.html"><span class="other-number">04</span><span>Neiro</span></a></div></li>
+      <li class="other-item" style="--work-color:#B5C96A"><figure class="window other-jacket"><span class="window-empty">画像 準備中</span></figure><div class="note other-caption"><a class="other-link" href="neiro.html"><span class="other-number">04</span><span>Neiro</span></a></div></li>
       <li class="other-item has-night-color" style="--work-day-color:#4A4C52;--work-night-color:#868A91"><figure class="window other-jacket"><img src="../img/works/osumitsuki.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="osumitsuki.html"><span class="other-number">05</span><span>御墨付</span></a></div></li>
       <li class="other-item" style="--work-color:#EE9AC0"><figure class="window other-jacket"><img src="../img/works/ribbond.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="ribbond.html"><span class="other-number">06</span><span>RibBond</span></a></div></li>
-      <li class="other-item" style="--work-color:#E08AA8"><figure class="window other-jacket"><span class="window-empty">IMAGE 準備中</span></figure><div class="note other-caption"><a class="other-link" href="friend-1.html"><span class="other-number">07</span><span>友人作品#1</span></a></div></li>
-      <li class="other-item" style="--work-color:#6CC4C0"><figure class="window other-jacket"><span class="window-empty">IMAGE 準備中</span></figure><div class="note other-caption"><a class="other-link" href="friend-2.html"><span class="other-number">08</span><span>友人作品#2</span></a></div></li>
+      <li class="other-item" style="--work-color:#E08AA8"><figure class="window other-jacket"><span class="window-empty">画像 準備中</span></figure><div class="note other-caption"><a class="other-link" href="friend-1.html"><span class="other-number">07</span><span>友人作品#1</span></a></div></li>
+      <li class="other-item" style="--work-color:#6CC4C0"><figure class="window other-jacket"><span class="window-empty">画像 準備中</span></figure><div class="note other-caption"><a class="other-link" href="friend-2.html"><span class="other-number">08</span><span>友人作品#2</span></a></div></li>
       </ul>
     </section>
   </main>
@@ -119,13 +127,13 @@
   </footer>
 </div>
 
-<script src="../assets/common.js?v=50"></script>
-<script src="../assets/menu.js?v=50"></script>
-<script src="../assets/sound-off.js?v=50"></script>
-<script src="../assets/engine.js?v=50"></script>
-<script src="../assets/raindrops.js?v=50"></script>
-<script src="../assets/glass.js?v=50"></script>
-<script src="../assets/work-page.js?v=50"></script>
-<script src="../assets/progress.js?v=50"></script>
+<script src="../assets/common.js?v=59"></script>
+<script src="../assets/menu.js?v=59"></script>
+<script src="../assets/sound-off.js?v=59"></script>
+<script src="../assets/engine.js?v=59"></script>
+<script src="../assets/raindrops.js?v=59"></script>
+<script src="../assets/glass.js?v=59"></script>
+<script src="../assets/work-page.js?v=59"></script>
+<script src="../assets/progress.js?v=59"></script>
 </body>
 </html>

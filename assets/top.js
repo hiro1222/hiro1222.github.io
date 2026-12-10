@@ -320,12 +320,16 @@ function addWipedLook(picture) {
 // 上のページ: HTML に書いてある作品の行・写真・連絡先に、動きを付ける
 // =========================================================
 
+// 絵（作品のジャケット・プロフィールの写真）の上に、拭かれた後の曇りを残すか
+// 12-10 本人「写真の上の曇り要らないかも」→ false（絵ははっきり見える）。true に戻すと前の形（曇りの縁・水の粒・マウスで拭ける）
+const PICTURE_FOG = false;
+
 // ---- 作品の行: ジャケットの後ろのレコードと、拭かれた後の曇り。行のどこを押しても作品のページへ ----
 for (const row of document.querySelectorAll('.work-row')) {
   const picture = row.querySelector('.row-jacket');
   picture.prepend(makeRowDisc());
-  // 絵がまだ無い作品（「IMAGE 準備中」）は曇らせない
-  if (picture.querySelector('img')) {
+  // 絵がまだ無い作品（「画像 準備中」）は曇らせない
+  if (PICTURE_FOG && picture.querySelector('img')) {
     addWipedLook(picture);
   }
   const url = row.querySelector('.row-link').href;
@@ -335,8 +339,10 @@ for (const row of document.querySelectorAll('.work-row')) {
 }
 
 // ---- プロフィールの写真にも、拭かれた後の曇り ----
-for (const picture of document.querySelectorAll('.profile-photo')) {
-  addWipedLook(picture);
+if (PICTURE_FOG) {
+  for (const picture of document.querySelectorAll('.profile-photo')) {
+    addWipedLook(picture);
+  }
 }
 
 // ---- 連絡先のコピー ----
