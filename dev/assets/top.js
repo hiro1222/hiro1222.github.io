@@ -324,7 +324,7 @@ function addWipedLook(picture) {
 for (const row of document.querySelectorAll('.work-row')) {
   const picture = row.querySelector('.row-jacket');
   picture.prepend(makeRowDisc());
-  // 絵がまだ無い作品（「IMAGE 準備中」）は曇らせない
+  // 絵がまだ無い作品（「画像 準備中」）は曇らせない
   if (picture.querySelector('img')) {
     addWipedLook(picture);
   }

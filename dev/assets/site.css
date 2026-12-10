@@ -383,7 +383,7 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
   .palette-knob { transition: none; }
 }
 
-/* ---- 絵がまだ無い作品の「IMAGE 準備中」 ----
+/* ---- 絵がまだ無い作品の「画像 準備中」（12-10 までは「IMAGE 準備中」） ----
    絵と同じ横長の箱。後ろの盤が透けないよう、地の色で塗る */
 [data-pal="night"] { --empty-ground: #16222C; --empty-line: rgba(227, 233, 238, 0.22); }
 [data-pal="rain"] { --empty-ground: #E4ECE7; --empty-line: rgba(30, 48, 43, 0.24); }
@@ -595,3 +595,8 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
    中身と同じ 1128px に揃えていたので、広い画面では名前と行き先が真ん中に寄っていた（12-09 本人「上のやつら真ん中寄りすぎじゃない？」）。
    帯の中だけ、窓の幅いっぱいから左右に --pad 空けた所まで広げる（狭い画面は今までと同じ） */
 .top-bar-inner { width: calc(100% - 2 * var(--pad)); }
+
+/* 明るい方では、作品の一文と表の見出し（所属・制作情報など）を少し太くする（12-10 見直しで「細く淡く見える」と出た → 本人「そこから直して」） */
+/* 淡い地の上の細い丸ゴシックは線がかすれて見えるので 400 → 500。暗い方は字が明るく、今のままで読めるので変えない */
+[data-pal="rain"] .row-summary,
+[data-pal="rain"] .table-list dt { font-weight: 500; }
