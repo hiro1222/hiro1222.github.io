@@ -30,8 +30,8 @@
 @font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 500; font-display: swap; src: url('assets/fonts/zen-maru-gothic-500-1a7d2a50.woff2') format('woff2'); }
 @font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 700; font-display: swap; src: url('assets/fonts/zen-maru-gothic-700-1a7d2a50.woff2') format('woff2'); }
 </style>
-<link rel="stylesheet" href="assets/site.css?v=71">
-<link rel="stylesheet" href="assets/top.css?v=71">
+<link rel="stylesheet" href="assets/site.css?v=72">
+<link rel="stylesheet" href="assets/top.css?v=72">
 </head>
 <body>
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -196,6 +196,26 @@
           <figure class="window profile-photo profile-photo-side"><img src="img/photo-kyudo.webp" width="600" height="1220" alt="弓道の大会で弓を引いている写真" decoding="async" draggable="false"></figure>
         </div>
         </div>
+        <section class="favorite-block" id="favorite-sounds" aria-labelledby="favoriteTitle">
+          <h3 class="note sub-title" id="favoriteTitle">好きな音の体験</h3>
+          <div class="favorite-list">
+            <article class="note favorite-card">
+              <h4 class="favorite-scene">雨の中の車</h4>
+              <p class="favorite-text">車の屋根に当たる音などがはっきりとわかって車の輪郭などがなんとなくわかる</p>
+              <p class="favorite-link">自作のシステムでの壁面に音源が重なっている場合の反対側への音の伝え方</p>
+            </article>
+            <article class="note favorite-card">
+              <h4 class="favorite-scene">扉を開けた瞬間の音の広がり</h4>
+              <p class="favorite-text">カラオケなどで扉を開けた瞬間に中の音がはっきりと伝わる</p>
+              <p class="favorite-link">自作のシステムではこれを音源が見えているかとどこまで扉を開いたかに応じてラウドネスとLPFを調整して再現している</p>
+            </article>
+            <article class="note favorite-card">
+              <h4 class="favorite-scene">音の反響</h4>
+              <p class="favorite-text">トンネルの中やお風呂等の音から周りの空間の広さや反響感などが伝わる</p>
+              <p class="favorite-link">自作のシステムでは残響音自体をFDNを用いて響かせて、空間の距離感での残響の持ち上げ等をリスナーベースで決めている</p>
+            </article>
+          </div>
+        </section>
         <section class="pr-block" id="pr-self" aria-labelledby="prTitle">
           <h3 class="note sub-title" id="prTitle">自己PR</h3>
           <div class="card-pair">
@@ -273,26 +293,6 @@
             </div>
           </section>
         </div>
-        <section class="favorite-block" id="favorite-sounds" aria-labelledby="favoriteTitle">
-          <h3 class="note sub-title" id="favoriteTitle">好きな音の体験</h3>
-          <div class="favorite-list">
-            <article class="note favorite-card">
-              <h4 class="favorite-scene">雨の中の車</h4>
-              <p class="favorite-text">車の屋根に当たる音などがはっきりとわかって車の輪郭などがなんとなくわかる</p>
-              <p class="favorite-link">自作のシステムでの壁面に音源が重なっている場合の反対側への音の伝え方</p>
-            </article>
-            <article class="note favorite-card">
-              <h4 class="favorite-scene">扉を開けた瞬間の音の広がり</h4>
-              <p class="favorite-text">カラオケなどで扉を開けた瞬間に中の音がはっきりと伝わる</p>
-              <p class="favorite-link">自作のシステムではこれを音源が見えているかとどこまで扉を開いたかに応じてラウドネスとLPFを調整して再現している</p>
-            </article>
-            <article class="note favorite-card">
-              <h4 class="favorite-scene">音の反響</h4>
-              <p class="favorite-text">トンネルの中やお風呂等の音から周りの空間の広さや反響感などが伝わる</p>
-              <p class="favorite-link">自作のシステムでは残響音自体をFDNを用いて響かせて、空間の距離感での残響の持ち上げ等をリスナーベースで決めている</p>
-            </article>
-          </div>
-        </section>
       </div>
     </section>
 
@@ -505,13 +505,13 @@
   </footer>
 </div>
 
-<script src="assets/common.js?v=71"></script>
-<script src="assets/menu.js?v=71"></script>
-<script src="assets/sound-off.js?v=71"></script>
-<script src="assets/engine.js?v=71"></script>
-<script src="assets/raindrops.js?v=71"></script>
-<script src="assets/glass.js?v=71"></script>
-<script src="assets/top.js?v=71"></script>
-<script src="assets/progress.js?v=71"></script>
+<script src="assets/common.js?v=72"></script>
+<script src="assets/menu.js?v=72"></script>
+<script src="assets/sound-off.js?v=72"></script>
+<script src="assets/engine.js?v=72"></script>
+<script src="assets/raindrops.js?v=72"></script>
+<script src="assets/glass.js?v=72"></script>
+<script src="assets/top.js?v=72"></script>
+<script src="assets/progress.js?v=72"></script>
 </body>
 </html>
