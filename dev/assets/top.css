@@ -589,3 +589,45 @@
   .profile-top.has-instrument { grid-template-columns: minmax(0, 1fr); }
   .profile-photo-instrument { width: min(60%, 220px); justify-self: center; }
 }
+
+/* 好きな音の体験（12-11）: 3 枚を横に。1 枚 = 場面・どこが好きか・矢印の下に作品のどこに入れたか */
+.favorite-block { margin-top: clamp(56px, 6vw, 80px); }
+.favorite-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px var(--gap);
+  align-items: stretch;
+  margin-top: 24px;
+}
+.favorite-card { padding: 24px 26px 26px; }
+.favorite-scene { font-size: clamp(18px, 1.5vw, 20px); font-weight: 700; line-height: 1.55; }
+.favorite-text { margin-top: 12px; font-size: 15px; line-height: 1.9; }
+/* 作品のどこに入れたか: 上に細い線、その左に下向きの小さな矢印（好き → 作品へ） */
+.favorite-link {
+  position: relative;
+  margin-top: 18px;
+  padding-top: 18px;
+  font-size: 14.5px;
+  line-height: 1.9;
+  background:
+    linear-gradient(var(--line), var(--line)) left top / 6px 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) 30px top / calc(100% - 30px) 1px no-repeat;
+}
+.favorite-link::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  width: 8px;
+  height: 8px;
+  border-top: 1.5px solid var(--accent);
+  border-right: 1.5px solid var(--accent);
+  transform: translate(-50%, -70%) rotate(135deg);
+}
+/* 狭い画面: 縦に 1 枚ずつ */
+@media (max-width: 900px) {
+  .favorite-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .favorite-card { padding: 20px 18px 22px; }
+}
