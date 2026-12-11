@@ -1353,8 +1353,9 @@ function wipeOpeningArc() {
 //   src           : 画像の場所（engine.js から見た場所）
 //   heightPerWidth: 画像の縦 ÷ 横
 //   place         : 窓のどこに、どの横幅で置くかを返す関数
-const CAT_DOODLE = { src: '../img/doodle/cat.png', heightPerWidth: 0.5687, place: catDoodleBox, image: null, ready: false };
-const BOW_DOODLE = { src: '../img/doodle/bow.png', heightPerWidth: 1.2604, place: bowDoodleBox, image: null, ready: false };
+// 猫と弓は WebP（12-10 軽くした。元の PNG は img/doodle に残してある）
+const CAT_DOODLE = { src: '../img/doodle/cat.webp', heightPerWidth: 0.5687, place: catDoodleBox, image: null, ready: false };
+const BOW_DOODLE = { src: '../img/doodle/bow.webp', heightPerWidth: 1.2604, place: bowDoodleBox, image: null, ready: false };
 
 // 猫と弓をどの角に置くか
 // 12-10 本人「試しになんだけど猫を右下、弓を左上にしてみて」→ true。false に戻すと前の形（猫は右上、弓は左下）

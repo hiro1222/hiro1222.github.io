@@ -21,11 +21,16 @@
 })();
 </script>
 <link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=59">
-<link rel="stylesheet" href="../assets/work.css?v=59">
+<link rel="preload" href="../assets/fonts/zen-maru-gothic-400-bcb95cd4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/zen-maru-gothic-500-bcb95cd4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/zen-maru-gothic-700-bcb95cd4.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-400-bcb95cd4.woff2') format('woff2'); }
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 500; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-500-bcb95cd4.woff2') format('woff2'); }
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-700-bcb95cd4.woff2') format('woff2'); }
+</style>
+<link rel="stylesheet" href="../assets/site.css?v=63">
+<link rel="stylesheet" href="../assets/work.css?v=63">
 </head>
 <body data-slug="horror">
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -62,7 +67,7 @@
       </div>
       <div class="head-media">
         <div class="deck">
-          <figure class="window"><img src="../img/works/horror.jpg?v=4" width="1400" height="788" alt="探索型ホラーゲームの画面（懐中電灯で照らした暗い部屋、隅に人形、奥に扉）" decoding="async" draggable="false"></figure>
+          <figure class="window"><img src="../img/works/horror.webp?v=4" width="1400" height="788" alt="探索型ホラーゲームの画面（懐中電灯で照らした暗い部屋、隅に人形、奥に扉）" decoding="async" draggable="false"></figure>
         </div>
         <div class="player"><button type="button" class="play-button" aria-label="探索型ホラーゲーム の動画（準備中）" disabled><span class="play-icon" aria-hidden="true"></span><span class="play-text"><small>動画</small><b>準備中</b></span></button></div>
       </div>
@@ -109,12 +114,12 @@
     <section class="wrap others" aria-labelledby="othersTitle">
       <h2 class="note sub-title" id="othersTitle">ほかの作品</h2>
       <ul class="other-list">
-      <li class="other-item" style="--work-color:#7DB8D1"><figure class="window other-jacket"><img src="../img/works/idreal.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="idreal.html"><span class="other-number">01</span><span>IdReal</span></a></div></li>
-      <li class="other-item is-current" style="--work-color:#E58A5E"><figure class="window other-jacket"><img src="../img/works/horror.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="horror.html" aria-current="page"><span class="other-number">02</span><span>探索型ホラーゲーム</span></a></div></li>
-      <li class="other-item" style="--work-color:#E3C26B"><figure class="window other-jacket"><img src="../img/works/soundmarker.jpg?v=4" width="1400" height="789" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="soundmarker.html"><span class="other-number">03</span><span>SoundMarker</span></a></div></li>
+      <li class="other-item" style="--work-color:#7DB8D1"><figure class="window other-jacket"><img src="../img/works/idreal.webp?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="idreal.html"><span class="other-number">01</span><span>IdReal</span></a></div></li>
+      <li class="other-item is-current" style="--work-color:#E58A5E"><figure class="window other-jacket"><img src="../img/works/horror.webp?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="horror.html" aria-current="page"><span class="other-number">02</span><span>探索型ホラーゲーム</span></a></div></li>
+      <li class="other-item" style="--work-color:#E3C26B"><figure class="window other-jacket"><img src="../img/works/soundmarker.webp?v=4" width="1400" height="789" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="soundmarker.html"><span class="other-number">03</span><span>SoundMarker</span></a></div></li>
       <li class="other-item" style="--work-color:#B5C96A"><figure class="window other-jacket"><span class="window-empty">画像 準備中</span></figure><div class="note other-caption"><a class="other-link" href="neiro.html"><span class="other-number">04</span><span>Neiro</span></a></div></li>
-      <li class="other-item has-night-color" style="--work-day-color:#4A4C52;--work-night-color:#868A91"><figure class="window other-jacket"><img src="../img/works/osumitsuki.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="osumitsuki.html"><span class="other-number">05</span><span>御墨付</span></a></div></li>
-      <li class="other-item" style="--work-color:#EE9AC0"><figure class="window other-jacket"><img src="../img/works/ribbond.jpg?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="ribbond.html"><span class="other-number">06</span><span>RibBond</span></a></div></li>
+      <li class="other-item has-night-color" style="--work-day-color:#4A4C52;--work-night-color:#868A91"><figure class="window other-jacket"><img src="../img/works/osumitsuki.webp?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="osumitsuki.html"><span class="other-number">05</span><span>御墨付</span></a></div></li>
+      <li class="other-item" style="--work-color:#EE9AC0"><figure class="window other-jacket"><img src="../img/works/ribbond.webp?v=4" width="1400" height="788" alt="" loading="lazy" decoding="async" draggable="false"></figure><div class="note other-caption"><a class="other-link" href="ribbond.html"><span class="other-number">06</span><span>RibBond</span></a></div></li>
       <li class="other-item" style="--work-color:#E08AA8"><figure class="window other-jacket"><span class="window-empty">画像 準備中</span></figure><div class="note other-caption"><a class="other-link" href="friend-1.html"><span class="other-number">07</span><span>友人作品#1</span></a></div></li>
       <li class="other-item" style="--work-color:#6CC4C0"><figure class="window other-jacket"><span class="window-empty">画像 準備中</span></figure><div class="note other-caption"><a class="other-link" href="friend-2.html"><span class="other-number">08</span><span>友人作品#2</span></a></div></li>
       </ul>
@@ -127,13 +132,13 @@
   </footer>
 </div>
 
-<script src="../assets/common.js?v=59"></script>
-<script src="../assets/menu.js?v=59"></script>
-<script src="../assets/sound-off.js?v=59"></script>
-<script src="../assets/engine.js?v=59"></script>
-<script src="../assets/raindrops.js?v=59"></script>
-<script src="../assets/glass.js?v=59"></script>
-<script src="../assets/work-page.js?v=59"></script>
-<script src="../assets/progress.js?v=59"></script>
+<script src="../assets/common.js?v=63"></script>
+<script src="../assets/menu.js?v=63"></script>
+<script src="../assets/sound-off.js?v=63"></script>
+<script src="../assets/engine.js?v=63"></script>
+<script src="../assets/raindrops.js?v=63"></script>
+<script src="../assets/glass.js?v=63"></script>
+<script src="../assets/work-page.js?v=63"></script>
+<script src="../assets/progress.js?v=63"></script>
 </body>
 </html>
