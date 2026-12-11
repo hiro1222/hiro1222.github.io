@@ -2091,6 +2091,21 @@ document.body.append(cursorRing);
 const PRESSABLE_PLACES = 'a, button, label, summary, [role="button"], [role="switch"], .work-row, .other-item, .deck.is-video-on .jacket-video';
 let cursorRingBig = 0;         // 広がった時の丸の直径（画面の幅で筆の大きさが変わった時だけ書き直す）
 let cursorRingTarget = null;   // 前に調べた要素（同じ要素の上では、押せるかを調べ直さない）
+let cursorRingX = 0;           // 最後にマウスがあった所（画面の中の位置。スクロールした時に下の物を調べ直すため）
+let cursorRingY = 0;
+
+// 丸の下にある物が押せる所なら、丸を広げる
+function updateCursorRingSize(element) {
+  if (element === cursorRingTarget) {
+    return;
+  }
+  cursorRingTarget = element;
+  let canPress = false;
+  if (element instanceof Element) {
+    canPress = element.closest(PRESSABLE_PLACES) !== null;
+  }
+  cursorRing.classList.toggle('is-pressable', canPress);
+}
 
 function placeCursorRing(event) {
   if (event.pointerType !== 'mouse') {
@@ -2108,18 +2123,24 @@ function placeCursorRing(event) {
   }
   // 丸の真ん中をマウスの先に合わせる（遅れずにぴったりついていく）
   cursorRing.style.translate = event.clientX + 'px ' + event.clientY + 'px';
-  if (event.target !== cursorRingTarget) {
-    cursorRingTarget = event.target;
-    let canPress = false;
-    if (cursorRingTarget instanceof Element) {
-      canPress = cursorRingTarget.closest(PRESSABLE_PLACES) !== null;
-    }
-    cursorRing.classList.toggle('is-pressable', canPress);
-  }
+  cursorRingX = event.clientX;
+  cursorRingY = event.clientY;
+  updateCursorRingSize(event.target);
   cursorRing.classList.add('is-on');
 }
 window.addEventListener('pointermove', placeCursorRing, { passive: true });
 window.addEventListener('pointerdown', placeCursorRing, { passive: true });
+// マウスを動かさずにページや横の列を動かした時も、丸の下にある物で大きさを決め直す
+// 12-11 本人「マウスカーソルが同じ位置でページをスライドした場合は大きさ変わんない」
+// （ホイールで動かした時は pointermove が来ないので、前は大きさがそのままだった）
+// capture で受けると、こだわりの列のような中の横スクロールも拾える
+function recheckCursorRingAfterScroll() {
+  if (!cursorRing.classList.contains('is-on')) {
+    return;
+  }
+  updateCursorRingSize(document.elementFromPoint(cursorRingX, cursorRingY));
+}
+window.addEventListener('scroll', recheckCursorRingAfterScroll, { passive: true, capture: true });
 // マウスがページの外へ出た時は消す
 document.documentElement.addEventListener('mouseleave', function () {
   cursorRing.classList.remove('is-on');
