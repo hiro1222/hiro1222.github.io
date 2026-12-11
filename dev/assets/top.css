@@ -631,3 +631,31 @@
 @media (max-width: 640px) {
   .favorite-card { padding: 20px 18px 22px; }
 }
+
+/* 狭い画面: ベースと弓道の写真を横に 2 枚並べる（12-11 本人「小さくしてもいいからふたつ横に」）。
+   上の段と下の段の中身を 1 つの並びに出して、写真 → 名前の表 → 写真 2 枚 → なぜ・何 の順に置く */
+@media (max-width: 900px) {
+  .photo-pair-narrow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "main main"
+      "card card"
+      "inst side"
+      "talk talk";
+    gap: 48px 14px;
+    align-items: start;
+    margin-top: clamp(36px, 4vw, 56px);
+  }
+  /* 上の段・下の段の箱は消して、中身だけを上の並びに置く */
+  .photo-pair-narrow .profile-top,
+  .photo-pair-narrow .profile-talk { display: contents; }
+  .photo-pair-narrow .profile-photo-main { grid-area: main; }
+  .photo-pair-narrow .profile-card { grid-area: card; }
+  .photo-pair-narrow .talk-joined { grid-area: talk; margin-top: 8px; }
+  /* 2 枚は真ん中に寄せて、左はベース・右は弓道 */
+  .photo-pair-narrow .profile-photo-instrument { grid-area: inst; justify-self: end; width: min(100%, 200px); }
+  .photo-pair-narrow .profile-photo-side { grid-area: side; justify-self: start; width: min(100%, 200px); }
+  /* ベースの写真は少し縦長なので、弓道の写真と同じ高さに切る（頭の方を残す） */
+  .photo-pair-narrow .profile-photo-instrument img { aspect-ratio: 600 / 1220; object-fit: cover; object-position: 50% 15%; }
+}
