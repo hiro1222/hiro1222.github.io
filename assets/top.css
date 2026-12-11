@@ -394,6 +394,8 @@
   color: var(--c);
 }
 .skill-icon svg { width: 16px; height: 16px; fill: currentColor; }
+/* 横に長くて背の低い印（Wwise）は、箱いっぱいの幅にして小さく見えないように */
+.skill-icon svg.is-wide { width: 18px; height: 18px; }
 .skill-icon.is-text { font-size: 11px; font-weight: 700; letter-spacing: 0; line-height: 1; }
 [data-pal="rain"] .skill-icon { color: color-mix(in oklab, var(--c) 45%, #1E302B); }
 
