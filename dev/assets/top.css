@@ -580,3 +580,12 @@
 @media (max-width: 640px) {
   .contact-row { column-gap: 12px; }
 }
+
+/* 上の段の右に楽器の写真（12-11 本人が送った 5 弦ベース）。下の段の弓道の写真と同じ幅にそろえる */
+.profile-top.has-instrument { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(150px, 200px); }
+.profile-photo-instrument { width: 100%; }
+/* 狭い画面: 名前の表の下に、弓道の写真と同じ大きさで真ん中に */
+@media (max-width: 900px) {
+  .profile-top.has-instrument { grid-template-columns: minmax(0, 1fr); }
+  .profile-photo-instrument { width: min(60%, 220px); justify-self: center; }
+}
