@@ -19,29 +19,29 @@
     // 覚えられない設定のブラウザでは夜のまま
   }
   document.documentElement.dataset.pal = palette;
-  // 曇りと雨の入・切（上の帯の雲の印）。前に消していたら消したまま、無ければ出す
-  let weather = 'on';
+  // 拭く遊びの入・切（上の帯の雲の印）。前に入にしていたら入、無ければ切（曇りだけ）
+  let wipe = 'off';
   try {
-    if (localStorage.getItem('pfWeather') === 'off') {
-      weather = 'off';
+    if (localStorage.getItem('pfWipe') === 'on') {
+      wipe = 'on';
     }
   } catch (error) {
-    // 覚えられない設定のブラウザでは出したまま
+    // 覚えられない設定のブラウザでは切のまま
   }
-  document.documentElement.dataset.weather = weather;
+  document.documentElement.dataset.wipe = wipe;
 })();
 </script>
 <link rel="icon" href="data:,">
-<link rel="preload" href="../assets/fonts/zen-maru-gothic-400-edfe1d0f.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/zen-maru-gothic-500-edfe1d0f.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/zen-maru-gothic-700-edfe1d0f.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/zen-maru-gothic-400-cd0bb722.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/zen-maru-gothic-500-cd0bb722.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/zen-maru-gothic-700-cd0bb722.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-400-edfe1d0f.woff2') format('woff2'); }
-@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 500; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-500-edfe1d0f.woff2') format('woff2'); }
-@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-700-edfe1d0f.woff2') format('woff2'); }
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-400-cd0bb722.woff2') format('woff2'); }
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 500; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-500-cd0bb722.woff2') format('woff2'); }
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-700-cd0bb722.woff2') format('woff2'); }
 </style>
-<link rel="stylesheet" href="../assets/site.css?v=74">
-<link rel="stylesheet" href="../assets/work.css?v=74">
+<link rel="stylesheet" href="../assets/site.css?v=75">
+<link rel="stylesheet" href="../assets/work.css?v=75">
 </head>
 <body data-slug="ribbond">
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -143,13 +143,13 @@
   </footer>
 </div>
 
-<script src="../assets/common.js?v=74"></script>
-<script src="../assets/menu.js?v=74"></script>
-<script src="../assets/sound-off.js?v=74"></script>
-<script src="../assets/engine.js?v=74"></script>
-<script src="../assets/raindrops.js?v=74"></script>
-<script src="../assets/glass.js?v=74"></script>
-<script src="../assets/work-page.js?v=74"></script>
-<script src="../assets/progress.js?v=74"></script>
+<script src="../assets/common.js?v=75"></script>
+<script src="../assets/menu.js?v=75"></script>
+<script src="../assets/sound-off.js?v=75"></script>
+<script src="../assets/engine.js?v=75"></script>
+<script src="../assets/raindrops.js?v=75"></script>
+<script src="../assets/glass.js?v=75"></script>
+<script src="../assets/work-page.js?v=75"></script>
+<script src="../assets/progress.js?v=75"></script>
 </body>
 </html>
