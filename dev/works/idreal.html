@@ -19,19 +19,29 @@
     // 覚えられない設定のブラウザでは夜のまま
   }
   document.documentElement.dataset.pal = palette;
+  // 曇りと雨の入・切（上の帯の雲の印）。前に消していたら消したまま、無ければ出す
+  let weather = 'on';
+  try {
+    if (localStorage.getItem('pfWeather') === 'off') {
+      weather = 'off';
+    }
+  } catch (error) {
+    // 覚えられない設定のブラウザでは出したまま
+  }
+  document.documentElement.dataset.weather = weather;
 })();
 </script>
 <link rel="icon" href="data:,">
-<link rel="preload" href="../assets/fonts/zen-maru-gothic-400-9a9bd9c4.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/zen-maru-gothic-500-9a9bd9c4.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/zen-maru-gothic-700-9a9bd9c4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/zen-maru-gothic-400-edfe1d0f.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/zen-maru-gothic-500-edfe1d0f.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/zen-maru-gothic-700-edfe1d0f.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-400-9a9bd9c4.woff2') format('woff2'); }
-@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 500; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-500-9a9bd9c4.woff2') format('woff2'); }
-@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-700-9a9bd9c4.woff2') format('woff2'); }
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-400-edfe1d0f.woff2') format('woff2'); }
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 500; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-500-edfe1d0f.woff2') format('woff2'); }
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-700-edfe1d0f.woff2') format('woff2'); }
 </style>
-<link rel="stylesheet" href="../assets/site.css?v=73">
-<link rel="stylesheet" href="../assets/work.css?v=73">
+<link rel="stylesheet" href="../assets/site.css?v=74">
+<link rel="stylesheet" href="../assets/work.css?v=74">
 </head>
 <body data-slug="idreal">
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -51,10 +61,10 @@
   <aside class="site-menu" id="siteMenu" aria-label="メニュー" inert>
     <button type="button" class="menu-close" aria-label="メニューを閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <ul class="menu-links">
-      <li><a href="../">ホーム</a></li>
-      <li><a href="../#works">作品一覧</a></li>
       <li><a href="../#profile">プロフィール</a></li>
-      <li><a href="../#contact">連絡先</a></li>
+      <li><a href="../#pr-self">自己PR</a></li>
+      <li><a href="../#group-solo">個人作品</a></li>
+      <li><a href="../#group-team">チーム作品</a></li>
     </ul>
   </aside>
 
@@ -135,13 +145,13 @@
 </div>
 <dialog class="pdf-dialog" id="pdfDialog" aria-label="作品詳細資料"><div class="pdf-dialog-bar"><a href="../docs/idreal.pdf?v=64df27ed" target="_blank" rel="noopener">新しいタブで開く</a><button type="button" data-close>閉じる ×</button></div><iframe id="pdfFrame" title="作品詳細資料（PDF）"></iframe></dialog>
 
-<script src="../assets/common.js?v=73"></script>
-<script src="../assets/menu.js?v=73"></script>
-<script src="../assets/sound-off.js?v=73"></script>
-<script src="../assets/engine.js?v=73"></script>
-<script src="../assets/raindrops.js?v=73"></script>
-<script src="../assets/glass.js?v=73"></script>
-<script src="../assets/work-page.js?v=73"></script>
-<script src="../assets/progress.js?v=73"></script>
+<script src="../assets/common.js?v=74"></script>
+<script src="../assets/menu.js?v=74"></script>
+<script src="../assets/sound-off.js?v=74"></script>
+<script src="../assets/engine.js?v=74"></script>
+<script src="../assets/raindrops.js?v=74"></script>
+<script src="../assets/glass.js?v=74"></script>
+<script src="../assets/work-page.js?v=74"></script>
+<script src="../assets/progress.js?v=74"></script>
 </body>
 </html>

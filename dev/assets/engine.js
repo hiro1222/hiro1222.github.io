@@ -2055,9 +2055,18 @@ function brushRadius() {
   return 44;
 }
 
+// 曇りと雨を消している時（上の帯の雲の印。weatherOn は palette.js の物）は、拭く・丸を出す・指で拭くをしない
+// 12-12 本人「曇マークを押したら曇りと雨、ない場合はただの背景画像にしよう」
+function weatherIsOff() {
+  return typeof weatherOn !== 'undefined' && weatherOn === false;
+}
+
 function handlePointer(event) {
   // 指は下の「指で拭く」で扱う（縦のスクロールを邪魔しないため）
   if (event.pointerType === 'touch') {
+    return;
+  }
+  if (weatherIsOff()) {
     return;
   }
   const pageX = event.clientX;
@@ -2108,8 +2117,8 @@ function updateCursorRingSize(element) {
 }
 
 function placeCursorRing(event) {
-  if (event.pointerType !== 'mouse') {
-    // 指・ペンの時は丸を消して、いつもの矢印に戻す
+  if (event.pointerType !== 'mouse' || weatherIsOff()) {
+    // 指・ペンの時と、曇りと雨を消している時は、丸を消していつもの矢印に戻す
     cursorRing.classList.remove('is-on');
     document.documentElement.classList.remove('uses-cursor-ring');
     return;
@@ -2232,6 +2241,10 @@ function beginTouchWipe() {
 }
 
 function onTouchStart(event) {
+  // 曇りと雨を消している時は、指で拭かない（長押しの丸も出さない）
+  if (weatherIsOff()) {
+    return;
+  }
   if (event.touches.length > 1) {
     // 2 本指（拡大など）は触らない
     endTouchStroke();

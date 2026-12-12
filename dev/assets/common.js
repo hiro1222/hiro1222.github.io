@@ -84,25 +84,117 @@ paletteToggle.setAttribute('role', 'switch');          // 読み上げでは「�
 paletteToggle.setAttribute('aria-label', 'ダークモード');
 paletteToggle.innerHTML = SUN_ICON + PALETTE_TRACK + MOON_ICON;
 
-// 曇りを戻す印（12-10 本人「太陽月の横に何かもう一つマークを用意して曇りを戻す機能足したりする？」）
-// 押すと、人が拭いた所が 1 秒ほどで曇り直す（engine.js の refogUserWipes）。印は天気の「霧」＝雲の下に横線
+// ---- 曇りと雨の入・切（雲の印） ----
+// 12-12 本人「今の曇り、雨を切り替え式にして曇マークを押したら曇りと雨、ない場合はただの背景画像にしよう」
+// 雲の印を押すと、曇りと雨粒を消して背景の絵だけにする。もう一度押すと戻す（戻す時は、拭いた所も曇り直す）。
+// 選んだ方は localStorage に覚えて、ほかのページでも同じにする。最初の入・切は <head> の小さな script が入れている。
+// engine.js（拭く・マウスの丸・指）と glass.js（描く）が weatherOn を見る。
+// false で前の「曇りを戻す」印（押すと拭いた所が曇り直すだけ）に戻る
+const WEATHER_TOGGLE = true;
+const WEATHER_KEY = 'pfWeather';   // <head> の script と同じ名前
+
+// 今、曇りと雨を出しているか
+let weatherOn = document.documentElement.dataset.weather !== 'off';
+if (!WEATHER_TOGGLE) {
+  weatherOn = true;
+  document.documentElement.dataset.weather = 'on';
+}
+
+function saveWeather(isOn) {
+  let value = 'off';
+  if (isOn) {
+    value = 'on';
+  }
+  try {
+    localStorage.setItem(WEATHER_KEY, value);
+  } catch (error) {
+    // 覚えられないブラウザでは、このページの中だけ切り替わる
+  }
+}
+
+function readSavedWeather() {
+  try {
+    return localStorage.getItem(WEATHER_KEY);
+  } catch (error) {
+    return null;
+  }
+}
+
+// 印は天気の「霧」＝雲の下に横線。消している時だけ斜めの線（weather-slash）が出る（CSS が data-weather で決める）
 const REFOG_ICON =
   '<svg class="refog-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
   '<path d="M6.5 14a3 3 0 0 1-.3-6 5.5 5.5 0 0 1 10.6-1A3.5 3.5 0 0 1 17 14z" />' +
   '<path d="M4.5 17.5h15M7 21h10" />' +
+  '<path class="weather-slash" d="M4 3.5l16 17" />' +
   '</svg>';
 const refogButton = makeElement('button', 'refog-button');
 refogButton.type = 'button';
-refogButton.setAttribute('aria-label', '曇りを戻す');
-refogButton.title = '曇りを戻す';
 refogButton.innerHTML = REFOG_ICON;
-refogButton.addEventListener('click', function () {
-  if (typeof refogUserWipes === 'function') {
+
+// 印の読み上げとマウスを乗せた時の札を、今の入・切に合わせる
+function updateWeatherButton() {
+  if (!WEATHER_TOGGLE) {
+    refogButton.setAttribute('aria-label', '曇りを戻す');
+    refogButton.title = '曇りを戻す';
+    return;
+  }
+  refogButton.setAttribute('aria-label', '曇りと雨');
+  refogButton.setAttribute('aria-pressed', String(weatherOn));   // 読み上げでは「曇りと雨 切り替えボタン 押されている／いない」
+  if (weatherOn) {
+    refogButton.title = '曇りと雨を消す';
+  } else {
+    refogButton.title = '曇りと雨を出す';
+  }
+}
+
+function applyWeather(isOn) {
+  weatherOn = isOn;
+  if (isOn) {
+    document.documentElement.dataset.weather = 'on';
+  } else {
+    document.documentElement.dataset.weather = 'off';
+    // マウスの丸を消して、いつもの矢印に戻す（cursorRing は engine.js の物）
+    document.documentElement.classList.remove('uses-cursor-ring');
+    if (typeof cursorRing !== 'undefined') {
+      cursorRing.classList.remove('is-on');
+    }
+  }
+  updateWeatherButton();
+  // 戻す時は、拭いた所も 1 秒ほどで曇り直す（engine.js の refogUserWipes）
+  if (isOn && typeof refogUserWipes === 'function') {
     refogUserWipes();
   }
-});
+  if (typeof requestDraw === 'function') {
+    requestDraw();
+  }
+}
 
-// 上の帯の右端に、曇りを戻す印・細い線・太陽と月のスイッチをまとめて置く
+// 色の切り替えと同じく、前の画面から新しい画面へじわっと移す（使えないブラウザ・動きを減らす設定の人はすぐ）
+function changeWeatherSlowly(isOn) {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduceMotion) {
+    applyWeather(isOn);
+    return;
+  }
+  document.startViewTransition(function () {
+    applyWeather(isOn);
+  });
+}
+
+refogButton.addEventListener('click', function () {
+  if (!WEATHER_TOGGLE) {
+    if (typeof refogUserWipes === 'function') {
+      refogUserWipes();
+    }
+    return;
+  }
+  const next = !weatherOn;
+  saveWeather(next);
+  changeWeatherSlowly(next);
+});
+updateWeatherButton();
+
+// 上の帯の右端に、雲の印（曇りと雨の入・切）・細い線・太陽と月のスイッチをまとめて置く
 const barTools = makeElement('div', 'bar-tools');
 const barToolsLine = makeElement('span', 'bar-tools-line');
 barToolsLine.setAttribute('aria-hidden', 'true');
@@ -158,6 +250,14 @@ window.addEventListener('pageshow', function (event) {
   const saved = readSavedPalette();
   if ((saved === 'night' || saved === 'rain') && saved !== currentPalette()) {
     applyPalette(saved);
+  }
+  // 曇りと雨の入・切も、ほかのページで替えていたら合わせる
+  const savedWeather = readSavedWeather();
+  if (WEATHER_TOGGLE && savedWeather !== null) {
+    const savedIsOn = savedWeather !== 'off';
+    if (savedIsOn !== weatherOn) {
+      applyWeather(savedIsOn);
+    }
   }
 });
 

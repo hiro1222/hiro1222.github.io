@@ -726,3 +726,17 @@ html:has(dialog[open]) .cursor-ring { display: none; }
 @media (max-width: 380px) {
   .top-bar-inner { width: calc(100% - 28px); }
 }
+
+/* ---- 曇りと雨の入・切（雲の印。palette.js の WEATHER_TOGGLE） ----
+   12-12 本人「曇マークを押したら曇りと雨、ない場合はただの背景画像にしよう」
+   消している時（html の data-weather="off"）: 曇りと雨粒の canvas を隠し、マウスの丸も出さない。
+   WebGL の時は glass.js が背景の絵だけを描く。印には斜めの線が出て、色も少し薄くなる */
+.weather-slash { display: none; }
+html[data-weather="off"] .weather-slash { display: inline; }
+html[data-weather="off"] .refog-button { color: var(--ink-soft); }
+html[data-weather="off"] #fogCanvas,
+html[data-weather="off"] #dropCanvas { visibility: hidden; }
+html[data-weather="off"] .cursor-ring { display: none; }
+
+/* もくじの「個人作品」「チーム作品」は段の見出し（h3）へ飛ぶので、節と同じく上の帯の下で止める（12-12） */
+.work-group .sub-title[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }

@@ -77,6 +77,7 @@ uniform float uAlphaSubtract;
 uniform float uMinRefraction;
 uniform float uRefractionDelta;
 uniform float uBrightness;
+uniform float uWeather;     // 1 で曇りと雨を描く、0 で背景の絵だけ（上の帯の雲の印）
 in vec2 vUv;
 out vec4 outColor;
 
@@ -98,6 +99,11 @@ vec2 toScene(vec2 viewUv) {
 }
 
 void main() {
+  // 曇りと雨を消している時は、くっきりした背景の絵をそのまま出す
+  if (uWeather < 0.5) {
+    outColor = vec4(textureLod(uScene, toScene(vUv), 0.0).rgb, 1.0);
+    return;
+  }
   float fog = texture(uFog, vUv).a;
   // 曇りが戻りかけの所でも、くっきりした明かりがうっすら透けるように、
   // 「少しぼけた景色」と「曇りきったぼけ」を曇りの濃さで混ぜる
@@ -212,11 +218,14 @@ function drawGlass(scrollTop) {
     uploadScene();
   }
   // 曇りの濃さ: engine.js が描いた曇りの canvas の a（拭いた所・戻る曇りが全部入っている）
-  drawSceneryFog(scrollTop);
-  gl.activeTexture(gl.TEXTURE1);
-  gl.bindTexture(gl.TEXTURE_2D, fogTexture);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fogCanvas);
-  uploadWater();
+  // 曇りと雨を消している時は、曇りと水の地図は使わないので送らない
+  if (weatherOn) {
+    drawSceneryFog(scrollTop);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, fogTexture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fogCanvas);
+    uploadWater();
+  }
 
   const program = sceneryProgram;
   gl.viewport(0, 0, glassCanvas.width, glassCanvas.height);
@@ -240,6 +249,11 @@ function drawGlass(scrollTop) {
   gl.uniform1f(gl.getUniformLocation(program, 'uMinRefraction'), WATER_MIN_REFRACTION);
   gl.uniform1f(gl.getUniformLocation(program, 'uRefractionDelta'), WATER_MAX_REFRACTION - WATER_MIN_REFRACTION);
   gl.uniform1f(gl.getUniformLocation(program, 'uBrightness'), WATER_BRIGHTNESS);
+  let weatherValue = 0;
+  if (weatherOn) {
+    weatherValue = 1;
+  }
+  gl.uniform1f(gl.getUniformLocation(program, 'uWeather'), weatherValue);
   gl.bindVertexArray(null);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
@@ -271,6 +285,10 @@ if (gl && glassReady) {
   };
   // 雨粒を動かす: engine.js の雨の代わりに raindrops.js（元と同じく、1/60 秒を 1 として 1.1 まで）
   updateDrops = function (seconds) {
+    // 曇りと雨を消している間は、雨粒を動かさない（戻した時は、止めた所から続く）
+    if (!weatherOn) {
+      return;
+    }
     if (waterNeedsSetup()) {
       setupWater();
     }
@@ -300,7 +318,7 @@ if (gl && glassReady) {
       // 雨が止まっている時（ほかのタブを見ている間など）は、スクロールした分だけ粒をずらす
       shiftWater(scrollTop);
     }
-    if (waterStepped) {
+    if (waterStepped && weatherOn) {
       renderWater();
     }
     drawGlass(scrollTop);
