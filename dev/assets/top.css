@@ -659,3 +659,39 @@
   /* ベースの写真は少し縦長なので、弓道の写真と同じ高さに切る（頭の方を残す） */
   .photo-pair-narrow .profile-photo-instrument img { aspect-ratio: 600 / 1220; object-fit: cover; object-position: 50% 15%; }
 }
+
+/* ---- 自己PR の 3 つ目（チーム制作）。上の 2 枚の下に、横いっぱいの 1 枚 ----
+   12-14 本人: 他のプログラマーやデザイナーさんとの話し合いで、作りたいものを明確にした経験を載せたい */
+.team-card { margin-top: 44px; }   /* 上の 2 枚どうしの間（.card-pair の gap）と同じ */
+/* 見出しは、まとまりの切れ目でだけ折り返す */
+.catch-part { display: inline-block; }
+/* 文は 2 列（左: 作りたい体験の共有、右: プログラマー同士の話し合い） */
+.team-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; }
+.team-columns .pr-text + .pr-text { margin-top: 14px; }
+/* 下に、その話の出どころの作品と役割 */
+.team-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 32px;
+  margin: 18px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--line);
+}
+.team-links li { display: flex; align-items: center; flex-wrap: wrap; column-gap: 10px; }
+.team-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.team-links a:hover { color: var(--accent); }
+.team-links span { font-size: 13.5px; color: var(--ink-soft); }
+@media (max-width: 900px) {
+  .team-columns { grid-template-columns: minmax(0, 1fr); }
+}
