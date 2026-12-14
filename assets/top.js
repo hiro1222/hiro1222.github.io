@@ -404,6 +404,9 @@ for (const button of document.querySelectorAll('.copy-button[data-copy]')) {
 }
 
 // ---- 上の帯: 今見ている節に印を付ける ----
+// 12-12 本人「もくじを プロフィール 自己PR 個人作品 チーム作品 の4つに」
+// 画面のまん中あたりの細い帯にかかっている所を「今」とする。
+// プロフィールの中に自己PR があるので、帯にかかっている所のうち、並びの一番後ろ（中に入っている方）を選ぶ
 const barLinks = document.querySelectorAll('.bar-links a, .menu-links a');
 function markCurrentSection(sectionId) {
   for (const link of barLinks) {
@@ -414,17 +417,55 @@ function markCurrentSection(sectionId) {
     }
   }
 }
-// 画面のまん中あたりの細い帯にかかった節を「今」とする
+
+// 見張る所。name は行き先の data-section、soundName は音で使う大きな節の名前（前と同じ hero・works・profile・contact）
+// ページの上からの順に並べる
+const watchedPlaces = [];
+function watchPlace(element, name, soundName) {
+  if (element) {
+    watchedPlaces.push({ element: element, name: name, soundName: soundName, inBand: false });
+  }
+}
+// 作品の段（個人制作・チーム制作・制作協力）は、見出しの id から段の箱を探す
+function workGroupSection(groupName) {
+  const heading = document.getElementById('group-' + groupName);
+  if (heading) {
+    return heading.closest('.work-group');
+  }
+  return null;
+}
+watchPlace(document.getElementById('hero'), 'hero', 'hero');
+watchPlace(document.getElementById('profile'), 'profile', 'profile');
+watchPlace(document.getElementById('pr-self'), 'pr-self', 'profile');
+watchPlace(workGroupSection('solo'), 'group-solo', 'works');
+watchPlace(workGroupSection('team'), 'group-team', 'works');
+watchPlace(workGroupSection('coop'), 'group-coop', 'works');
+watchPlace(document.getElementById('contact'), 'contact', 'contact');
+
+let currentPlaceName = '';
 const sectionWatcher = new IntersectionObserver(function (entries) {
   for (const entry of entries) {
-    if (entry.isIntersecting) {
-      markCurrentSection(entry.target.id);
-      tellSoundSection(entry.target.id);   // 音: 節ごとの響き
+    for (const place of watchedPlaces) {
+      if (place.element === entry.target) {
+        place.inBand = entry.isIntersecting;
+      }
     }
   }
+  let current = null;
+  for (const place of watchedPlaces) {
+    if (place.inBand) {
+      current = place;
+    }
+  }
+  if (current === null || current.name === currentPlaceName) {
+    return;
+  }
+  currentPlaceName = current.name;
+  markCurrentSection(current.name);
+  tellSoundSection(current.soundName);   // 音: 節ごとの響き
 }, { rootMargin: '-45% 0px -50% 0px' });
-for (const id of ['hero', 'works', 'profile', 'contact']) {
-  sectionWatcher.observe(document.getElementById(id));
+for (const place of watchedPlaces) {
+  sectionWatcher.observe(place.element);
 }
 
 // ---- 下へ進む印: 見えている間だけ点を動かす ----

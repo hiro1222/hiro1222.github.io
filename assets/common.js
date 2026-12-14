@@ -84,8 +84,45 @@ paletteToggle.setAttribute('role', 'switch');          // 読み上げでは「�
 paletteToggle.setAttribute('aria-label', 'ダークモード');
 paletteToggle.innerHTML = SUN_ICON + PALETTE_TRACK + MOON_ICON;
 
-// 曇りを戻す印（12-10 本人「太陽月の横に何かもう一つマークを用意して曇りを戻す機能足したりする？」）
-// 押すと、人が拭いた所が 1 秒ほどで曇り直す（engine.js の refogUserWipes）。印は天気の「霧」＝雲の下に横線
+// ---- 拭く遊びの入・切（雲の印） ----
+// 12-12 本人「デフォルトを曇りだけかかった状態に、オンにしたら曇りを消せるようになる」
+// 最初は曇りだけ（雨は降らず、拭けない。マウスはいつもの矢印）。
+// 雲の印を押すと入: 雨が降り、マウス・指で曇りを拭けるようになる（マウスは丸になる）。
+// もう一度押すと切: 雨が止み、拭いた所も 1 秒ほどで曇り直して、最初の曇りだけに戻る。
+// 選んだ方は localStorage に覚えて、ほかのページでも同じにする。最初の入・切は <head> の小さな script が入れている。
+// engine.js（拭く・マウスの丸・指・前の雨）と glass.js（雨粒を描く）が wipeModeOn を見る。
+// false で前の「曇りを戻す」印（いつも雨が降って拭ける。押すと拭いた所が曇り直すだけ）に戻る
+const WIPE_TOGGLE = true;
+const WIPE_KEY = 'pfWipe';   // <head> の script と同じ名前
+
+// 今、雨を降らせて曇りを拭けるようにしているか
+let wipeModeOn = document.documentElement.dataset.wipe === 'on';
+if (!WIPE_TOGGLE) {
+  wipeModeOn = true;
+  document.documentElement.dataset.wipe = 'on';
+}
+
+function saveWipeMode(isOn) {
+  let value = 'off';
+  if (isOn) {
+    value = 'on';
+  }
+  try {
+    localStorage.setItem(WIPE_KEY, value);
+  } catch (error) {
+    // 覚えられないブラウザでは、このページの中だけ切り替わる
+  }
+}
+
+function readSavedWipeMode() {
+  try {
+    return localStorage.getItem(WIPE_KEY);
+  } catch (error) {
+    return null;
+  }
+}
+
+// 印は天気の「霧」＝雲の下に横線。入の時は印のまわりに色が付く（CSS が aria-pressed で決める）
 const REFOG_ICON =
   '<svg class="refog-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
   '<path d="M6.5 14a3 3 0 0 1-.3-6 5.5 5.5 0 0 1 10.6-1A3.5 3.5 0 0 1 17 14z" />' +
@@ -93,16 +130,72 @@ const REFOG_ICON =
   '</svg>';
 const refogButton = makeElement('button', 'refog-button');
 refogButton.type = 'button';
-refogButton.setAttribute('aria-label', '曇りを戻す');
-refogButton.title = '曇りを戻す';
 refogButton.innerHTML = REFOG_ICON;
-refogButton.addEventListener('click', function () {
-  if (typeof refogUserWipes === 'function') {
-    refogUserWipes();
-  }
-});
 
-// 上の帯の右端に、曇りを戻す印・細い線・太陽と月のスイッチをまとめて置く
+// 印の読み上げとマウスを乗せた時の札を、今の入・切に合わせる
+function updateWipeButton() {
+  if (!WIPE_TOGGLE) {
+    refogButton.setAttribute('aria-label', '曇りを戻す');
+    refogButton.title = '曇りを戻す';
+    return;
+  }
+  refogButton.setAttribute('aria-label', '曇りを拭く');
+  refogButton.setAttribute('aria-pressed', String(wipeModeOn));   // 読み上げでは「曇りを拭く 切り替えボタン 押されている／いない」
+  if (wipeModeOn) {
+    refogButton.title = '雨を止めて、曇りを元に戻す';
+  } else {
+    refogButton.title = '雨を降らせて、曇りを拭けるようにする';
+  }
+}
+
+function applyWipeMode(isOn) {
+  wipeModeOn = isOn;
+  if (isOn) {
+    document.documentElement.dataset.wipe = 'on';
+  } else {
+    document.documentElement.dataset.wipe = 'off';
+    // マウスの丸を消して、いつもの矢印に戻す（cursorRing は engine.js の物）
+    document.documentElement.classList.remove('uses-cursor-ring');
+    if (typeof cursorRing !== 'undefined') {
+      cursorRing.classList.remove('is-on');
+    }
+    // 拭いた所を 1 秒ほどで曇り直して、最初の曇りだけに戻す（engine.js の refogUserWipes）
+    if (typeof refogUserWipes === 'function') {
+      refogUserWipes();
+    }
+  }
+  updateWipeButton();
+  if (typeof requestDraw === 'function') {
+    requestDraw();
+  }
+}
+
+// 色の切り替えと同じく、前の画面から新しい画面へじわっと移す（使えないブラウザ・動きを減らす設定の人はすぐ）
+function changeWipeModeSlowly(isOn) {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduceMotion) {
+    applyWipeMode(isOn);
+    return;
+  }
+  document.startViewTransition(function () {
+    applyWipeMode(isOn);
+  });
+}
+
+refogButton.addEventListener('click', function () {
+  if (!WIPE_TOGGLE) {
+    if (typeof refogUserWipes === 'function') {
+      refogUserWipes();
+    }
+    return;
+  }
+  const next = !wipeModeOn;
+  saveWipeMode(next);
+  changeWipeModeSlowly(next);
+});
+updateWipeButton();
+
+// 上の帯の右端に、雲の印（拭く遊びの入・切）・細い線・太陽と月のスイッチをまとめて置く
 const barTools = makeElement('div', 'bar-tools');
 const barToolsLine = makeElement('span', 'bar-tools-line');
 barToolsLine.setAttribute('aria-hidden', 'true');
@@ -158,6 +251,14 @@ window.addEventListener('pageshow', function (event) {
   const saved = readSavedPalette();
   if ((saved === 'night' || saved === 'rain') && saved !== currentPalette()) {
     applyPalette(saved);
+  }
+  // 拭く遊びの入・切も、ほかのページで替えていたら合わせる
+  const savedWipeMode = readSavedWipeMode();
+  if (WIPE_TOGGLE && savedWipeMode !== null) {
+    const savedIsOn = savedWipeMode === 'on';
+    if (savedIsOn !== wipeModeOn) {
+      applyWipeMode(savedIsOn);
+    }
   }
 });
 

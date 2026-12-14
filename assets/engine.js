@@ -1974,6 +1974,10 @@ function drawAll() {
 }
 
 function warmUpRain() {
+  // 拭く遊びが切の時は、雨粒の下準備もしない（粒が曇りに筋を付けないように。WebGL の時は glass.js の物に替わる）
+  if (wipeModeIsOff()) {
+    return;
+  }
   const random = makeRandom(5);
   const scrollTop = glassScroll();
   for (let i = 0; i < 7; i++) {
@@ -2008,7 +2012,10 @@ function frame(now) {
   if (stepDue) {
     const seconds = Math.min(0.05, elapsed / 1000);
     lastTime = now;
-    updateDrops(seconds);
+    // 拭く遊びが切の時は雨を降らせない（WebGL の時は glass.js の updateDrops も止まる）
+    if (!wipeModeIsOff()) {
+      updateDrops(seconds);
+    }
     if (now - startTime > REGROW_DELAY_MS && now - lastRegrow > REGROW_EVERY_MS) {
       lastRegrow = now;
       regrowFog();
@@ -2055,9 +2062,18 @@ function brushRadius() {
   return 44;
 }
 
+// 拭く遊びが切の時（上の帯の雲の印。wipeModeOn は palette.js の物）は、雨を降らせず、拭く・丸を出す・指で拭くをしない
+// 12-12 本人「デフォルトを曇りだけかかった状態に、オンにしたら曇りを消せるようになる」
+function wipeModeIsOff() {
+  return typeof wipeModeOn !== 'undefined' && wipeModeOn === false;
+}
+
 function handlePointer(event) {
   // 指は下の「指で拭く」で扱う（縦のスクロールを邪魔しないため）
   if (event.pointerType === 'touch') {
+    return;
+  }
+  if (wipeModeIsOff()) {
     return;
   }
   const pageX = event.clientX;
@@ -2108,8 +2124,8 @@ function updateCursorRingSize(element) {
 }
 
 function placeCursorRing(event) {
-  if (event.pointerType !== 'mouse') {
-    // 指・ペンの時は丸を消して、いつもの矢印に戻す
+  if (event.pointerType !== 'mouse' || wipeModeIsOff()) {
+    // 指・ペンの時と、拭く遊びが切の時は、丸を消していつもの矢印に戻す
     cursorRing.classList.remove('is-on');
     document.documentElement.classList.remove('uses-cursor-ring');
     return;
@@ -2232,6 +2248,10 @@ function beginTouchWipe() {
 }
 
 function onTouchStart(event) {
+  // 曇りと雨を消している時は、指で拭かない（長押しの丸も出さない）
+  if (wipeModeIsOff()) {
+    return;
+  }
   if (event.touches.length > 1) {
     // 2 本指（拡大など）は触らない
     endTouchStroke();

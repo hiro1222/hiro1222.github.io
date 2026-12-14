@@ -77,6 +77,7 @@ uniform float uAlphaSubtract;
 uniform float uMinRefraction;
 uniform float uRefractionDelta;
 uniform float uBrightness;
+uniform float uRain;        // 1 で雨粒を描く、0 で曇りだけ（上の帯の雲の印。拭く遊びの入・切）
 in vec2 vUv;
 out vec4 outColor;
 
@@ -107,7 +108,7 @@ void main() {
 
   // 雨粒（元の water.frag と同じ計算）。景色の上に重ねる
   vec2 waterUv = vec2(vUv.x, vUv.y + uWaterShiftY);
-  if (waterUv.y >= 0.0 && waterUv.y <= 1.0) {
+  if (uRain > 0.5 && waterUv.y >= 0.0 && waterUv.y <= 1.0) {
     vec4 water = textureLod(uWater, waterUv, 0.0);
     float alpha = clamp(water.a * uAlphaMultiply - uAlphaSubtract, 0.0, 1.0);
     if (alpha > 0.0) {
@@ -216,7 +217,10 @@ function drawGlass(scrollTop) {
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D, fogTexture);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fogCanvas);
-  uploadWater();
+  // 拭く遊びが切の時は雨粒を描かないので、水の地図は送らない
+  if (wipeModeOn) {
+    uploadWater();
+  }
 
   const program = sceneryProgram;
   gl.viewport(0, 0, glassCanvas.width, glassCanvas.height);
@@ -240,6 +244,11 @@ function drawGlass(scrollTop) {
   gl.uniform1f(gl.getUniformLocation(program, 'uMinRefraction'), WATER_MIN_REFRACTION);
   gl.uniform1f(gl.getUniformLocation(program, 'uRefractionDelta'), WATER_MAX_REFRACTION - WATER_MIN_REFRACTION);
   gl.uniform1f(gl.getUniformLocation(program, 'uBrightness'), WATER_BRIGHTNESS);
+  let rainValue = 0;
+  if (wipeModeOn) {
+    rainValue = 1;
+  }
+  gl.uniform1f(gl.getUniformLocation(program, 'uRain'), rainValue);
   gl.bindVertexArray(null);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
@@ -271,6 +280,10 @@ if (gl && glassReady) {
   };
   // 雨粒を動かす: engine.js の雨の代わりに raindrops.js（元と同じく、1/60 秒を 1 として 1.1 まで）
   updateDrops = function (seconds) {
+    // 拭く遊びが切の間は、雨粒を動かさない（入にした時は、止めた所から続く）
+    if (!wipeModeOn) {
+      return;
+    }
     if (waterNeedsSetup()) {
       setupWater();
     }
@@ -300,7 +313,7 @@ if (gl && glassReady) {
       // 雨が止まっている時（ほかのタブを見ている間など）は、スクロールした分だけ粒をずらす
       shiftWater(scrollTop);
     }
-    if (waterStepped) {
+    if (waterStepped && wipeModeOn) {
       renderWater();
     }
     drawGlass(scrollTop);
