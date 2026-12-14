@@ -1,8 +1,9 @@
 // =========================================================
 // スマホの左上のメニュー（≡ を押すと、左から行き先の板が出る）
 // 2026-12-08 本人「スマホ版は前と同じように左上にtabを用意」。前の版（12-07 より前の公開版）と同じ動き
-// 板が出るのは 640px 以下だけ（広い画面では上の帯に行き先が並んでいる。site.css）
+// 板が出るのは 960px 以下だけ（広い画面では上の帯に行き先が並んでいる。site.css）
 // =========================================================
+const MENU_WIDTH = 960;   // この幅までは ≡ のメニュー（site.css の @media と同じ数）
 const menuButton = document.querySelector('.menu-button');
 const siteMenu = document.getElementById('siteMenu');
 const menuScrim = document.querySelector('.menu-scrim');
@@ -54,7 +55,7 @@ if (menuButton && siteMenu) {
   });
   // 開いたまま画面が広くなった時（スマホを横にした時など）はしまう
   window.addEventListener('resize', function () {
-    if (window.innerWidth > 640 && menuIsOpen()) {
+    if (window.innerWidth > MENU_WIDTH && menuIsOpen()) {
       closeMenu(false);
     }
   });
