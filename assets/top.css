@@ -665,10 +665,9 @@
 .team-card { margin-top: 44px; }   /* 上の 2 枚どうしの間（.card-pair の gap）と同じ */
 /* 見出しは、まとまりの切れ目でだけ折り返す */
 .catch-part { display: inline-block; }
-/* 文は 2 列（左: 作りたい体験の共有、右: サウンドデザイナーさんとの制作・プログラマー同士の話し合い） */
+/* 文は 2 列（左: 全体とサウンドデザイナーさん、右: プログラマー同士の話し合い） */
 .team-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; }
 .team-columns .pr-text + .pr-text { margin-top: 14px; }
-.team-columns .pr-text:first-child { grid-row: span 2; }   /* 左は 1 つ、右に 2 つ */
 /* 下に、その話の出どころの作品と役割（頭に「チーム制作経験」の一言） */
 .team-works {
   display: flex;
@@ -705,7 +704,6 @@
 .team-links span { font-size: 13.5px; color: var(--ink-soft); }
 @media (max-width: 900px) {
   .team-columns { grid-template-columns: minmax(0, 1fr); }
-  .team-columns .pr-text:first-child { grid-row: auto; }
   /* 一言は作品名の上の行へ */
   .team-works { display: block; padding-top: 16px; }
 }
