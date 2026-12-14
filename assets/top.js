@@ -407,6 +407,7 @@ for (const button of document.querySelectorAll('.copy-button[data-copy]')) {
 // 12-12 本人「もくじを プロフィール 自己PR 個人作品 チーム作品 の4つに」
 // 画面のまん中あたりの細い帯にかかっている所を「今」とする。
 // プロフィールの中に自己PR があるので、帯にかかっている所のうち、並びの一番後ろ（中に入っている方）を選ぶ
+// 自己PR の下のスキル・資格・受賞記録も「自己PR」のままにする（pr-range ＝ 自己PR から受賞記録までの箱）
 const barLinks = document.querySelectorAll('.bar-links a, .menu-links a');
 function markCurrentSection(sectionId) {
   for (const link of barLinks) {
@@ -436,13 +437,36 @@ function workGroupSection(groupName) {
 }
 watchPlace(document.getElementById('hero'), 'hero', 'hero');
 watchPlace(document.getElementById('profile'), 'profile', 'profile');
-watchPlace(document.getElementById('pr-self'), 'pr-self', 'profile');
+watchPlace(document.getElementById('pr-range'), 'pr-self', 'profile');
 watchPlace(workGroupSection('solo'), 'group-solo', 'works');
 watchPlace(workGroupSection('team'), 'group-team', 'works');
 watchPlace(workGroupSection('coop'), 'group-coop', 'works');
 watchPlace(document.getElementById('contact'), 'contact', 'contact');
 
 let currentPlaceName = '';
+let atPageEnd = false;   // ページの一番下（フッターが全部見えている所）まで来ているか
+
+// 今いる所を 1 つ選んで、もくじの印を付け替える
+function chooseCurrentPlace() {
+  let current = null;
+  for (const place of watchedPlaces) {
+    if (place.inBand) {
+      current = place;
+    }
+  }
+  // 縦に長い大きな画面では、一番下まで来ても連絡先が画面のまん中まで上がってこない。一番下に着いたら連絡先にする
+  const lastPlace = watchedPlaces[watchedPlaces.length - 1];
+  if (atPageEnd && lastPlace) {
+    current = lastPlace;
+  }
+  if (current === null || current.name === currentPlaceName) {
+    return;
+  }
+  currentPlaceName = current.name;
+  markCurrentSection(current.name);
+  tellSoundSection(current.soundName);   // 音: 節ごとの響き
+}
+
 const sectionWatcher = new IntersectionObserver(function (entries) {
   for (const entry of entries) {
     for (const place of watchedPlaces) {
@@ -451,21 +475,21 @@ const sectionWatcher = new IntersectionObserver(function (entries) {
       }
     }
   }
-  let current = null;
-  for (const place of watchedPlaces) {
-    if (place.inBand) {
-      current = place;
-    }
-  }
-  if (current === null || current.name === currentPlaceName) {
-    return;
-  }
-  currentPlaceName = current.name;
-  markCurrentSection(current.name);
-  tellSoundSection(current.soundName);   // 音: 節ごとの響き
+  chooseCurrentPlace();
 }, { rootMargin: '-45% 0px -50% 0px' });
 for (const place of watchedPlaces) {
   sectionWatcher.observe(place.element);
+}
+
+// フッターが全部（0.95 以上）見えたら、ページの一番下
+const pageFooter = document.querySelector('footer');
+if (pageFooter) {
+  const footerWatcher = new IntersectionObserver(function (entries) {
+    const latest = entries[entries.length - 1];
+    atPageEnd = latest.intersectionRatio >= 0.95;
+    chooseCurrentPlace();
+  }, { threshold: [0, 0.95] });
+  footerWatcher.observe(pageFooter);
 }
 
 // ---- 下へ進む印: 見えている間だけ点を動かす ----

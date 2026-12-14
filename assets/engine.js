@@ -1446,6 +1446,16 @@ function wipeDoodle(doodle) {
   g.globalCompositeOperation = 'source-over';
 }
 
+// 猫と弓を、今の画面の大きさに合わせた場所へ描き直す
+// 地図を一度全部曇らせてから線を抜く。窓が画面に止まる形（fixed）では、この地図に入っているのは猫と弓の線だけ。
+// 人が拭いた所は別の地図（userWipeMap）なので消えない
+function redrawDoodles() {
+  sceneryMapContext.fillStyle = '#FFFFFF';
+  sceneryMapContext.fillRect(0, 0, sceneryMap.width, sceneryMap.height);
+  wipeDoodle(CAT_DOODLE);
+  wipeDoodle(BOW_DOODLE);
+}
+
 // ---- 景色の曇りの地図（ページ全体。白いほど濃い） ----
 
 function buildSceneryMap() {
@@ -2403,6 +2413,8 @@ function setupAll() {
 
 let resizeTimer = 0;
 let lastSetupWidth = 0;
+// マウスで使う機械（パソコン）かどうか
+const mouseQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
 window.addEventListener('resize', function () {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(function () {
@@ -2417,6 +2429,11 @@ window.addEventListener('resize', function () {
     sizeCanvas(fogCanvas, FOG_VIEW_SCALE);
     sizeCanvas(dropCanvas, pixelRatio);
     fitSceneryMapToPage();
+    // パソコンで高さだけ変わった時（F11 の全画面など）は、猫を新しい画面の右下に置き直す（12-14 本人「全画面化した際に猫が上に持ちあがる」）
+    // スマホはアドレスバーが出入りするたびに猫が動いて見えてしまうので、置き直さない
+    if (glassMode === 'fixed' && mouseQuery.matches) {
+      redrawDoodles();
+    }
     if (Math.abs(viewHeight - forestPaintedHeight) > 120) {
       drawForest();
     }
