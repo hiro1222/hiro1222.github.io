@@ -407,6 +407,7 @@ for (const button of document.querySelectorAll('.copy-button[data-copy]')) {
 // 12-12 本人「もくじを プロフィール 自己PR 個人作品 チーム作品 の4つに」
 // 画面のまん中あたりの細い帯にかかっている所を「今」とする。
 // プロフィールの中に自己PR があるので、帯にかかっている所のうち、並びの一番後ろ（中に入っている方）を選ぶ
+// 自己PR の下のスキル・資格・受賞記録も「自己PR」のままにする（pr-range ＝ 自己PR から受賞記録までの箱）
 const barLinks = document.querySelectorAll('.bar-links a, .menu-links a');
 function markCurrentSection(sectionId) {
   for (const link of barLinks) {
@@ -436,7 +437,7 @@ function workGroupSection(groupName) {
 }
 watchPlace(document.getElementById('hero'), 'hero', 'hero');
 watchPlace(document.getElementById('profile'), 'profile', 'profile');
-watchPlace(document.getElementById('pr-self'), 'pr-self', 'profile');
+watchPlace(document.getElementById('pr-range'), 'pr-self', 'profile');
 watchPlace(workGroupSection('solo'), 'group-solo', 'works');
 watchPlace(workGroupSection('team'), 'group-team', 'works');
 watchPlace(workGroupSection('coop'), 'group-coop', 'works');
