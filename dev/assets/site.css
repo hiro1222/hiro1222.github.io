@@ -476,9 +476,11 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
 /* ---- スマホの左上のメニュー（2026-12-08 本人「スマホ版は前と同じように左上にtabを用意」） ---- */
 /* 前の版（12-07 より前の公開版）と同じ形: 左上の ≡ を押すと、左から行き先の板が出る（動きは menu.js） */
 /* 行き先を板へ移した分、上の帯に名前（HIROTO TAKEUCHI ／ Portfolio）が戻る */
-/* 12-14: もくじが 5 つになり、960px より狭いと右の雲・色の印がはみ出すので、替わる幅を 640px → 960px に（menu.js の MENU_WIDTH と同じ数） */
+/* 12-14 本人「題名から少し空白開けて横に並べないサイズから左上のメニュータブに切り替える」
+   もくじ 6 つ ＋ 題名 ＋ 右のボタンが、題名の右に 50px ほど空けて並ぶのは 1060px より広い時。ここで替える（menu.js の MENU_WIDTH と同じ数）。
+   もくじの数や字を変えたら、この幅も測り直す */
 .menu-button { display: none; }
-@media (max-width: 960px) {
+@media (max-width: 1060px) {
   .menu-button {
     display: inline-grid;
     place-items: center;
@@ -583,7 +585,7 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
   background: var(--accent);
 }
 /* 広い画面には板を出さない（開いたまま広げた時も） */
-@media (min-width: 961px) {
+@media (min-width: 1061px) {
   .site-menu,
   .menu-scrim { display: none; }
 }
