@@ -161,6 +161,10 @@
   align-items: start;
 }
 .pr-block .card-pair { margin-top: 24px; }
+/* 自己PR の頭の 1 行（なりたいプログラマー像。下の 3 枚がその根拠）。12-15 本人 */
+.pr-lead { margin-top: 18px; max-width: 46em; font-size: clamp(16px, 1.35vw, 18px); font-weight: 700; line-height: 1.8; }
+/* とても狭い画面では読点で切らず、そのまま流す（「り し、」の 1 字だけの行を避ける） */
+@media (max-width: 360px) { .pr-lead .catch-part { display: inline; } }
 .pr-card { padding: 24px 30px 28px 28px; border-left: 3px solid var(--accent); border-radius: 4px 28px 28px 4px; }
 .pr-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); }
 .pr-catch, .talk-catch { font-size: clamp(20px, 1.8vw, 24px); font-weight: 700; line-height: 1.55; }
