@@ -27,8 +27,8 @@
 .head-count { font-size: 15px; letter-spacing: 0.1em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .head-number { font-size: 24px; font-weight: 700; color: var(--work-ink); }
 .head-note .tags { margin-top: 12px; }
-.head-title { margin-top: 14px; font-size: clamp(36px, 4vw, 56px); font-weight: 700; line-height: 1.2; letter-spacing: 0.02em; }
-.head-genre { margin-top: 12px; font-size: 15px; color: var(--ink-soft); }
+.head-title { margin-top: 14px; font-size: clamp(42px, 5.2vw, 76px); font-weight: 700; line-height: 1.2; letter-spacing: 0.02em; }
+.head-genre { margin-top: 14px; font-size: 18px; color: var(--ink-soft); }
 /* ---- 頭の右: ジャケットの後ろから盤が出て回り、針の腕が下りる ----
    置き場所は 1400×563 の目盛りで決める（下の script の DECK）。ジャケット・盤・腕は
    どれもガラスの奥（絵と同じ層）で、雨粒は手前を流れる */
@@ -163,19 +163,19 @@
 .work-body {
   display: grid;
   grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-  gap: 48px var(--gap);
+  gap: 64px var(--gap);
   align-items: start;
-  padding-top: clamp(24px, 3vw, 40px);
+  padding-top: clamp(48px, 6vw, 88px);
 }
 .body-note { padding: 30px 36px 36px; }
-.body-section + .body-section { margin-top: 52px; }
+.body-section + .body-section { margin-top: 96px; }
 .body-heading {
   display: flex;
   align-items: center;
   gap: 12px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
-  font-size: clamp(22px, 2vw, 26px);
+  font-size: clamp(30px, 3vw, 42px);
   font-weight: 700;
   letter-spacing: 0.06em;
 }
@@ -188,14 +188,14 @@
   background: var(--work-color);
   box-shadow: 0 0 0 1px var(--work-ink);
 }
-.body-text { margin-top: 16px; }
+.body-text { margin-top: 24px; }
 .body-text + .body-text { margin-top: 0.9em; }
 .point { margin-top: 30px; }
-.point-heading { display: flex; align-items: baseline; gap: 12px; font-size: clamp(18px, 1.5vw, 20px); font-weight: 700; line-height: 1.6; }
-.point-number { flex: none; font-size: 14px; letter-spacing: 0.06em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.point p { margin-top: 10px; }
+.point-heading { display: flex; align-items: baseline; gap: 12px; font-size: clamp(23px, 2.2vw, 30px); font-weight: 700; line-height: 1.6; word-break: auto-phrase; }
+.point-number { flex: none; font-size: 17px; letter-spacing: 0.06em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.point p { margin-top: 18px; }
 .info-note { position: sticky; top: calc(var(--bar-height) + 28px); padding: 22px 28px 26px; }
-.info-title { font-size: 17px; font-weight: 700; letter-spacing: 0.08em; }
+.info-title { font-size: 22px; font-weight: 700; letter-spacing: 0.08em; }
 .info-note .table-list { margin-top: 12px; }
 
 /* ---- 前の作品・一覧へ・次の作品 ---- */
@@ -215,10 +215,10 @@
   text-decoration: none;
 }
 .step-next { align-items: flex-end; text-align: right; }
-.step-label { font-size: 13px; color: var(--ink-soft); }
+.step-label { font-size: 15px; color: var(--ink-soft); }
 .step-prev .step-label::before { content: "←"; content: "←" / ""; margin-right: 6px; }
 .step-next .step-label::after { content: "→"; content: "→" / ""; margin-left: 6px; }
-.step-title { font-size: 17px; font-weight: 700; line-height: 1.5; text-wrap: balance; }
+.step-title { font-size: 20px; font-weight: 700; line-height: 1.5; text-wrap: balance; }
 .step-link:hover .step-title { text-decoration: underline; text-underline-offset: 5px; }
 .step-list {
   display: inline-flex;
@@ -247,12 +247,12 @@
   gap: 8px;
   min-height: 44px;
   padding-top: 8px;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.5;
   text-decoration: none;
 }
-.other-number { flex: none; font-size: 13px; font-weight: 400; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.other-number { flex: none; font-size: 15px; font-weight: 400; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .other-item:hover .other-link { text-decoration: underline; text-underline-offset: 5px; }
 /* 今の作品は絵に枠 */
 .other-item.is-current .window { outline: 2px solid var(--accent); outline-offset: 5px; border-radius: 2px; }
@@ -282,7 +282,7 @@
   .deck { width: calc(100% + var(--pad)); }
   .step-nav { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 8px; }
   .step-link { padding: 10px 14px; }
-  .step-title { font-size: 15px; }
+  .step-title { font-size: 17px; }
   .step-list { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
   .other-list { grid-auto-columns: 62%; gap: 16px; }
 }
@@ -341,7 +341,7 @@
 /* 長い題は、左の欄の幅に収まるように字を小さくする。
    --ttl は折らない一番長いひとまとまりの幅（字の大きさの何倍か）。無い題はふつうの大きさ */
 .head-note { container-type: inline-size; }
-.head-title { font-size: min(clamp(36px, 4vw, 56px), calc(100cqi / var(--ttl, 1))); }
+.head-title { font-size: min(clamp(42px, 5.2vw, 76px), calc(100cqi / var(--ttl, 1))); }
 
 /* ジャケットの幅（script でも同じ値を入れる。script が動く前から形をそろえるため） */
 .deck .window { width: calc(1000 / 1400 * 100%); }
@@ -405,11 +405,11 @@
 }
 .play-button:disabled .play-icon { background: var(--line); }
 .play-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.35; }
-.play-text small { font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.play-text b { font-size: 15px; font-weight: 700; }
+.play-text small { font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.play-text b { font-size: 17px; font-weight: 700; }
 
 /* ---- 制作情報 ---- */
-.info-note .table-list div { grid-template-columns: 6.4em minmax(0, 1fr); }
+.info-note .table-list div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }   /* 名前の下に値 */
 /* 作品資料（PDF） */
 .doc-link {
   display: flex;
@@ -488,7 +488,6 @@
 @media (max-width: 640px) {
   .other-jacket { margin-right: 0; }
   .other-jacket .row-disc { display: none; }
-  .info-note .table-list div { grid-template-columns: 6.4em minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .row-disc { transition: none; }
@@ -614,12 +613,16 @@
   padding: 8px 22px;
   border-color: var(--work-ink);
   background: color-mix(in oklab, var(--work-color) 26%, var(--fog-note));
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 700;
 }
-.head-media .doc-link small { font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.head-media .doc-link small { font-size: 16px; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .head-media .doc-link small::after { content: "→"; display: inline-block; margin-left: 8px; transition: transform 0.2s; }
 .head-media .doc-link:hover small::after { transform: translateX(4px); }
 @media (prefers-reduced-motion: reduce) {
   .jacket-play, .head-media .doc-link small::after { transition: none; }
+}
+@media (max-width: 640px) {
+  .head-media .doc-link { padding: 8px 14px; font-size: 16px; letter-spacing: 0; }
+  .head-media .doc-link small { font-size: 14px; letter-spacing: 0; }
 }

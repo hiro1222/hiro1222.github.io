@@ -51,13 +51,14 @@ body {
   background: var(--ground);
   color: var(--ink);
   font-family: var(--round);
-  font-size: 17px;
-  line-height: 1.95;
+  font-size: 19px;
+  line-height: 2.05;
+  letter-spacing: 0.05em;
   line-break: strict;
   overflow-wrap: anywhere;
 }
 img { display: block; max-width: 100%; height: auto; }
-p { margin: 0; }
+p { margin: 0; text-wrap: pretty; }
 h1, h2, h3, h4 {
   margin: 0;
   font-feature-settings: "palt";
@@ -120,7 +121,7 @@ a:focus-visible, button:focus-visible {
 /* 絵の曇りの縁で横にはみ出さないように */
 .page { overflow-x: hidden; overflow-x: clip; }
 /* 中身の幅（今のサイトと同じくらい） */
-.wrap { width: min(1128px, 100% - 2 * var(--pad)); margin-inline: auto; }
+.wrap { width: min(1200px, 100% - 2 * var(--pad)); margin-inline: auto; }
 
 /* ---- 上の帯 ---- */
 .top-bar {
@@ -263,8 +264,9 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
   margin-left: -24px;  /* 字の左端を中身の端にそろえる */
   padding: 2px 24px 4px;
   border-radius: 999px;
-  font-size: clamp(30px, 3vw, 42px);
+  font-size: clamp(min(44px, 11.5vw), 5.6vw, 80px);
   font-weight: 700;
+  line-height: 1.5;
   letter-spacing: 0.08em;
 }
 .sub-title {
@@ -272,8 +274,9 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
   margin-left: -18px;
   padding: 2px 18px 3px;
   border-radius: 999px;
-  font-size: clamp(20px, 1.8vw, 24px);
+  font-size: clamp(30px, 3.2vw, 46px);
   font-weight: 700;
+  line-height: 1.5;
   letter-spacing: 0.06em;
 }
 
@@ -285,7 +288,7 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
   padding: 3px 12px 4px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--ink-soft);
 }
@@ -307,19 +310,19 @@ section[id] { scroll-margin-top: calc(var(--bar-height) + 12px); }
   display: grid;
   grid-template-columns: 5.2em 1fr;
   column-gap: 16px;
-  padding: 10px 0 9px;
+  padding: 15px 0 14px;
   border-top: 1px solid var(--line);
-  font-size: 15px;
-  line-height: 1.75;
+  font-size: 17px;
+  line-height: 1.8;
 }
 .table-list div:last-child { border-bottom: 1px solid var(--line); }
-.table-list dt { font-size: 13px; color: var(--ink-soft); padding-top: 2px; }
+.table-list dt { font-size: 15px; color: var(--ink-soft); padding-top: 2px; }
 .table-list dd { margin: 0; word-break: auto-phrase; text-wrap: pretty; }  /* 最後の 1 字だけの行を作らない */
 .table-list { margin: 0; }
 
 @media (max-width: 640px) {
   :root { --bar-height: 56px; --feather-reach: -14px; --feather-blur: 14px; }
-  body { font-size: 16px; line-height: 1.9; }
+  body { font-size: 17px; line-height: 2; letter-spacing: 0.04em; }
   .note { border-radius: 22px; }
   .bar-name { font-size: 15px; letter-spacing: 0.06em; }
   .bar-links { gap: 0; }
