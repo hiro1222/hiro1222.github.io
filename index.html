@@ -31,16 +31,16 @@
 })();
 </script>
 <link rel="icon" href="data:,">
-<link rel="preload" href="assets/fonts/zen-maru-gothic-400-59c9a54c.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/zen-maru-gothic-500-59c9a54c.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/zen-maru-gothic-700-59c9a54c.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/zen-maru-gothic-400-9b3750cd.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/zen-maru-gothic-500-9b3750cd.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/zen-maru-gothic-700-9b3750cd.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 400; font-display: swap; src: url('assets/fonts/zen-maru-gothic-400-59c9a54c.woff2') format('woff2'); }
-@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 500; font-display: swap; src: url('assets/fonts/zen-maru-gothic-500-59c9a54c.woff2') format('woff2'); }
-@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 700; font-display: swap; src: url('assets/fonts/zen-maru-gothic-700-59c9a54c.woff2') format('woff2'); }
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 400; font-display: swap; src: url('assets/fonts/zen-maru-gothic-400-9b3750cd.woff2') format('woff2'); }
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 500; font-display: swap; src: url('assets/fonts/zen-maru-gothic-500-9b3750cd.woff2') format('woff2'); }
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 700; font-display: swap; src: url('assets/fonts/zen-maru-gothic-700-9b3750cd.woff2') format('woff2'); }
 </style>
-<link rel="stylesheet" href="assets/site.css?v=88">
-<link rel="stylesheet" href="assets/top.css?v=88">
+<link rel="stylesheet" href="assets/site.css?v=89">
+<link rel="stylesheet" href="assets/top.css?v=89">
 </head>
 <body>
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -87,7 +87,14 @@
           <p class="hero-aim"><span>28卒 ゲームエンジニア・</span><span>サウンドプログラマー志望</span></p>
         </div>
       </div>
-      <a class="note note-chip scroll-cue" href="#profile" aria-label="プロフィールへ"><span class="scroll-line" aria-hidden="true"></span></a>
+      <a class="note note-chip scroll-cue" href="#imagine" aria-label="下へ進む" draggable="false"><span class="fader" aria-hidden="true"><span class="fader-cap"></span></span></a>
+    </section>
+
+    <!-- 頭のすぐ下の一言（12-19 本人） -->
+    <section class="imagine" id="imagine" aria-labelledby="imagineTitle">
+      <div class="wrap">
+        <h2 class="note imagine-title" id="imagineTitle"><span>見えないものから</span><span>想像する事がすき！</span></h2>
+      </div>
     </section>
 
     <section class="profile" id="profile" aria-labelledby="profileTitle">
@@ -256,6 +263,7 @@
               <div class="note row-text">
                 <ul class="tags"><li>3年次</li><li>音響エンジン</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/idreal.html">IdReal</a></h4>
                 <p class="row-summary">音でのプレイヤーのフィードバックを向上させる為に遮蔽や空間での音響表現などの実装を１から行い作るゲームに沿ったサウンド表現を目指して作成</p>
+                <p class="row-more" aria-hidden="true"><span>作品ページを見る</span></p>
               </div>
             </li>
             <li class="work-row has-work-color" style="--work-color:#E58A5E">
@@ -264,6 +272,7 @@
               <div class="note row-text">
                 <ul class="tags"><li>3年次</li><li>探索型ホラー</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/horror.html">探索型ホラーゲーム</a></h4>
                 <p class="row-summary">自作の音響エンジンを用いてジャンプスケアではなく音で少しでも空気感を味わえるように制作、また作品意図や作りたい体験がわかりやすいような全体の見せ方に挑戦</p>
+                <p class="row-more" aria-hidden="true"><span>作品ページを見る</span></p>
               </div>
             </li>
             <li class="work-row has-work-color" style="--work-color:#E3C26B">
@@ -272,6 +281,7 @@
               <div class="note row-text">
                 <ul class="tags"><li>3年次</li><li>アニメーション・サウンド検証ツール</li></ul><h4 class="row-title"><a class="row-link" href="works/soundmarker.html">SoundMarker</a></h4>
                 <p class="row-summary">サウンドデザイナーさんとのチーム制作で経験した、実装して検証するまでの時間や実装後の手戻りを減らすために、サウンドデザイナーさんと話し合って制作した検証ツール。</p>
+                <p class="row-more" aria-hidden="true"><span>作品ページを見る</span></p>
               </div>
             </li>
             <li class="work-row has-work-color" style="--work-color:#B5C96A">
@@ -280,6 +290,7 @@
               <div class="note row-text">
                 <h4 class="row-title"><a class="row-link" href="works/neiro.html">Neiro</a></h4>
                 <p class="row-summary">友人の作品でのサウンド実装・調整の工数を減らすために、サウンド素材や再生イベントを管理するオーサリングツールと、XAudio2を使ったランタイムライブラリ側でのObjectベースのサウンドマネージャーを作成</p>
+                <p class="row-more" aria-hidden="true"><span>作品ページを見る</span></p>
               </div>
             </li>
           </ol>
@@ -293,6 +304,7 @@
               <div class="note row-text">
                 <ul class="tags"><li>3年次</li><li>3Dアクションゲーム</li></ul><h4 class="row-title"><a class="row-link" href="works/osumitsuki.html">御墨付</a></h4>
                 <p class="row-summary">プレイヤー制御ということでフィールドやエネミー等他の担当箇所からでも扱いやすいデータ構造と設計に挑戦。またチームでの話し合いやサウンドデザイナーさんへの仕様書制作時にリファレンスやメモを通じた全体での方向性の共有に注力</p>
+                <p class="row-more" aria-hidden="true"><span>作品ページを見る</span></p>
               </div>
             </li>
             <li class="work-row has-work-color" style="--work-color:#EE9AC0">
@@ -301,6 +313,7 @@
               <div class="note row-text">
                 <ul class="tags"><li>2年次</li><li>2D横スクロールワイヤーアクション</li></ul><h4 class="row-title"><a class="row-link" href="works/ribbond.html">RibBond</a></h4>
                 <p class="row-summary">全体フレームワークの作成でみんなが触りやすい、あとから機能の修正、追加のしやすい設計を勉強、実装。デザイナーさんの成果物を高画質のまま取り込むために分割ロードなどの制御に挑戦</p>
+                <p class="row-more" aria-hidden="true"><span>作品ページを見る</span></p>
               </div>
             </li>
           </ol>
@@ -314,6 +327,7 @@
               <div class="note row-text">
                 <ul class="tags"><li>3年次</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/friend-1.html">友人作品#1</a></h4>
                 <p class="row-summary"></p>
+                <p class="row-more" aria-hidden="true"><span>作品ページを見る</span></p>
               </div>
             </li>
             <li class="work-row has-work-color" style="--work-color:#6CC4C0">
@@ -322,6 +336,7 @@
               <div class="note row-text">
                 <ul class="tags"><li>3年次</li><li class="tag-wip">制作中</li></ul><h4 class="row-title"><a class="row-link" href="works/friend-2.html">友人作品#2</a></h4>
                 <p class="row-summary"></p>
+                <p class="row-more" aria-hidden="true"><span>作品ページを見る</span></p>
               </div>
             </li>
           </ol>
@@ -358,13 +373,13 @@
   </footer>
 </div>
 
-<script src="assets/common.js?v=88"></script>
-<script src="assets/menu.js?v=88"></script>
-<script src="assets/sound-off.js?v=88"></script>
-<script src="assets/engine.js?v=88"></script>
-<script src="assets/raindrops.js?v=88"></script>
-<script src="assets/glass.js?v=88"></script>
-<script src="assets/top.js?v=88"></script>
-<script src="assets/progress.js?v=88"></script>
+<script src="assets/common.js?v=89"></script>
+<script src="assets/menu.js?v=89"></script>
+<script src="assets/sound-off.js?v=89"></script>
+<script src="assets/engine.js?v=89"></script>
+<script src="assets/raindrops.js?v=89"></script>
+<script src="assets/glass.js?v=89"></script>
+<script src="assets/top.js?v=89"></script>
+<script src="assets/progress.js?v=89"></script>
 </body>
 </html>
