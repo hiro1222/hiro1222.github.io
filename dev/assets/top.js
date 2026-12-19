@@ -499,7 +499,63 @@ if (scrollCue && 'IntersectionObserver' in window) {
   const cueWatcher = new IntersectionObserver(function (entries) {
     for (const entry of entries) {
       scrollCue.classList.toggle('is-resting', !entry.isIntersecting);
+      if (!entry.isIntersecting) {
+        scrollCue.classList.remove('is-pushed');   // 見えない間に、つまみを上へ戻しておく
+      }
     }
   });
   cueWatcher.observe(scrollCue);
+}
+
+// ---- 下へ進む印は DJ の縦フェーダー ----
+// 押すとつまみが下がって、下へ進む。つまみを持って下げきっても進む（途中で離したら上へ戻る）
+if (scrollCue) {
+  const faderCap = scrollCue.querySelector('.fader-cap');
+  const FADER_TRAVEL = 60;       // つまみが動ける長さ（px。CSS の --fader-travel と同じ）
+  const DRAG_START = 4;          // これより動いたら「押した」でなく「下げている」
+  const GO_POSITION = 0.6;       // ここより下で離したら進む（0 が上、1 が下）
+  let dragStartY = null;
+  let dragDistance = 0;
+  let wasDragged = false;
+
+  function putCapBack() {
+    scrollCue.classList.remove('is-dragging');
+    faderCap.style.transform = '';
+    dragStartY = null;
+  }
+
+  scrollCue.addEventListener('pointerdown', function (event) {
+    if (event.button !== 0) {
+      return;
+    }
+    dragStartY = event.clientY;
+    dragDistance = 0;
+    wasDragged = false;
+    scrollCue.setPointerCapture(event.pointerId);
+  });
+  scrollCue.addEventListener('pointermove', function (event) {
+    if (dragStartY === null) {
+      return;
+    }
+    const moved = event.clientY - dragStartY;
+    if (Math.abs(moved) > DRAG_START) {
+      wasDragged = true;
+      scrollCue.classList.add('is-dragging');
+    }
+    if (wasDragged) {
+      dragDistance = Math.min(FADER_TRAVEL, Math.max(0, moved));
+      faderCap.style.transform = 'translateY(' + dragDistance + 'px)';
+    }
+  });
+  scrollCue.addEventListener('pointerup', putCapBack);
+  scrollCue.addEventListener('pointercancel', putCapBack);
+  // 離した後に必ず click が来る。下げ足りなかった時だけ、進むのをやめる
+  scrollCue.addEventListener('click', function (event) {
+    if (wasDragged && dragDistance < FADER_TRAVEL * GO_POSITION) {
+      event.preventDefault();
+    } else {
+      scrollCue.classList.add('is-pushed');
+    }
+    wasDragged = false;
+  });
 }

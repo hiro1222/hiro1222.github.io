@@ -276,6 +276,7 @@ function setUpVideo(button) {
   function showState() {
     const playing = !video.paused && !video.ended;
     button.classList.toggle('is-playing', playing);
+    deck.classList.toggle('is-playing', playing);
     if (playing) {
       stateText.textContent = '停止';
       button.setAttribute('aria-label', title + ' の動画を止める');
@@ -314,10 +315,16 @@ function setUpVideo(button) {
   video.addEventListener('ended', function () {
     stopRecord(deck);
   });
-  video.addEventListener('click', playOrPause);
   button.addEventListener('click', playOrPause);
+  // 画面（ジャケット・動画）と盤を押しても、再生・停止
+  deck.classList.add('has-video');
+  jacket.append(makeElement('span', 'jacket-play'));   // 止まっている間、画面の真ん中に出す ▶
+  jacket.addEventListener('click', playOrPause);
+  deck.querySelector('.record').addEventListener('click', playOrPause);
 }
 
+// （盤を押せるようにするので、先に盤を作っておく）
+buildDeck(document.querySelector('.deck'));
 const playButton = document.querySelector('.play-button[data-video]');
 if (playButton) {
   setUpVideo(playButton);
@@ -438,4 +445,3 @@ for (const carousel of document.querySelectorAll('.points-carousel')) {
 tellSoundSection('work');   // 音: 作品のページの響き
 // 音: 扉の試しは IdReal の作品のページだけ（D の時に扉の切り替えが出る）
 setDoorAvailable(document.body.dataset.slug === 'idreal');
-buildDeck(document.querySelector('.deck'));

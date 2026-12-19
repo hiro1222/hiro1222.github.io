@@ -577,3 +577,49 @@
   margin-top: 20px;
   scroll-snap-align: start;
 }
+
+/* ---- 画面と盤を押しても動画を再生・停止（12-19 本人） ---- */
+.deck.has-video .window, .deck.has-video .record { cursor: pointer; }
+.jacket-play {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: clamp(48px, 6vw, 72px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(10, 14, 18, 0.62);
+  transform: translate(-50%, -50%);
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.jacket-play::before {
+  content: "";
+  position: absolute;
+  left: 38%;
+  top: 30%;
+  width: 34%;
+  height: 40%;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.deck.is-playing .jacket-play { opacity: 0; }
+
+/* ---- 資料への案内は、頭の絵のすぐ下に大きく（12-19 本人） ---- */
+.head-media .doc-link {
+  position: relative;
+  z-index: 5;             /* 雨粒より手前 */
+  margin-top: 20px;
+  min-height: 60px;
+  padding: 8px 22px;
+  border-color: var(--work-ink);
+  background: color-mix(in oklab, var(--work-color) 26%, var(--fog-note));
+  font-size: 17px;
+  font-weight: 700;
+}
+.head-media .doc-link small { font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.head-media .doc-link small::after { content: "→"; display: inline-block; margin-left: 8px; transition: transform 0.2s; }
+.head-media .doc-link:hover small::after { transform: translateX(4px); }
+@media (prefers-reduced-motion: reduce) {
+  .jacket-play, .head-media .doc-link small::after { transition: none; }
+}
