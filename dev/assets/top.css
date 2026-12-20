@@ -728,12 +728,12 @@
 .imagine-title {
   display: inline-block;
   padding: 20px 36px;
-  font-size: min(8.2vw, 92px);
+  font-size: min(7.6vw, 92px);
   font-weight: 700;
   line-height: 1.5;
   letter-spacing: 0.04em;
 }
-.imagine-title span { display: block; white-space: nowrap; }   /* 「から」の後ろで 2 行に */
+.imagine-title span { display: block; white-space: nowrap; }   /* 「仕組みを」の後ろで 2 行に */
 @media (max-width: 640px) { .imagine-title { padding: 16px 12px; } }
 
 /* ---- 作品の行: 一文の下の「作品ページを見る」（12-19 本人「ここ押したら進めますよのアピール」） ---- */
