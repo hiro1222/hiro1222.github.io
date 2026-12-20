@@ -40,8 +40,8 @@
 @font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 500; font-display: swap; src: url('assets/fonts/zen-maru-gothic-500-9b3750cd.woff2') format('woff2'); }
 @font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 700; font-display: swap; src: url('assets/fonts/zen-maru-gothic-700-9b3750cd.woff2') format('woff2'); }
 </style>
-<link rel="stylesheet" href="assets/site.css?v=91">
-<link rel="stylesheet" href="assets/top.css?v=91">
+<link rel="stylesheet" href="assets/site.css?v=90">
+<link rel="stylesheet" href="assets/top.css?v=90">
 </head>
 <body>
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -101,23 +101,37 @@
     <section class="profile" id="profile" aria-labelledby="profileTitle">
       <div class="wrap">
         <h2 class="note section-title" id="profileTitle">プロフィール</h2>
-        <div class="profile-photos">
+        <div class="profile-upper photo-pair-narrow">
+        <div class="profile-top has-instrument">
           <figure class="window profile-photo profile-photo-main"><img src="img/photo-bass.webp" width="640" height="800" alt="ベースを持った写真" decoding="async" draggable="false"></figure>
+          <div class="note profile-card">
+            <p class="profile-name">竹内 寛登</p>
+            <p class="profile-reading">たけうち ひろと　<span lang="en">Hiroto Takeuchi</span></p>
+            <p class="profile-role">ゲームエンジニア・サウンドプログラマー志望</p>
+            <dl class="table-list">
+              <div><dt>所属</dt><dd>HAL大阪 ゲーム4年制学科・<wbr>ゲーム制作コース</dd></div>
+              <div><dt>卒業予定</dt><dd>2028年3月 卒業予定</dd></div>
+              <div><dt>趣味</dt><dd>楽器、運動、音楽鑑賞</dd></div>
+            </dl>
+          </div>
           <figure class="window profile-photo profile-photo-instrument"><img src="img/photo-instrument.webp" width="440" height="954" alt="スタジオのスタンドに立てた青い 5 弦ベース" decoding="async" draggable="false"></figure>
+        </div>
+        <div class="profile-talk">
+          <div class="note talk-card talk-joined">
+            <section class="talk-part" id="pr-why" aria-labelledby="whyTitle">
+              <h3 class="talk-question" id="whyTitle">なぜサウンドプログラマー？</h3>
+              <p class="talk-catch">好きな音と<wbr>ゲームをつなぐ</p>
+              <p class="talk-text">昔からゲームが好きで、楽器や音楽、周りの環境音など、音に関するものも好きでした。ゲーム制作を学ぶ中や、普段ゲームを遊ぶ中で、面白いゲームや体験を作るサウンドでのアプローチに興味を持つようになりました。そこで、学んだゲーム制作の経験を活かし、デザイナーさんの表現したいものを最大限に引き出す、サウンドプログラマーという職にあこがれを持ちました。</p>
+            </section>
+            <span class="talk-link" aria-hidden="true"></span>
+            <section class="talk-part" aria-labelledby="wantTitle">
+              <h3 class="talk-question" id="wantTitle">どんなものが作りたい？</h3>
+              <p class="talk-catch">ゲームの体験を支える、<wbr>音の環境</p>
+              <p class="talk-text">ゲームの目指す体験をサポートする、音の環境を作りたいと考えています。体験を向上させる音の鳴らし方の決まりや調整、デザイナーさんの作品をどうすればよりよく見せられるか等音の観点から、ゲーム全体のクオリティをサポートできるものを作っていきたいと考えています。</p>
+            </section>
+          </div>
           <figure class="window profile-photo profile-photo-side"><img src="img/photo-kyudo.webp" width="600" height="1220" alt="弓道の大会で弓を引いている写真" decoding="async" draggable="false"></figure>
         </div>
-        <div class="note talk-card talk-joined">
-          <section class="talk-part" id="pr-why" aria-labelledby="whyTitle">
-            <h3 class="talk-question" id="whyTitle">なぜサウンドプログラマー？</h3>
-            <p class="talk-catch">好きな音と<wbr>ゲームをつなぐ</p>
-            <p class="talk-text">昔からゲームが好きで、楽器や音楽、周りの環境音など、音に関するものも好きでした。ゲーム制作を学ぶ中や、普段ゲームを遊ぶ中で、面白いゲームや体験を作るサウンドでのアプローチに興味を持つようになりました。そこで、学んだゲーム制作の経験を活かし、デザイナーさんの表現したいものを最大限に引き出す、サウンドプログラマーという職にあこがれを持ちました。</p>
-          </section>
-          <span class="talk-link" aria-hidden="true"></span>
-          <section class="talk-part" aria-labelledby="wantTitle">
-            <h3 class="talk-question" id="wantTitle">どんなものが作りたい？</h3>
-            <p class="talk-catch">ゲームの体験を支える、<wbr>音の環境</p>
-            <p class="talk-text">ゲームの目指す体験をサポートする、音の環境を作りたいと考えています。体験を向上させる音の鳴らし方の決まりや調整、デザイナーさんの作品をどうすればよりよく見せられるか等音の観点から、ゲーム全体のクオリティをサポートできるものを作っていきたいと考えています。</p>
-          </section>
         </div>
         <section class="favorite-block" id="favorite-sounds" aria-labelledby="favoriteTitle">
           <h3 class="note sub-title" id="favoriteTitle">好きな音の体験</h3>
@@ -540,13 +554,13 @@
   </footer>
 </div>
 
-<script src="assets/common.js?v=91"></script>
-<script src="assets/menu.js?v=91"></script>
-<script src="assets/sound-off.js?v=91"></script>
-<script src="assets/engine.js?v=91"></script>
-<script src="assets/raindrops.js?v=91"></script>
-<script src="assets/glass.js?v=91"></script>
-<script src="assets/top.js?v=91"></script>
-<script src="assets/progress.js?v=91"></script>
+<script src="assets/common.js?v=90"></script>
+<script src="assets/menu.js?v=90"></script>
+<script src="assets/sound-off.js?v=90"></script>
+<script src="assets/engine.js?v=90"></script>
+<script src="assets/raindrops.js?v=90"></script>
+<script src="assets/glass.js?v=90"></script>
+<script src="assets/top.js?v=90"></script>
+<script src="assets/progress.js?v=90"></script>
 </body>
 </html>

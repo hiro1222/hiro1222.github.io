@@ -107,6 +107,22 @@
 
 /* ---- プロフィール ---- */
 .profile { margin-top: clamp(120px, 14vw, 200px); }
+.profile-top {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px var(--gap);
+  align-items: start;
+  margin-top: clamp(36px, 4vw, 56px);
+}
+.profile-card { padding: 26px 32px 30px; }
+.profile-name { font-size: clamp(34px, 3.2vw, 44px); font-weight: 700; letter-spacing: 0.08em; line-height: 1.6; }
+.profile-name rt { font-size: 0.32em; font-weight: 500; letter-spacing: 0.2em; color: var(--ink-soft); }
+.profile-card .table-list { margin-top: 16px; }
+.profile-photos { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.photo-row { display: flex; gap: 12px; }
+.photo-row .window { height: 360px; }
+.photo-row .window img { width: auto; height: 100%; max-width: none; }
+
 .pr-block { margin-top: clamp(112px, 13vw, 190px); }
 .card-pair {
   display: grid;
@@ -291,6 +307,7 @@
 /* ---- 狭い画面 ---- */
 @media (max-width: 900px) {
   .work-row { grid-template-columns: 48px minmax(0, 280px) minmax(0, 1fr); }
+  .profile-top { grid-template-columns: minmax(0, 1fr); }
   .skills-note { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card-pair { grid-template-columns: minmax(0, 1fr); }
 }
@@ -305,7 +322,8 @@
   .row-disc { display: none; }   /* スマホは盤を出さない（横の幅が無い） */
   .row-number { grid-row: 1; grid-column: 1; align-self: start; justify-self: start; margin: 8px; font-size: 20px; }
   .row-text { padding: 12px 16px 16px; }
-  .pr-card, .talk-card { padding: 20px 18px 24px; }
+  .profile-card, .pr-card, .talk-card { padding: 20px 18px 24px; }
+  .photo-row .window { height: 240px; }
   .skills-note { grid-template-columns: minmax(0, 1fr); padding: 18px 18px 22px; gap: 18px; }
   .skill-chips { flex-direction: row; flex-wrap: wrap; }
   .data-note { padding: 6px 18px 8px; }
@@ -369,22 +387,33 @@
 .footer-name time { font-variant-numeric: tabular-nums; }
 .contact-area { padding-bottom: 20px; }
 
-/* ---- プロフィールの並び（12-20 本人「自己紹介の部分ポートフォリオの頭でやってるからいらないかな」） ----
-   写真 3 枚を同じ高さで横に並べ、その下に「なぜ」と「何」を 1 枚のカードで */
-.profile-photos {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--gap);
-  margin-top: clamp(36px, 4vw, 56px);
+/* ---- プロフィールの並び（2026-12-07 本人の指定） ----
+   上の段: 写真（ベース）と名前の表。その下: 「なぜ」と「何」を 1 枚のカードに横に並べて矢印でつなぎ、右に弓道の写真 */
+.profile-top {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  align-items: center;
 }
-.profile-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* 幅の割合＝写真の縦横の比。これで高さがそろう */
-.profile-photo-main { flex: 0.8 1 0; aspect-ratio: 640 / 800; }
-.profile-photo-instrument { flex: 0.461 1 0; aspect-ratio: 440 / 954; }
-.profile-photo-side { flex: 0.492 1 0; aspect-ratio: 600 / 1220; }
+.profile-photo img { display: block; width: 100%; height: auto; }
+.profile-photo-main { width: min(100%, 330px); justify-self: center; }
+.profile-name { font-size: clamp(38px, 3.8vw, 54px); letter-spacing: 0.06em; line-height: 1.4; }
+.profile-reading { margin-top: 6px; font-size: 15px; letter-spacing: 0.12em; color: var(--ink-soft); }
+.profile-role { margin-top: 22px; font-size: 17px; font-weight: 700; letter-spacing: 0.06em; }
+.profile-card .table-list { margin-top: 14px; }
+
+.profile-talk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 200px);
+  gap: var(--gap);
+  align-items: center;
+  margin-top: clamp(80px, 9vw, 130px);
+}
+/* なぜ → 何 は縦に 2 つ（12-20 本人「1画面での情報量減らそうか」） */
 .talk-joined {
-  margin-top: clamp(64px, 7vw, 100px);
-  padding: 32px 36px 38px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 88px auto;
+  margin-top: 0;
+  padding: 28px 30px 32px;
 }
 .talk-question { font-size: 16px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); }
 .talk-question + .talk-catch { margin-top: 4px; }
@@ -392,8 +421,6 @@
 .talk-catch { word-break: keep-all; overflow-wrap: anywhere; }
 /* なぜ → 何 のつなぎ: 横の細い線を真ん中で切って、そこに下向きの小さな矢印 */
 .talk-link {
-  display: block;
-  height: 88px;
   position: relative;
   background:
     linear-gradient(var(--line), var(--line)) left center / calc(50% - 16px) 1px no-repeat,
@@ -410,16 +437,13 @@
   border-right: 1.5px solid var(--accent);
   transform: translate(-50%, -70%) rotate(135deg);
 }
-/* 広い画面: 左に見出し、右に文（自己PR と同じ） */
-@media (min-width: 901px) {
-  .talk-part {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-rows: auto 1fr;
-    column-gap: 48px;
-  }
-  .talk-question, .talk-catch { grid-column: 1; }
-  .talk-text { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+.profile-photo-side { width: 100%; }
+
+/* 狭い画面: 上から 写真 → 名前の表 → なぜ → 何 → 弓道の写真。つなぎは横の線と下向きの矢印 */
+@media (max-width: 900px) {
+  .profile-top { grid-template-columns: minmax(0, 1fr); }
+  .profile-talk { grid-template-columns: minmax(0, 1fr); }
+  .profile-photo-side { width: min(60%, 220px); justify-self: center; }
 }
 @media (max-width: 640px) {
   .talk-joined { padding: 20px 18px 24px; }
@@ -507,6 +531,15 @@
   .contact-row { column-gap: 12px; }
 }
 
+/* 上の段の右に楽器の写真（12-11 本人が送った 5 弦ベース）。下の段の弓道の写真と同じ幅にそろえる */
+.profile-top.has-instrument { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(150px, 200px); }
+.profile-photo-instrument { width: 100%; }
+/* 狭い画面: 名前の表の下に、弓道の写真と同じ大きさで真ん中に */
+@media (max-width: 900px) {
+  .profile-top.has-instrument { grid-template-columns: minmax(0, 1fr); }
+  .profile-photo-instrument { width: min(60%, 220px); justify-self: center; }
+}
+
 /* 好きな音の体験（12-11、12-20 に縦 3 段へ）: 左に場面、右に中身。1 枚 = 場面・どこが好きか・矢印の下に作品のどこに入れたか */
 .favorite-block { margin-top: clamp(112px, 13vw, 190px); }
 .favorite-list {
@@ -543,12 +576,32 @@
   .favorite-card { padding: 20px 18px 22px; }
 }
 
-/* 狭い画面: 大きい写真の下に、ベースと弓道の写真を横に 2 枚（12-11 本人「小さくしてもいいからふたつ横に」） */
-@media (max-width: 640px) {
-  .profile-photos { flex-wrap: wrap; justify-content: center; gap: 14px; }
-  .profile-photo-main { flex: 0 0 100%; }
-  .profile-photo-instrument, .profile-photo-side { flex: 1 1 0; aspect-ratio: 600 / 1220; }
-  .profile-photo-instrument img { object-position: 50% 15%; }   /* 頭の方を残す */
+/* 狭い画面: ベースと弓道の写真を横に 2 枚並べる（12-11 本人「小さくしてもいいからふたつ横に」）。
+   上の段と下の段の中身を 1 つの並びに出して、写真 → 名前の表 → 写真 2 枚 → なぜ・何 の順に置く */
+@media (max-width: 900px) {
+  .photo-pair-narrow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "main main"
+      "card card"
+      "inst side"
+      "talk talk";
+    gap: 48px 14px;
+    align-items: start;
+    margin-top: clamp(36px, 4vw, 56px);
+  }
+  /* 上の段・下の段の箱は消して、中身だけを上の並びに置く */
+  .photo-pair-narrow .profile-top,
+  .photo-pair-narrow .profile-talk { display: contents; }
+  .photo-pair-narrow .profile-photo-main { grid-area: main; }
+  .photo-pair-narrow .profile-card { grid-area: card; }
+  .photo-pair-narrow .talk-joined { grid-area: talk; margin-top: 8px; }
+  /* 2 枚は真ん中に寄せて、左はベース・右は弓道 */
+  .photo-pair-narrow .profile-photo-instrument { grid-area: inst; justify-self: end; width: min(100%, 200px); }
+  .photo-pair-narrow .profile-photo-side { grid-area: side; justify-self: start; width: min(100%, 200px); }
+  /* ベースの写真は少し縦長なので、弓道の写真と同じ高さに切る（頭の方を残す） */
+  .photo-pair-narrow .profile-photo-instrument img { aspect-ratio: 600 / 1220; object-fit: cover; object-position: 50% 15%; }
 }
 
 /* ---- 自己PR の 3 つ目（チーム制作）。上の 2 枚の下に、横いっぱいの 1 枚 ----
