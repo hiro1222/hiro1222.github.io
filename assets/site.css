@@ -735,7 +735,7 @@ html:has(dialog[open]) .cursor-ring { display: none; }
 
 /* ---- 拭く遊びの入・切（雲の印。palette.js の WIPE_TOGGLE） ----
    12-12 本人「デフォルトを曇りだけかかった状態に、オンにしたら曇りを消せるようになる」
-   切（html の data-wipe="off"、最初の形）: 曇りだけ。前の雨の canvas を隠し、マウスの丸も出さない（WebGL の時は glass.js が雨粒を描かない）。
+   切（html の data-wipe="off"）: 曇りだけ。前の雨の canvas を隠し、マウスの丸も出さない（WebGL の時は glass.js が雨粒を描かない）。
    入: 雨が降って拭ける。印のまわりに色を付けて、入っているのが分かるように */
 html[data-wipe="off"] #dropCanvas { visibility: hidden; }
 html[data-wipe="off"] .cursor-ring { display: none; }

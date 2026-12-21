@@ -18,14 +18,14 @@
     // 覚えられない設定のブラウザでは夜のまま
   }
   document.documentElement.dataset.pal = palette;
-  // 拭く遊びの入・切（上の帯の雲の印）。前に入にしていたら入、無ければ切（曇りだけ）
-  let wipe = 'off';
+  // 拭く遊びの入・切（上の帯の雲の印）。前に切にしていたら切（曇りだけ）、無ければ入（曇りと雨）
+  let wipe = 'on';
   try {
-    if (localStorage.getItem('pfWipe') === 'on') {
-      wipe = 'on';
+    if (localStorage.getItem('pfWipe') === 'off') {
+      wipe = 'off';
     }
   } catch (error) {
-    // 覚えられない設定のブラウザでは切のまま
+    // 覚えられない設定のブラウザでは入のまま
   }
   document.documentElement.dataset.wipe = wipe;
 })();
@@ -39,8 +39,8 @@
 @font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 500; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-500-9b3750cd.woff2') format('woff2'); }
 @font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/zen-maru-gothic-700-9b3750cd.woff2') format('woff2'); }
 </style>
-<link rel="stylesheet" href="../assets/site.css?v=92">
-<link rel="stylesheet" href="../assets/work.css?v=92">
+<link rel="stylesheet" href="../assets/site.css?v=93">
+<link rel="stylesheet" href="../assets/work.css?v=93">
 </head>
 <body data-slug="neiro">
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -142,13 +142,13 @@
   </footer>
 </div>
 
-<script src="../assets/common.js?v=92"></script>
-<script src="../assets/menu.js?v=92"></script>
-<script src="../assets/sound-off.js?v=92"></script>
-<script src="../assets/engine.js?v=92"></script>
-<script src="../assets/raindrops.js?v=92"></script>
-<script src="../assets/glass.js?v=92"></script>
-<script src="../assets/work-page.js?v=92"></script>
-<script src="../assets/progress.js?v=92"></script>
+<script src="../assets/common.js?v=93"></script>
+<script src="../assets/menu.js?v=93"></script>
+<script src="../assets/sound-off.js?v=93"></script>
+<script src="../assets/engine.js?v=93"></script>
+<script src="../assets/raindrops.js?v=93"></script>
+<script src="../assets/glass.js?v=93"></script>
+<script src="../assets/work-page.js?v=93"></script>
+<script src="../assets/progress.js?v=93"></script>
 </body>
 </html>
