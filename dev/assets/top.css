@@ -388,7 +388,7 @@
 .contact-area { padding-bottom: 20px; }
 
 /* ---- プロフィールの並び（2026-12-07 本人の指定） ----
-   上の段: 写真（ベース）と名前の表。その下: 「なぜ」と「何」を 1 枚のカードに横に並べて矢印でつなぎ、右に弓道の写真 */
+   写真（ベースを持った物）・名前の表・ベース・弓道を横に。「なぜ」と「何」は頭の一言の続き（.story）へ移した（12-21） */
 .profile-top {
   grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
   align-items: center;
@@ -400,13 +400,6 @@
 .profile-role { margin-top: 22px; font-size: 17px; font-weight: 700; letter-spacing: 0.06em; }
 .profile-card .table-list { margin-top: 14px; }
 
-.profile-talk {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(150px, 200px);
-  gap: var(--gap);
-  align-items: center;
-  margin-top: clamp(80px, 9vw, 130px);
-}
 /* なぜ → 何 は縦に 2 つ（12-20 本人「1画面での情報量減らそうか」） */
 .talk-joined {
   display: grid;
@@ -415,7 +408,7 @@
   margin-top: 0;
   padding: 28px 30px 32px;
 }
-.talk-question { font-size: 16px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); }
+.talk-question { font-size: 22px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); }
 .talk-question + .talk-catch { margin-top: 4px; }
 /* 一言は <wbr> の所（「、」の後など）でだけ折り返す。1 字だけの行を作らない */
 .talk-catch { word-break: keep-all; overflow-wrap: anywhere; }
@@ -439,10 +432,8 @@
 }
 .profile-photo-side { width: 100%; }
 
-/* 狭い画面: 上から 写真 → 名前の表 → なぜ → 何 → 弓道の写真。つなぎは横の線と下向きの矢印 */
 @media (max-width: 900px) {
   .profile-top { grid-template-columns: minmax(0, 1fr); }
-  .profile-talk { grid-template-columns: minmax(0, 1fr); }
   .profile-photo-side { width: min(60%, 220px); justify-self: center; }
 }
 @media (max-width: 640px) {
@@ -531,9 +522,15 @@
   .contact-row { column-gap: 12px; }
 }
 
-/* 上の段の右に楽器の写真（12-11 本人が送った 5 弦ベース）。下の段の弓道の写真と同じ幅にそろえる */
-.profile-top.has-instrument { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(150px, 200px); }
+/* 名前の表の右に、楽器の写真（12-11 本人が送った 5 弦ベース）と弓道の写真を同じ大きさで */
+.profile-top.has-instrument { grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(130px, 176px) minmax(130px, 176px); column-gap: 28px; }
+/* ベースの写真は少し縦長なので、弓道の写真と同じ高さに切る（頭の方を残す） */
+.profile-photo-instrument img { aspect-ratio: 600 / 1220; object-fit: cover; object-position: 50% 15%; }
 .profile-photo-instrument { width: 100%; }
+/* 中くらいの画面: 写真を小さくして、名前の表の幅を残す */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .profile-top.has-instrument { grid-template-columns: 240px minmax(0, 1fr) 110px 110px; column-gap: 20px; }
+}
 /* 狭い画面: 名前の表の下に、弓道の写真と同じ大きさで真ん中に */
 @media (max-width: 900px) {
   .profile-top.has-instrument { grid-template-columns: minmax(0, 1fr); }
@@ -577,7 +574,7 @@
 }
 
 /* 狭い画面: ベースと弓道の写真を横に 2 枚並べる（12-11 本人「小さくしてもいいからふたつ横に」）。
-   上の段と下の段の中身を 1 つの並びに出して、写真 → 名前の表 → 写真 2 枚 → なぜ・何 の順に置く */
+   写真 → 名前の表 → 写真 2 枚 の順に置く */
 @media (max-width: 900px) {
   .photo-pair-narrow {
     display: grid;
@@ -585,23 +582,18 @@
     grid-template-areas:
       "main main"
       "card card"
-      "inst side"
-      "talk talk";
+      "inst side";
     gap: 48px 14px;
     align-items: start;
     margin-top: clamp(36px, 4vw, 56px);
   }
-  /* 上の段・下の段の箱は消して、中身だけを上の並びに置く */
-  .photo-pair-narrow .profile-top,
-  .photo-pair-narrow .profile-talk { display: contents; }
+  /* 段の箱は消して、中身だけを上の並びに置く */
+  .photo-pair-narrow .profile-top { display: contents; }
   .photo-pair-narrow .profile-photo-main { grid-area: main; }
   .photo-pair-narrow .profile-card { grid-area: card; }
-  .photo-pair-narrow .talk-joined { grid-area: talk; margin-top: 8px; }
   /* 2 枚は真ん中に寄せて、左はベース・右は弓道 */
   .photo-pair-narrow .profile-photo-instrument { grid-area: inst; justify-self: end; width: min(100%, 200px); }
   .photo-pair-narrow .profile-photo-side { grid-area: side; justify-self: start; width: min(100%, 200px); }
-  /* ベースの写真は少し縦長なので、弓道の写真と同じ高さに切る（頭の方を残す） */
-  .photo-pair-narrow .profile-photo-instrument img { aspect-ratio: 600 / 1220; object-fit: cover; object-position: 50% 15%; }
 }
 
 /* ---- 自己PR の 3 つ目（チーム制作）。上の 2 枚の下に、横いっぱいの 1 枚 ----
@@ -784,4 +776,22 @@
   .pr-card { padding: 24px 18px 30px; }
   .pr-text, .talk-text, .favorite-text { font-size: 17px; line-height: 2.05; }
   .favorite-link { font-size: 16px; }
+}
+
+/* ---- 一言の続き（12-21 本人「好きだからこれ、だからこういったものを作りたい」） ----
+   好きな音の体験 → 矢印 → だから、サウンドプログラマー → 矢印 → だから、作りたいもの。左に見出し、右に文 */
+.story { text-align: left; }
+.story .favorite-block { margin-top: clamp(96px, 11vw, 160px); }
+.story-link { display: block; height: 88px; margin-block: 20px; }
+@media (min-width: 901px) {
+  .story .talk-joined { padding: 36px 36px 40px 32px; }
+  .story .talk-part {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;   /* 小さい見出しと大きい見出しを離さない */
+    column-gap: 48px;
+    align-items: start;
+  }
+  .story .talk-question, .story .talk-catch { grid-column: 1; }
+  .story .talk-text { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
 }
