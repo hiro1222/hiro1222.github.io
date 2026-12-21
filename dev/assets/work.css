@@ -626,3 +626,16 @@
   .head-media .doc-link { padding: 8px 14px; font-size: 16px; letter-spacing: 0; }
   .head-media .doc-link small { font-size: 14px; letter-spacing: 0; }
 }
+
+/* ---- 今考える改善点（12-22 本人）: 過去の作品だけ。小見出しの下に、当時 → 今なら ---- */
+.look-back { margin-top: 30px; }
+.look-back + .look-back { margin-top: 56px; }
+.look-back-title { font-size: clamp(23px, 2.2vw, 30px); font-weight: 700; line-height: 1.6; word-break: auto-phrase; }
+.look-back-row { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); margin-top: 18px; }
+.look-back-row dd { margin: 0; }
+.look-back-row dt { font-weight: 700; color: var(--ink-soft); }
+.look-back-row.is-now { padding-top: 18px; border-top: 1px solid var(--line); }
+.look-back-row.is-now dt { color: var(--accent); }
+@media (max-width: 640px) {
+  .look-back-row { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+}

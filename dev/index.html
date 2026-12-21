@@ -32,16 +32,16 @@
 })();
 </script>
 <link rel="icon" href="data:,">
-<link rel="preload" href="assets/fonts/zen-maru-gothic-400-9b3750cd.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/zen-maru-gothic-500-9b3750cd.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/zen-maru-gothic-700-9b3750cd.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/zen-maru-gothic-400-a788c99f.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/zen-maru-gothic-500-a788c99f.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/zen-maru-gothic-700-a788c99f.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 400; font-display: swap; src: url('assets/fonts/zen-maru-gothic-400-9b3750cd.woff2') format('woff2'); }
-@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 500; font-display: swap; src: url('assets/fonts/zen-maru-gothic-500-9b3750cd.woff2') format('woff2'); }
-@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 700; font-display: swap; src: url('assets/fonts/zen-maru-gothic-700-9b3750cd.woff2') format('woff2'); }
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 400; font-display: swap; src: url('assets/fonts/zen-maru-gothic-400-a788c99f.woff2') format('woff2'); }
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 500; font-display: swap; src: url('assets/fonts/zen-maru-gothic-500-a788c99f.woff2') format('woff2'); }
+@font-face { font-family: 'Zen Maru Gothic'; font-style: normal; font-weight: 700; font-display: swap; src: url('assets/fonts/zen-maru-gothic-700-a788c99f.woff2') format('woff2'); }
 </style>
-<link rel="stylesheet" href="assets/site.css?v=94">
-<link rel="stylesheet" href="assets/top.css?v=94">
+<link rel="stylesheet" href="assets/site.css?v=95">
+<link rel="stylesheet" href="assets/top.css?v=95">
 </head>
 <body>
 <canvas id="forestCanvas" class="scene-layer" aria-hidden="true"></canvas>
@@ -83,36 +83,32 @@
     <section class="hero" id="hero" aria-labelledby="heroTitle">
       <div class="wrap hero-wrap">
         <div class="note hero-note">
-          <h1 class="hero-title" id="heroTitle" lang="en">Portfolio</h1>
+          <h1 class="hero-title" id="heroTitle"><span>仕組みを</span><span>想像することが好き！</span></h1>
           <p class="hero-who">HAL大阪 竹内寛登</p>
           <p class="hero-aim"><span>28卒 ゲームエンジニア・</span><span>サウンドプログラマー志望</span></p>
         </div>
       </div>
-      <a class="note note-chip scroll-cue" href="#imagine" aria-label="下へ進む" draggable="false"><span class="fader" aria-hidden="true"><span class="fader-cap"></span></span></a>
+      <a class="note note-chip scroll-cue" href="#story" aria-label="下へ進む" draggable="false"><span class="fader" aria-hidden="true"><span class="fader-cap"></span></span></a>
     </section>
 
-    <!-- 頭のすぐ下の一言（12-19 本人） -->
-    <section class="imagine" id="imagine" aria-labelledby="imagineTitle">
-      <div class="wrap">
-        <h2 class="note imagine-title" id="imagineTitle"><span>仕組みを</span><span>想像することが好き！</span></h2>
-      </div>
-      <!-- 一言の続き: 好きな音 → だから、サウンドプログラマー → だから、作りたいもの（12-21 本人の指定の順） -->
+    <!-- 頭の一言の続き: 好きな音 → だから、サウンドプログラマー → だから、作りたいもの（12-21 本人の指定の順。一言は 12-22 に頭の画面へ移した） -->
+    <section class="story-area" id="story" aria-labelledby="favoriteTitle">
       <div class="wrap story">
         <section class="favorite-block" id="favorite-sounds" aria-labelledby="favoriteTitle">
-          <h3 class="note sub-title" id="favoriteTitle">好きな音の体験</h3>
+          <h2 class="note section-title" id="favoriteTitle">好きな音の体験</h2>
           <div class="favorite-list">
             <article class="note favorite-card">
-              <h4 class="favorite-scene">雨の中の車</h4>
+              <h3 class="favorite-scene">雨の中の車</h3>
               <p class="favorite-text">車の屋根に当たる音などがはっきりとわかって車の輪郭などがなんとなくわかる</p>
               <p class="favorite-link">自作のシステムでの壁面に音源が重なっている場合の反対側への音の伝え方</p>
             </article>
             <article class="note favorite-card">
-              <h4 class="favorite-scene">扉を開けた瞬間の音の広がり</h4>
+              <h3 class="favorite-scene">扉を開けた瞬間の音の広がり</h3>
               <p class="favorite-text">カラオケなどで扉を開けた瞬間に中の音がはっきりと伝わる</p>
               <p class="favorite-link">自作のシステムではこれを、音源が見えているかに応じて直接音を、どこまで扉を開いたかに応じて隣の部屋の残響を、それぞれラウドネスとLPFで調整して再現している</p>
             </article>
             <article class="note favorite-card">
-              <h4 class="favorite-scene">音の反響</h4>
+              <h3 class="favorite-scene">音の反響</h3>
               <p class="favorite-text">トンネルの中やお風呂等の音から周りの空間の広さや反響感などが伝わる</p>
               <p class="favorite-link">自作のシステムでは残響音自体をFDNを用いて響かせて、空間の距離感での残響の持ち上げ等をリスナーベースで決めている</p>
             </article>
@@ -121,13 +117,13 @@
         <span class="talk-link story-link" aria-hidden="true"></span>
         <div class="note talk-joined">
           <section class="talk-part" id="pr-why" aria-labelledby="whyTitle">
-            <h3 class="talk-question" id="whyTitle">だから、サウンドプログラマー</h3>
+            <h2 class="talk-question" id="whyTitle">だから、サウンドプログラマー</h2>
             <p class="talk-catch">好きな音と<wbr>ゲームをつなぐ</p>
             <p class="talk-text">昔からゲームが好きで、楽器や音楽、周りの環境音など、音に関するものも好きでした。ゲーム制作を学ぶ中や、普段ゲームを遊ぶ中で、面白いゲームや体験を作るサウンドでのアプローチに興味を持つようになりました。そこで、学んだゲーム制作の経験を活かし、デザイナーさんの表現したいものを最大限に引き出す、サウンドプログラマーという職にあこがれを持ちました。</p>
           </section>
           <span class="talk-link" aria-hidden="true"></span>
           <section class="talk-part" aria-labelledby="wantTitle">
-            <h3 class="talk-question" id="wantTitle">だから、作りたいもの</h3>
+            <h2 class="talk-question" id="wantTitle">だから、作りたいもの</h2>
             <p class="talk-catch">ゲームの体験を支える、<wbr>音の環境</p>
             <p class="talk-text">ゲームの目指す体験をサポートする、音の環境を作りたいと考えています。体験を向上させる音の鳴らし方の決まりや調整、デザイナーさんの作品をどうすればよりよく見せられるか等音の観点から、ゲーム全体のクオリティをサポートできるものを作っていきたいと考えています。</p>
           </section>
@@ -556,13 +552,13 @@
   </footer>
 </div>
 
-<script src="assets/common.js?v=94"></script>
-<script src="assets/menu.js?v=94"></script>
-<script src="assets/sound-off.js?v=94"></script>
-<script src="assets/engine.js?v=94"></script>
-<script src="assets/raindrops.js?v=94"></script>
-<script src="assets/glass.js?v=94"></script>
-<script src="assets/top.js?v=94"></script>
-<script src="assets/progress.js?v=94"></script>
+<script src="assets/common.js?v=95"></script>
+<script src="assets/menu.js?v=95"></script>
+<script src="assets/sound-off.js?v=95"></script>
+<script src="assets/engine.js?v=95"></script>
+<script src="assets/raindrops.js?v=95"></script>
+<script src="assets/glass.js?v=95"></script>
+<script src="assets/top.js?v=95"></script>
+<script src="assets/progress.js?v=95"></script>
 </body>
 </html>

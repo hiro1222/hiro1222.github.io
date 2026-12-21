@@ -445,15 +445,15 @@
 .hero-wrap { display: flex; justify-content: center; }
 .hero-note { margin-left: 0; padding: 34px 56px 40px; text-align: center; }
 .hero-title {
-  font-size: clamp(72px, 10.5vw, 152px);
+  font-size: min(7.4vw, 104px, 11svh);   /* 背の低い画面でも、下のフェーダーまで 1 画面に入れる */
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.4;
   letter-spacing: 0.04em;
-  white-space: nowrap;   /* 1 行で */
 }
+.hero-title span { display: block; white-space: nowrap; }   /* 「仕組みを」の後ろで 2 行に */
 .hero-who {
-  margin-top: 22px;
-  font-size: clamp(20px, 2.1vw, 30px);
+  margin-top: 30px;
+  font-size: clamp(24px, 2.7vw, 38px);
   font-weight: 700;
   letter-spacing: 0.12em;
   line-height: 1.6;
@@ -468,9 +468,8 @@
 }
 /* スマホ: Portfolio は画面の幅に合わせて 1 行のままいちばん大きく */
 @media (max-width: 640px) {
-  .hero-note { margin-left: 0; padding: 22px 18px 26px; }
-  .hero-title { font-size: 17vw; }
-  .hero-who { margin-top: 14px; }
+  .hero-note { margin-left: 0; padding: 22px 14px 26px; }
+  .hero-who { margin-top: 20px; }
 }
 
 /* 「コピー」のボタンの幅をそろえて、縦に並んだボタンの左の端をそろえる */
@@ -715,19 +714,6 @@
   .fader-cap { animation: none; transition: none; }
 }
 
-/* ---- 頭のすぐ下の一言（12-19 本人） ---- */
-.imagine { padding-block: clamp(120px, 15vw, 220px) clamp(60px, 8vw, 120px); text-align: center; }
-.imagine-title {
-  display: inline-block;
-  padding: 20px 36px;
-  font-size: min(7.6vw, 92px);
-  font-weight: 700;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-}
-.imagine-title span { display: block; white-space: nowrap; }   /* 「仕組みを」の後ろで 2 行に */
-@media (max-width: 640px) { .imagine-title { padding: 16px 12px; } }
-
 /* ---- 作品の行: 一文の下の「作品ページを見る」（12-19 本人「ここ押したら進めますよのアピール」） ---- */
 .row-more { margin-top: 24px; }
 .row-more span {
@@ -780,8 +766,8 @@
 
 /* ---- 一言の続き（12-21 本人「好きだからこれ、だからこういったものを作りたい」） ----
    好きな音の体験 → 矢印 → だから、サウンドプログラマー → 矢印 → だから、作りたいもの。左に見出し、右に文 */
-.story { text-align: left; }
-.story .favorite-block { margin-top: clamp(96px, 11vw, 160px); }
+.story-area { padding-block: clamp(90px, 10vw, 150px) clamp(60px, 8vw, 120px); }
+.story .favorite-block { margin-top: 0; }
 .story-link { display: block; height: 88px; margin-block: 20px; }
 @media (min-width: 901px) {
   .story .talk-joined { padding: 36px 36px 40px 32px; }
